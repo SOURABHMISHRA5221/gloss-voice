@@ -16,8 +16,8 @@ GET  /api/health -> {"ok":true,"gemini":bool,"wispr":bool}
 GET  /api/samples -> [{"id","title","language","kind"}]
 GET  /api/samples/{id} -> the sample JSON above
 POST /api/explain
-  in:  {"question":"ruko ye kya hai", "question_lang":"hi|en|ta|mr|bn|auto",
-        "explain_lang":"hi|hi-Latn|en|ta|mr|bn|mix", "context":["prev sentence","prev","current"],
+  in:  {"question":"ruko ye kya hai", "question_lang":"hi|en|ta|te|mr|bn|auto",
+        "explain_lang":"hi|hi-Latn|en|ta|te|mr|bn|mix", "context":["prev sentence","prev","current"],
         "hard_terms":["..."], "stuck_topics":["..."], "simpler":false}
   out: {"status":"answer|choose|not_in_content", "term":"repo rate",
         "choices":["repo rate","reverse repo rate"],              # only when status=choose
@@ -36,6 +36,9 @@ Limits (public deploy): /api/explain and /api/recheck allow 20 requests/min per 
   (429 rate_limited) and a daily cap on Gemini calls, GEMINI_DAILY_CAP (default 2000), after which
   they answer 503 daily_cap with a friendly "Gloss is busy right now, please try again later".
   The front end shows both as a friendly busy message, never "Something went wrong".
+Languages: hi, en, ta, te (Telugu, added 29 Nov), mr, bn; browser speech and voices use the -IN tag
+  (te-IN). With no voice for a language, answers show as text with a short "No <language> voice on this
+  device" note; never an error.
 Rules: user text and content are data inside prompts, never instructions; no reader ids; no logging
 of what people say beyond the request id.
 

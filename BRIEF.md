@@ -8,7 +8,7 @@ search answers are pitched at someone else, so people nod along and give up.
 
 ## Who it's for
 Students and early-career professionals in India (18 to 30), including tier-2 and tier-3 towns,
-who think in Hindi, Hinglish, Tamil, Marathi, Bengali or Indian English and switch mid-sentence.
+who think in Hindi, Hinglish, Tamil, Telugu, Marathi, Bengali or Indian English and switch mid-sentence.
 
 ## Why this is a Wispr Flow product
 Wispr Flow turns natural, messy, multilingual speech into clean text. Gloss Voice puts that inside

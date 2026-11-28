@@ -17,8 +17,9 @@ API is called at absolute `/api/...`.
 - **Voice modes** (header picker, remembered per browser, label always shows the active mode):
   - **"Voice: Wispr Flow app"** (default). The mic button and **Space** focus the question box (or
     the recheck box when a recheck is open), pause playback, and show "Hold your Wispr Flow key and
-    ask in any language" in the box. In the reader, Space does this even when a button (e.g. Read
-    aloud) has focus, and on the empty box itself; it types normally once the box has text. Text
+    ask in any language" in the box. Space does this from Read aloud, the mic button, the empty box
+    itself, or with nothing focused; every other button (Next, choices, Simpler, Continue, Skip, the
+    hint) keeps native Space, and Space types normally once the box has text. Text
     landing in the box also pauses reading, and every spoken line stops read-aloud first, so an
     answer is never cut off. Typed/dictated questions send the think-language as question_lang.
     v-wispr's `autosend.js` sends whatever lands 1.5 s after it stops changing (both boxes; Enter
@@ -78,7 +79,8 @@ Wispr is on), `&slow=1`, `&busy=1` (429 rate_limited), `&cap=1` (503 daily_cap).
   whitelist incl. te, voice-mode choice, voice finding (no te-IN voice vs a te_IN voice).
   With v-wispr's `tests/js`: 62/62.
 - Browser tests (Playwright + Chrome against `python3 -m http.server 8765 --directory web`):
-  `e2e_wispr_app.py` 36/36 (Space right after clicking Read aloud focuses the box; Space on the
+  `e2e_wispr_app.py` 41/41 (Space right after clicking Read aloud focuses the box; Space on Next,
+  a choice and Simpler presses that button; Space on the
   empty box pauses reading with focus already there; an answer is heard when the question lands
   while reading plays; ta/te with "A mix" send question_lang ta/te, also for a picked choice;
   dictated question/"aur simple"/"theek hai"/recheck/"skip"; mode remembered; API engine offered

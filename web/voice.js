@@ -111,14 +111,17 @@ export function bindPushToTalk({ button, getEngine, startOptions, onStart, onRes
     if (e.detail === 0 && performance.now() - lastSpaceUp > 500) press({ toggle: true });
   });
 
-  // Wispr Flow app mode: Space (in the reader) always means "get ready to dictate", even when a
-  // button such as Read aloud has focus: pause playback and focus the box. In the box itself,
-  // Space on an empty box does the same (no space typed); with text in it, Space types normally.
+  // Wispr Flow app mode: Space means "get ready to dictate" (pause playback, focus the box) only
+  // from Read aloud, the mic button, an empty dictation box, or when no button or field has focus.
+  // Every other button (Back, Next, choices, Simpler, Continue, Skip, the hint) keeps native Space.
   function appSpace(e) {
-    const t = e.target;
-    if (isTypingTarget(t)) {
+    const t = e.target instanceof HTMLElement ? e.target : null;
+    if (t && isTypingTarget(t)) {
       const isEmptyBox = (t.id === "ask-input" || t.id === "recheck-input") && !t.value;
       if (!isEmptyBox) return;
+    } else if (t) {
+      const control = t.closest("button, a, summary, label");
+      if (control && control !== button && control.id !== "play-btn") return;
     }
     e.preventDefault();
     if (!e.repeat) onAppFocus();

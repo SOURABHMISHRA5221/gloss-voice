@@ -48,7 +48,8 @@ wispr if /api/health says wispr:true and it starts, else browser, else text. Spe
 ## Ownership
 v-core: app/ except app/wispr.py, tests/ except tests/test_wispr.py and tests/js/, Dockerfile,
   docker-compose.yml, .env.example, samples/ format loader.
-v-web: web/ except web/speech/wispr.js, web/speech/wispr-worklet.js, web/speech/autosend.js.
+v-web: web/ except web/speech/wispr.js, web/speech/wispr-worklet.js, web/speech/autosend.js;
+  tests/web/ (`node --test tests/web/`).
 v-wispr: app/wispr.py (defines `router`; main.py auto-mounts it), web/speech/wispr.js,
   web/speech/wispr-worklet.js, web/speech/autosend.js (Plan B auto-send; v-web calls it in one line),
   tests/test_wispr.py, tests/js/*.test.mjs (`node --test tests/js/*.test.mjs`), docs/wispr.md.

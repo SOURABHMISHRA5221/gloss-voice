@@ -30,15 +30,20 @@ FIX items back to the owning stream, until SHIP.
 - Not checked by the integrator: the page rendered in a browser (no browser automation here), a real
   mic and voices (README voice checklist), and Wispr live.
 
-## Review round 1 (reviewer on main fcc27e8): FIX
-- v-web, blocking: spoken recheck auto-sent mid-speech (interims written into the auto-send box);
-  Wispr's detected language passed raw to the API (422 on "ur", "hi-IN").
-- v-core: coerce unknown language codes to "auto" server-side; derive the CSP Wispr origin from
-  WISPR_API_BASE; collapse duplicate choices (abbreviation + full term).
-- Sourabh decided: delete `static/` (done); prepare the repo for public release (in progress).
-- Held, approved, to merge with the fixes: v-core 828e1af and v-web f81d958 (general_knowledge_parts).
-- Passed: organiser rules, core flow on a faked model, failure handling, deliverables, Wispr design,
-  privacy. Tests 76 + 42.
+## Review round 1 (reviewer on main fcc27e8): FIX, now fixed and merged
+- v-web (1b056ea): spoken recheck sent only on release; engine languages whitelisted to the API's codes.
+- v-core (2aca87a): unknown language codes coerced, never a 422; CSP Wispr origin follows
+  WISPR_API_BASE; abbreviation and full term count as one choice; per-part general knowledge.
+- Merged at dcb4907. Checked: pytest 86 in the image; node 51 (tests/js + tests/web); README's
+  "ye kya hai" choices step still gives choices with the terms the front end really sends.
+- `static/` deleted (Sourabh's call). CLAUDE.md made generic; settings.json uses home-relative paths.
+
+## Next
+- Reviewer round 2 on main.
+- Public-repo prep (Sourabh's request, not pushed): rewrite author and committer on every commit to
+  his GitHub noreply address, keeping dates, after the last stream merge. Waiting on: the real noreply
+  address, and whether old file contents (flight time, other project names, home paths) are also
+  rewritten out of history.
 
 ## Cost so far
 - A few cents: v-core's and v-web's live Gemini tests. The integrator and reviewer made no paid calls.

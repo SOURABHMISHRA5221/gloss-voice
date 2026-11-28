@@ -1,4 +1,7 @@
-"""POST /api/wispr/token with Wispr faked by an httpx MockTransport (no network, no real key)."""
+"""POST /api/wispr/token with Wispr faked by an httpx MockTransport (no network, no real key).
+
+Settings are injected on app.state.settings, shaped like v-core's app.config.Settings.
+"""
 
 import json
 from types import SimpleNamespace
@@ -11,6 +14,11 @@ from fastapi.testclient import TestClient
 from app import wispr
 
 FAKE_KEY = "fl-test-not-a-real-key"
+DOCS_BASE = "https://platform-api.wisprflow.ai/api/v1/dash"
+
+
+def settings(key: str = FAKE_KEY, base: str = DOCS_BASE, seconds: int = 300) -> SimpleNamespace:
+    return SimpleNamespace(wispr_api_key=key, wispr_api_base=base, wispr_token_seconds=seconds)
 
 
 class FakeWispr:
@@ -26,9 +34,10 @@ class FakeWispr:
         return self._handler(request)
 
 
-def make_client(fake: FakeWispr, key: str = FAKE_KEY,
+def make_client(fake: FakeWispr, cfg: SimpleNamespace | None = None,
                 limiter: wispr.RateLimiter | None = None) -> TestClient:
     app = FastAPI()
+    app.state.settings = cfg if cfg is not None else settings()
     app.include_router(wispr.router)
     limiter = limiter or wispr.RateLimiter(100)
 
@@ -36,7 +45,6 @@ def make_client(fake: FakeWispr, key: str = FAKE_KEY,
         async with httpx.AsyncClient(transport=httpx.MockTransport(fake)) as client:
             yield client
 
-    app.dependency_overrides[wispr.get_api_key] = lambda: key
     app.dependency_overrides[wispr.get_rate_limiter] = lambda: limiter
     app.dependency_overrides[wispr.get_http_client] = http_client
     return TestClient(app)
@@ -44,69 +52,16 @@ def make_client(fake: FakeWispr, key: str = FAKE_KEY,
 
 def test_no_key_returns_key_not_set_without_calling_wispr():
     fake = FakeWispr()
-    res = make_client(fake, key="").post("/api/wispr/token")
+    res = make_client(fake, settings(key="")).post("/api/wispr/token")
     assert res.status_code == 503
     assert res.json() == {"error": "Key not set: WISPR_API_KEY", "code": "key_not_set"}
     assert fake.requests == []
 
 
-@pytest.mark.parametrize("value", ["", "   ", "your_wispr_api_key", "changeme", None])
-def test_read_api_key_treats_placeholders_as_unset(value):
-    env = {} if value is None else {"WISPR_API_KEY": value}
-    assert wispr.read_api_key(env) == ""
-
-
-def test_read_api_key_returns_real_value_trimmed():
-    assert wispr.read_api_key({"WISPR_API_KEY": "  fl-real  "}) == "fl-real"
-
-
-def test_is_configured_follows_environment(monkeypatch):
-    monkeypatch.delenv("WISPR_API_KEY", raising=False)
-    assert wispr.is_configured() is False
+def test_environment_is_not_a_second_config_source(monkeypatch):
     monkeypatch.setenv("WISPR_API_KEY", FAKE_KEY)
-    assert wispr.is_configured() is True
-
-
-def _app_with_settings(settings, fake: FakeWispr) -> TestClient:
-    app = FastAPI()
-    app.state.settings = settings
-    app.include_router(wispr.router)
-
-    async def http_client():
-        async with httpx.AsyncClient(transport=httpx.MockTransport(fake)) as client:
-            yield client
-
-    app.dependency_overrides[wispr.get_rate_limiter] = lambda: wispr.RateLimiter(100)
-    app.dependency_overrides[wispr.get_http_client] = http_client
-    return TestClient(app)
-
-
-def test_key_is_read_from_app_state_settings(monkeypatch):
-    monkeypatch.delenv("WISPR_API_KEY", raising=False)
-    fake = FakeWispr()
-    res = _app_with_settings(SimpleNamespace(wispr_api_key=FAKE_KEY), fake).post("/api/wispr/token")
-    assert res.status_code == 200
-    assert fake.requests[0].headers["authorization"] == f"Bearer {FAKE_KEY}"
-
-
-def test_empty_key_in_app_state_settings_wins_over_environment(monkeypatch):
-    monkeypatch.setenv("WISPR_API_KEY", FAKE_KEY)
-    res = _app_with_settings(SimpleNamespace(wispr_api_key=""), FakeWispr()).post("/api/wispr/token")
+    res = make_client(FakeWispr(), settings(key="")).post("/api/wispr/token")
     assert res.json()["code"] == "key_not_set"
-
-
-def test_without_app_state_settings_the_environment_is_used(monkeypatch):
-    monkeypatch.setenv("WISPR_API_KEY", FAKE_KEY)
-    fake = FakeWispr()
-    app = FastAPI()
-    app.include_router(wispr.router)
-
-    async def http_client():
-        async with httpx.AsyncClient(transport=httpx.MockTransport(fake)) as client:
-            yield client
-
-    app.dependency_overrides[wispr.get_http_client] = http_client
-    assert TestClient(app).post("/api/wispr/token").status_code == 200
 
 
 def test_success_returns_token_and_sends_documented_request():
@@ -114,14 +69,28 @@ def test_success_returns_token_and_sends_documented_request():
     res = make_client(fake).post("/api/wispr/token")
 
     assert res.status_code == 200
-    assert res.json() == {"token": "jwt-abc", "expires_in": 300, "ws_url": wispr.WISPR_WS_URL}
+    assert res.json() == {
+        "token": "jwt-abc",
+        "expires_in": 300,
+        "ws_url": "wss://platform-api.wisprflow.ai/api/v1/dash/client_ws",
+    }
     assert res.headers["cache-control"] == "no-store"
 
     (req,) = fake.requests
     assert req.method == "POST"
-    assert str(req.url) == "https://platform-api.wisprflow.ai/api/v1/dash/generate_access_token"
+    assert str(req.url) == f"{DOCS_BASE}/generate_access_token"
     assert req.headers["authorization"] == f"Bearer {FAKE_KEY}"
     assert json.loads(req.content) == {"client_id": "gloss-voice-web", "duration_secs": 300}
+
+
+def test_base_url_and_lifetime_come_from_settings():
+    fake = FakeWispr(lambda req: httpx.Response(200, json={"access_token": "t"}))
+    cfg = settings(base="http://wispr.local:9000/api/v1/dash/", seconds=120)
+    res = make_client(fake, cfg).post("/api/wispr/token")
+
+    assert str(fake.requests[0].url) == "http://wispr.local:9000/api/v1/dash/generate_access_token"
+    assert json.loads(fake.requests[0].content)["duration_secs"] == 120
+    assert res.json() == {"token": "t", "expires_in": 120, "ws_url": "ws://wispr.local:9000/api/v1/dash/client_ws"}
 
 
 def test_org_key_never_reaches_the_browser():
@@ -130,11 +99,11 @@ def test_org_key_never_reaches_the_browser():
 
 
 @pytest.mark.parametrize("expires_in", [None, 0, -5, "300", True])
-def test_bad_expires_in_falls_back_to_default(expires_in):
+def test_bad_expires_in_falls_back_to_configured_lifetime(expires_in):
     fake = FakeWispr(lambda req: httpx.Response(200, json={"access_token": "t", "expires_in": expires_in}))
-    res = make_client(fake).post("/api/wispr/token")
+    res = make_client(fake, settings(seconds=240)).post("/api/wispr/token")
     assert res.status_code == 200
-    assert res.json()["expires_in"] == wispr.TOKEN_SECONDS
+    assert res.json()["expires_in"] == 240
 
 
 def test_wispr_rejects_key():
@@ -193,5 +162,5 @@ def test_rate_limiter_window_slides():
 
 def test_missing_key_does_not_use_up_rate_limit():
     limiter = wispr.RateLimiter(1)
-    make_client(FakeWispr(), key="", limiter=limiter).post("/api/wispr/token")
+    make_client(FakeWispr(), settings(key=""), limiter=limiter).post("/api/wispr/token")
     assert make_client(FakeWispr(), limiter=limiter).post("/api/wispr/token").status_code == 200

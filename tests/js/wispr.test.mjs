@@ -378,6 +378,79 @@ describe("WisprEngine session", () => {
     await engine.stop();
   });
 
+  test("pressing again while the mic prompt is pending still releases the first mic", async () => {
+    const pending = [];
+    const tracks = [];
+    const { deps } = makeDeps({
+      mediaDevices: {
+        getUserMedia: () => new Promise((resolve) => {
+          const track = { stopped: false, stop() { this.stopped = true; } };
+          tracks.push(track);
+          pending.push(() => resolve({ getTracks: () => [track] }));
+        }),
+      },
+    });
+    const engine = createWisprEngine(deps);
+    const first = engine.start({ lang: "hi" });
+    await tick();
+    const second = engine.start({ lang: "hi" });
+    await tick();
+    pending[0]();
+    await assert.rejects(first, { message: "Cancelled" });
+    assert.equal(tracks[0].stopped, true, "the first stream's mic is stopped");
+    pending[1]();
+    await second;
+    await engine.stop();
+    assert.equal(tracks[1].stopped, true);
+  });
+
+  test("Wispr closing the socket mid-hold is reported, not silent", async () => {
+    FakeSocket.script = { auth: (ws) => { authOk(ws); setTimeout(() => ws.close(), 0); } };
+    const { deps } = makeDeps();
+    const engine = createWisprEngine(deps);
+    await engine.start({ lang: "hi" });
+    FakeNode.last.port.emit(new Float32Array(16000));
+    await tick();
+    await tick();
+    await assert.rejects(engine.stop(), { code: "wispr", message: "Wispr Flow closed the connection" });
+    assert.notEqual(engine.cachedToken, null, "an authed session's token is still good");
+  });
+
+  test("an auth failure with no audio is reported, not returned as silence", async () => {
+    FakeSocket.script = { auth: (ws) => { ws.receive({ status: "error", error: "Token has been revoked" }); ws.close(); } };
+    const { deps } = makeDeps();
+    const engine = createWisprEngine(deps);
+    await engine.start({ lang: "hi" });
+    await tick();
+    await tick();
+    await assert.rejects(engine.stop(), { code: "wispr", message: "Token has been revoked" });
+  });
+
+  test("a suspended AudioContext is resumed", async () => {
+    class SuspendedContext extends FakeAudioContext {
+      constructor() {
+        super();
+        this.state = "suspended";
+      }
+
+      async resume() {
+        this.state = "running";
+      }
+    }
+    const { deps } = makeDeps({ AudioContext: SuspendedContext });
+    const engine = createWisprEngine(deps);
+    await engine.start({ lang: "hi" });
+    assert.equal(FakeAudioContext.last.state, "running");
+    await engine.stop();
+  });
+
+  test("concurrent token requests share one fetch", async () => {
+    const { deps, calls } = makeDeps();
+    const engine = createWisprEngine(deps);
+    await Promise.all([engine.available(), engine.getToken(), engine.getToken()]);
+    assert.equal(calls.fetch, 1);
+  });
+
   test("stop without start is harmless", async () => {
     const { deps } = makeDeps();
     assert.deepEqual(await createWisprEngine(deps).stop(), { text: "", lang: null, confidence: null });

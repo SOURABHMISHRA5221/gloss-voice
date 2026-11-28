@@ -261,6 +261,7 @@ export class WisprEngine {
     this.now = deps.now || (() => Date.now());
     this.finalTimeoutMs = deps.finalTimeoutMs ?? FINAL_TIMEOUT_MS;
     this.cachedToken = null;
+    this.tokenRequest = null;
     this.session = null;
   }
 
@@ -282,6 +283,15 @@ export class WisprEngine {
   async getToken() {
     const nowS = this.now() / 1000;
     if (this.cachedToken && this.cachedToken.expiresAt - TOKEN_MARGIN_S > nowS) return this.cachedToken;
+    if (!this.tokenRequest) {
+      this.tokenRequest = this.fetchToken(nowS).finally(() => {
+        this.tokenRequest = null;
+      });
+    }
+    return this.tokenRequest;
+  }
+
+  async fetchToken(nowS) {
     let res;
     try {
       res = await this.fetch(TOKEN_ROUTE, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
@@ -298,7 +308,7 @@ export class WisprEngine {
       const code = body && body.code === "key_not_set" ? "unavailable" : "wispr";
       throw speechError(code, (body && body.error) || `Voice token failed (HTTP ${res.status})`);
     }
-    const wsUrl = typeof body.ws_url === "string" && body.ws_url.startsWith("wss://") ? body.ws_url : DEFAULT_WS_URL;
+    const wsUrl = typeof body.ws_url === "string" && /^wss?:\/\//.test(body.ws_url) ? body.ws_url : DEFAULT_WS_URL;
     const lifetime = Number(body.expires_in) > 0 ? Number(body.expires_in) : DEFAULT_TOKEN_S;
     this.cachedToken = { token: body.token, wsUrl, expiresAt: nowS + lifetime };
     return this.cachedToken;
@@ -339,6 +349,8 @@ export class WisprEngine {
     try {
       const ctx = new this.AudioContext();
       session.ctx = ctx;
+      // Created after an await, so the browser may start it suspended; process() would never run.
+      if (ctx.state === "suspended" && typeof ctx.resume === "function") await ctx.resume();
       await ctx.audioWorklet.addModule(this.workletUrl);
       const source = ctx.createMediaStreamSource(session.stream);
       const node = new this.AudioWorkletNode(ctx, WORKLET_NAME);
@@ -364,10 +376,8 @@ export class WisprEngine {
       session.error = session.error || "Wispr Flow connection failed";
     };
     ws.onclose = () => {
-      if (!session.authed && !session.closedByUs) {
-        session.error = session.error || "Wispr Flow closed the connection";
-        this.cachedToken = null; // likely expired or revoked: mint a fresh one next time
-      }
+      if (!session.closedByUs && !session.authed) this.cachedToken = null; // likely expired or revoked
+      if (!session.closedByUs && !session.done) session.error = session.error || "Wispr Flow closed the connection";
       this.finish(session);
     };
   }
@@ -382,9 +392,10 @@ export class WisprEngine {
       if (msg.text) session.text = msg.text; // each text message carries the full transcript so far
       if (msg.lang) session.lang = msg.lang;
       if (msg.final) this.finish(session);
-      else if (msg.text && session.onInterim) session.onInterim(msg.text);
+      else if (msg.text && session.onInterim && !session.done && !session.aborted) session.onInterim(msg.text);
     } else if (msg.kind === "error") {
       session.error = msg.error;
+      if (!session.authed) this.cachedToken = null;
       this.finish(session);
     }
   }
@@ -427,6 +438,7 @@ export class WisprEngine {
     if (last) this.sendPacket(session, last);
     if (session.position === 0) {
       this.closeSocket(session); // nothing recorded: don't bill an empty request
+      if (session.error) throw speechError("wispr", session.error);
       return { text: "", lang: session.fallbackLang, confidence: null };
     }
     if (!session.done) {
@@ -463,9 +475,10 @@ export class WisprEngine {
   }
 
   releaseAudio(session) {
+    // Always stop the mic, even on a repeat call: the stream can arrive after an abort.
+    if (session.stream) session.stream.getTracks().forEach((track) => track.stop());
     if (session.audioClosed) return;
     session.audioClosed = true;
-    if (session.stream) session.stream.getTracks().forEach((track) => track.stop());
     if (session.node) session.node.port.onmessage = null;
     if (session.ctx && session.ctx.state !== "closed") {
       session.ctx.close().catch(() => {}); // already closing: nothing to release

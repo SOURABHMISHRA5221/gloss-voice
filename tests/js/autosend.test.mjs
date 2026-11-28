@@ -118,8 +118,7 @@ test("Shift+Enter and Enter in a textarea are left alone", async () => {
   unbindArea();
 });
 
-test("text inserted without an input event is caught while focused", async () => {
-  box.dispatchEvent(new Event("focus"));
+test("text inserted without an input event is caught by the poll", async () => {
   box.value = "dictated by Wispr Flow";
   mock.timers.tick(300);
   mock.timers.tick(1500);
@@ -127,12 +126,37 @@ test("text inserted without an input event is caught while focused", async () =>
   assert.deepEqual(sent, ["dictated by Wispr Flow"]);
 });
 
-test("a disabled box does not send", async () => {
+test("the app clearing the box without an event lets the same question go again", async () => {
+  box.type("repo rate kya hai");
+  mock.timers.tick(1500);
+  await flush();
+  box.value = ""; // v-web clears after sending; no input event
+  mock.timers.tick(300);
+  box.type("repo rate kya hai");
+  mock.timers.tick(1500);
+  await flush();
+  assert.deepEqual(sent, ["repo rate kya hai", "repo rate kya hai"]);
+});
+
+test("a disabled box keeps the text and sends once enabled", async () => {
   box.type("wait");
   box.disabled = true;
   mock.timers.tick(1500);
   await flush();
   assert.deepEqual(sent, []);
+  box.disabled = false;
+  mock.timers.tick(1500);
+  await flush();
+  assert.deepEqual(sent, ["wait"]);
+});
+
+test("blur mid-composition still sends", async () => {
+  box.dispatchEvent(new Event("compositionstart"));
+  box.value = "தமிழ்";
+  box.dispatchEvent(new Event("blur"));
+  mock.timers.tick(1500);
+  await flush();
+  assert.deepEqual(sent, ["தமிழ்"]);
 });
 
 test("a failed send can be retried with the same text", async () => {

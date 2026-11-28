@@ -4,7 +4,8 @@
 // - Empty text and the text just sent are never sent again (clear the box to ask the same again).
 // - Waits out IME composition, so Indic keyboards don't send half a word.
 // - On an <input>, Enter (without Shift) sends at once and stops the form's own submit.
-// - A light poll while focused catches text inserted without an input event.
+// - A light poll catches text inserted without an input event and the app clearing the box.
+// - A disabled box keeps the text and retries; blur ends a composition whose end event was lost.
 
 export const AUTO_SEND_MS = 1500;
 const POLL_MS = 300;
@@ -17,7 +18,6 @@ const POLL_MS = 300;
 export function bindAutoSend(el, { send, delayMs = AUTO_SEND_MS, sendOnEnter = true } = {}) {
   if (!el || typeof send !== "function") throw new TypeError("bindAutoSend needs an element and send()");
   let timer = null;
-  let poll = null;
   let composing = false;
   let lastSent = null;
   let lastSeen = el.value;
@@ -32,7 +32,11 @@ export function bindAutoSend(el, { send, delayMs = AUTO_SEND_MS, sendOnEnter = t
   const fire = () => {
     cancel();
     const text = current();
-    if (!text || text === lastSent || composing || el.disabled) return;
+    if (!text || text === lastSent || composing) return;
+    if (el.disabled) {
+      timer = setTimeout(fire, delayMs); // busy (e.g. an answer is loading): try again shortly
+      return;
+    }
     lastSent = text;
     Promise.resolve()
       .then(() => send(text))
@@ -72,16 +76,10 @@ export function bindAutoSend(el, { send, delayMs = AUTO_SEND_MS, sendOnEnter = t
     event.preventDefault();
     fire();
   };
-  const onFocus = () => {
-    if (poll === null) {
-      poll = setInterval(() => {
-        if (el.value !== lastSeen) changed();
-      }, POLL_MS);
-    }
-  };
   const onBlur = () => {
-    if (poll !== null) clearInterval(poll);
-    poll = null;
+    if (!composing) return;
+    composing = false; // compositionend can be lost when focus leaves mid-word
+    changed();
   };
 
   const listeners = [
@@ -89,15 +87,17 @@ export function bindAutoSend(el, { send, delayMs = AUTO_SEND_MS, sendOnEnter = t
     ["compositionstart", onCompositionStart],
     ["compositionend", onCompositionEnd],
     ["keydown", onKeyDown],
-    ["focus", onFocus],
     ["blur", onBlur],
   ];
   listeners.forEach(([type, fn]) => el.addEventListener(type, fn));
-  if (typeof document !== "undefined" && document.activeElement === el) onFocus();
+  // Catches text set without an input event, and the app clearing the box after a send.
+  const poll = setInterval(() => {
+    if (el.value !== lastSeen) changed();
+  }, POLL_MS);
 
   return function unbind() {
     cancel();
-    onBlur();
+    clearInterval(poll);
     listeners.forEach(([type, fn]) => el.removeEventListener(type, fn));
   };
 }

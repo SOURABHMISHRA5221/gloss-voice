@@ -36,7 +36,14 @@ Base: `https://platform-api.wisprflow.ai/api/v1/dash`
 | REST fallback (not used) | `POST /client_api` with `{audio, language, context}` | `Bearer <JWT>` |
 
 We use `client_id = "gloss-voice-web"` for every reader (the docs say it "should be consistent for
-every user"; we hold no reader ids, so one id for the app) and `duration_secs = 300`.
+every user"; we hold no reader ids, so one id for the app). `duration_secs` is
+`WISPR_TOKEN_SECONDS` (default 300) and the base URL is `WISPR_API_BASE` (default above); the
+WebSocket URL is derived from that base and returned to the browser as `ws_url`.
+
+Our route: `POST /api/wispr/token` -> `{"token","expires_in","ws_url"}` (no-store), or
+`{"error","code"}` with 503 `key_not_set`, 429 `rate_limited`, 502 `wispr_unreachable` /
+`wispr_refused` / `wispr_bad_response`. It has no caller check: fine on localhost, but before a
+public deployment add an Origin check, or anyone could spend the Wispr quota.
 
 ## Auth
 

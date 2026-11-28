@@ -17,6 +17,7 @@ from app.lexicon import LEXICON
 from app.text import find_terms, normalize, term_pattern, topic_for
 
 MAX_CHOICES = 3
+_SMALL_WORDS = frozenset({"of", "and", "the", "for", "on", "in", "to"})
 
 DEICTIC = (
     "this", "that", "it", "these", "those", "meaning", "mean",
@@ -54,6 +55,56 @@ def _spellings(term: str) -> tuple[str, ...]:
     return (term,)
 
 
+def _initials(term: str) -> str:
+    return "".join(w[0] for w in re.findall(r"[A-Za-z]+", term) if w.lower() not in _SMALL_WORDS).upper()
+
+
+def _is_abbreviation(word: str, spellings: tuple[str, ...]) -> bool:
+    """A short single word that is written in capitals somewhere ("NAV", "FD", "RBI")."""
+    return 2 <= len(word) <= 6 and " " not in word and any(s.isupper() and s.lower() == word.lower() for s in (word, *spellings))
+
+
+def same_term(a: str, b: str) -> bool:
+    """True for one term written as a word and its abbreviation: "SDF" / "Standing Deposit Facility"
+    (initials), or a lexicon pair such as "RBI" / "Reserve Bank". Distinct terms that the lexicon
+    merely relates ("compounding" / "compound interest") stay separate."""
+    a, b = a.strip(), b.strip()
+    if a.lower() == b.lower():
+        return True
+    short, full = sorted((a, b), key=len)
+    if 2 <= len(short) <= 6 and " " not in short and " " in full and _initials(full) == short.upper():
+        return True
+    if not _is_abbreviation(short, (*_spellings(short), *_spellings(full))):
+        return False
+    return full.lower() in (s.lower() for s in _spellings(short)) or short.lower() in (s.lower() for s in _spellings(full))
+
+
+def collapse(terms: list[str]) -> list[str]:
+    """Drop repeats and abbreviation pairs, keeping the first position and the fuller name."""
+    kept: list[str] = []
+    for term in terms:
+        match = next((k for k in kept if same_term(k, term)), None)
+        if match is None:
+            kept = [*kept, term]
+        elif len(term) > len(match):
+            kept = [term if k == match else k for k in kept]
+    return kept
+
+
+def _merge_pairs(cands: list[Candidate]) -> list[Candidate]:
+    """One candidate per term: an abbreviation pair becomes the full name at the later place."""
+    merged: list[Candidate] = []
+    for c in cands:
+        match = next((m for m in merged if same_term(m.term, c.term)), None)
+        if match is None:
+            merged = [*merged, c]
+            continue
+        full = max((match.term, c.term), key=len)
+        topic = next((t for t in (topic_for(full), c.topic, match.topic) if t != "general"), "general")
+        merged = [m for m in merged if m is not match] + [Candidate(full, topic, c.index, c.start)]
+    return merged
+
+
 def _hard_term_hits(sentence: str, hard_terms: list[str]) -> list[tuple[int, str]]:
     hits: list[tuple[int, str]] = []
     for term in hard_terms:
@@ -81,7 +132,7 @@ def window_candidates(context: list[str], hard_terms: list[str]) -> list[Candida
     for c in found:
         latest.pop(c.term.lower(), None)
         latest[c.term.lower()] = c
-    return list(latest.values())
+    return _merge_pairs(list(latest.values()))
 
 
 def is_deictic(question: str) -> bool:

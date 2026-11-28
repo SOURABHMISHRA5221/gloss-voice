@@ -80,5 +80,18 @@ About 30 small Gemini calls (smoke runs and model benchmarking): a few US cents 
   returned `["meaning","example"]` although the sentence defines repo rate; now `["example"]`.
 - `choose` and `not_in_content` return `[]` and `false`. 81 tests pass.
 
+## FIX: reviewer items (on top of 828e1af)
+1. **Language codes never fail a request.** `question_lang` / `lang`: "hi-IN", "HI_in", "Hindi" → "hi";
+   anything unknown ("ur", "pa", null) → "auto". `explain_lang`: case-insensitive ("hi-latn" →
+   "hi-Latn"), "hi-IN"/"hindi" → "hi", "Hinglish" → "hi-Latn", unknown → "en".
+2. **CSP connect-src follows `WISPR_API_BASE`**: its `wss://` and `https://` origins (port kept). An
+   invalid base falls back to the default Wispr origin with a log warning.
+3. **A word and its abbreviation are one term**: "SDF" / "Standing Deposit Facility" (initials, any
+   case) or a lexicon pair where the short form is an abbreviation ("RBI" / "Reserve Bank", "FD").
+   The full name wins. Applied to candidates in view (so "ye kya hai" at hi-finance-repo s4-2 now
+   answers "Standing Deposit Facility" directly) and to the model's choices. On the three samples it
+   merges exactly NAV, CPI, MPC and SDF; related but distinct terms ("compounding" / "compound
+   interest", "equity" / "equity mutual fund") stay separate. 86 tests pass.
+
 ## Known limits
 - Rate limit is global per process (60 model calls/minute), fine for a local single-user app.

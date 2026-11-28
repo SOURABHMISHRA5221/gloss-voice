@@ -3,7 +3,7 @@
 import re
 
 from app import messages
-from app.anchor import Anchor, Candidate, anchor, present_in
+from app.anchor import Anchor, Candidate, anchor, collapse, present_in
 from app.errors import ApiError, key_not_set
 from app.llm import LLM
 from app.models import ExplainRequest, ExplainResponse
@@ -87,12 +87,8 @@ def valid_choices(proposed: list[str], found: Anchor, context: list[str]) -> lis
     """Choices must be terms really in view: model picks that appear in the context, topped up
     with the most recent candidates."""
     joined = " ".join(context)
-    picked: list[str] = []
-    for term in [*proposed, *found.choices]:
-        term = term.strip()
-        if term and term.lower() not in (p.lower() for p in picked) and present_in(joined, term):
-            picked.append(term)
-    return picked[:MAX_CHOICES]
+    in_view = [t.strip() for t in [*proposed, *found.choices] if t.strip() and present_in(joined, t.strip())]
+    return collapse(in_view)[:MAX_CHOICES]
 
 
 def shape_answer(out: ExplainOut, found: Anchor, req: ExplainRequest, context: list[str]) -> ExplainResponse:

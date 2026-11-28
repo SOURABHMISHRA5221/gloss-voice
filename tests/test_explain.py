@@ -235,3 +235,11 @@ def test_meaning_stays_general_knowledge_when_nothing_defines_it():
     context = ["इस बार committee ने repo rate को 6.5% पर ही रखा।"]
     out = post(FakeLLM(answer(general_knowledge_parts=["meaning", "example"], quote_n=0)), context=context).json()
     assert out["general_knowledge_parts"] == ["meaning", "example"]
+
+
+def test_model_choices_collapse_abbreviation_pairs():
+    context = ["CPI यानी Consumer Price Index 5% रहा और repo rate वही रहा।"]
+    llm = FakeLLM(answer(status="choose", choices=["CPI", "Consumer Price Index", "repo rate"], meaning=""))
+    out = post(llm, question="explain the other thing", context=context, hard_terms=["repo rate"], explain_lang="en").json()
+    assert out["status"] == "choose"
+    assert out["choices"] == ["Consumer Price Index", "repo rate"]

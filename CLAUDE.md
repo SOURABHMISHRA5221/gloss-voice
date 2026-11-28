@@ -61,8 +61,8 @@ integrator for any contract change. `.env` is copied into each worktree; never p
 - Commit small and often with clear messages. Ask Sourabh before `git push` and before creating the
   GitHub repo (he does that himself).
 - Stage files by path. Never run `git add -A` or `git add .` in the main checkout. Before every
-  commit, check the staged diff for secrets; this must print nothing:
-  `git diff --cached -- . ':(exclude).env.example' | grep -nE 'AI[z]a|AQ[.]|GEMINI_API_KEY[=].|WISPR_API_KEY[=].'`
+  commit, check the lines you add for secrets; this must print nothing:
+  `git diff --cached -- . ':(exclude).env.example' | grep -E '^\+' | grep -nE 'AI[z]a|AQ[.]|GEMINI_API_KEY[=].|WISPR_API_KEY[=].'`
   Placeholder lines in `.env.example` (obviously fake, like `your_gemini_api_key_here`) are the only
   allowed matches. Never write a key variable followed by `=` and a value anywhere else (README,
   docs, scripts, tests); name the variable instead.

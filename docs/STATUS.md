@@ -18,11 +18,14 @@ FIX items back to the owning stream, until SHIP.
 - No Wispr API key is coming. Default mode "Voice: Wispr Flow app" (the app dictates into the
   question and recheck boxes, which auto-send after 1.5 s); "Voice: browser" toggle; the Wispr API
   engine is offered only when WISPR_API_KEY is set. BRIEF.md acceptance, CLAUDE.md, CONTRACT.md and
-  the reviewer are updated. v-web (modes) and v-docs (README, video, deck) are implementing it.
+  the reviewer are updated. v-wispr done (066db5d: docs/wispr.md status, autosend pinned for app dictation, JS 57/57 on main). v-web (modes) and v-docs (README, video, deck) are implementing it.
 
 ## Risks to clear before recording
 - The Wispr Flow app must be installed and signed in on the recording machine, with its recording
   indicator visible in the video.
+- Auto-send fires 1.5 s after text stops changing. If Wispr Flow ever pastes one question in two
+  bursts with a longer gap, the first half sends alone; fix with delayMs on v-web's autosend call.
+  Check it in rehearsal.
 - The token route has no Origin check. That's acceptable for a localhost prototype; it's in docs/wispr.md.
 
 ## What works (on main, checked by the integrator)

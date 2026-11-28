@@ -5,7 +5,7 @@ answer about *that* sentence in under 20 seconds.**
 
 Built for Wispr's *Build for Bharat* hackathon, Round 2. Theme: **Inclusive education**.
 
-**Live demo:** link coming.
+**Live demo:** <https://gloss-voice-1039654112969.asia-south1.run.app> (shared Gemini key, so it's rate limited; run it locally for heavy use).
 
 ## What it is
 

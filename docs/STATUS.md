@@ -7,8 +7,8 @@ All four streams (v-core, v-web, v-wispr, v-docs; see `CONTRACT.md` and `briefs/
 `main`, and the reviewer returned **SHIP** (29 Nov). The re-review verified every earlier FIX item,
 including in headless Chrome; Space keeps native behaviour on reader buttons in app mode.
 
-Next, in this order: the history rewrite (below), a full-history scan, then the Cloud Run deploy
-and a live check. Nothing is pushed; Sourabh pushes.
+Done: history rewritten (full-history scan clean), deployed to Cloud Run and checked live (see
+Deployments). Nothing is pushed; Sourabh pushes.
 
 ## What works (on main, checked by the integrator)
 - No keys, clean `git archive` checkout: `docker compose up --build` starts; `/` serves the home
@@ -62,3 +62,9 @@ and a live check. Nothing is pushed; Sourabh pushes.
 
 ## Cost so far
 - A few cents of Gemini calls, all from v-core's and v-web's live tests.
+
+## Deployments
+- 29 Nov 02:25 IST, commit 85aceac: https://gloss-voice-1039654112969.asia-south1.run.app (also reachable at
+  https://gloss-voice-ken6podolq-el.a.run.app). Live check: health ok with gemini:true, home page,
+  4 samples, security headers, and one Hindi explain ("ruko, repo rate kya hai?") answered in Hindi
+  with the English term, a why-here line and an everyday example.

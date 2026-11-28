@@ -10,9 +10,9 @@ FIX items back to the owning stream, until SHIP.
 | Stream  | Target | State |
 |---------|--------|-------|
 | v-core  | 10 am  | not started |
-| v-docs  | noon   | ready at d015f10, reviewed and approved; merges after v-core. README facts confirmed by v-core. Asked to add the node test command |
+| v-docs  | noon   | ready at 317c788, reviewed and approved; merges after v-core. README facts confirmed by v-core; node test command added |
 | v-web   | 1 pm   | not started |
-| v-wispr | 1 pm   | ready at c67aaae, reviewed and approved; merges last. Tests pass on a clean copy: pytest tests/test_wispr.py 20/20, node --test tests/js 42/42 |
+| v-wispr | 1 pm   | ready at a644809 (docs only since c67aaae), reviewed and approved; merges last. Tests pass on a clean copy: pytest tests/test_wispr.py 20/20, node --test tests/js 42/42 |
 
 ## Handoff notes (read before starting)
 - **v-core:** `app/` is an early start written before `CONTRACT.md` existed. It does **not** match
@@ -39,8 +39,8 @@ FIX items back to the owning stream, until SHIP.
 
 ## Risks to clear before recording
 - **Wispr Flow has never been called live:** there's no key here yet. The acceptance run needs "Voice: Wispr Flow",
-  so the first run with a real key must follow the checklist in docs/wispr.md (audio format, chunk size,
-  auth message, language list). The browser fallback covers the demo if Wispr fails.
+  so the first run with a real key must follow "First live run" at the top of docs/wispr.md (7 steps,
+  about 5 minutes). The browser fallback covers the demo if Wispr fails.
 - The token route has no Origin check. That's acceptable for a localhost prototype; it's in docs/wispr.md.
 
 ## What works

@@ -54,5 +54,7 @@ integrator for any contract change. `.env` is copied into each worktree; never p
   polish, then run `reviewer` (in `.claude/agents/`) and fix until it says SHIP.
 - Commit small and often with clear messages. Ask Sourabh before `git push` and before creating the
   GitHub repo (he does that himself).
+- Stage files by path. Never run `git add -A` or `git add .` in the main checkout. Before every
+  commit, check `git diff --cached` for secrets.
 - Keep a short `docs/STATUS.md`: what works, what doesn't, what's left, cost so far.
 - Spend: Gemini calls are cents; keep test runs small and say the expected cost before any batch.

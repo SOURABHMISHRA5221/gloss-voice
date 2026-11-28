@@ -17,7 +17,10 @@ API is called at absolute `/api/...`.
 - **Voice modes** (header picker, remembered per browser, label always shows the active mode):
   - **"Voice: Wispr Flow app"** (default). The mic button and **Space** focus the question box (or
     the recheck box when a recheck is open), pause playback, and show "Hold your Wispr Flow key and
-    ask in any language" in the box. Space never types into the box when it's used to focus it.
+    ask in any language" in the box. In the reader, Space does this even when a button (e.g. Read
+    aloud) has focus, and on the empty box itself; it types normally once the box has text. Text
+    landing in the box also pauses reading, and every spoken line stops read-aloud first, so an
+    answer is never cut off. Typed/dictated questions send the think-language as question_lang.
     v-wispr's `autosend.js` sends whatever lands 1.5 s after it stops changing (both boxes; Enter
     sends at once). Resume, simpler and skip words work when dictated.
   - **"Voice: browser"**: Chrome speech recognition, push-to-talk (hold mic or Space; a quick tap
@@ -75,9 +78,11 @@ Wispr is on), `&slow=1`, `&busy=1` (429 rate_limited), `&cap=1` (503 daily_cap).
   whitelist incl. te, voice-mode choice, voice finding (no te-IN voice vs a te_IN voice).
   With v-wispr's `tests/js`: 62/62.
 - Browser tests (Playwright + Chrome against `python3 -m http.server 8765 --directory web`):
-  `e2e_wispr_app.py` 25/25 (Space and mic focus the right box, no space typed, playback paused,
-  dictated question/"aur simple"/"theek hai"/recheck/"skip", mode remembered, API engine offered
-  only with wispr:true and falling back), `e2e_push_to_talk.py` 8/8 (browser mode; nothing sent
+  `e2e_wispr_app.py` 36/36 (Space right after clicking Read aloud focuses the box; Space on the
+  empty box pauses reading with focus already there; an answer is heard when the question lands
+  while reading plays; ta/te with "A mix" send question_lang ta/te, also for a picked choice;
+  dictated question/"aur simple"/"theek hai"/recheck/"skip"; mode remembered; API engine offered
+  only with wispr:true and falling back). These final-review cases fail on the previous code. `e2e_push_to_talk.py` 8/8 (browser mode; nothing sent
   mid-hold), `e2e_busy.py` 10/10, `e2e_telugu.py` 7/7 (chip, no-voice note and silence, te-IN
   voice used when present, "sare" resumes).
 - Earlier: real backend in docker, no keys and with keys (screenshots 13–15).

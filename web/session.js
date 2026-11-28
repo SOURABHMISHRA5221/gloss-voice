@@ -120,6 +120,9 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
   // Speaks in the explanation language; with no voice for it, a small note says so (text is on screen).
   function speakLine(text) {
     if (!text) return;
+    // Stop read-aloud first (remembering it was on): otherwise the play loop sees its sentence
+    // cancelled by this speech and pauses, which cancels this speech too.
+    holdPlayback();
     if (say.canSpeak() && !say.hasVoice(vl())) {
       panelView.noteNoVoice(el.panel, noVoiceLine(vl()));
       return;
@@ -153,14 +156,17 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
   }
 
   async function ask(question, { simpler = false, anchor = s.current, questionLang = "auto", heard = question } = {}) {
+    holdPlayback(); // a question pauses reading at once, not when the answer arrives
     const req = ++requestSeq;
     panelView.renderHint(el.hint);
-    set({ mode: "busy", lastQuestion: question, lastAnchor: anchor, lastQuestionLang: questionLang });
+    // Never "auto": unknown means the reader's think-language (see handleUtterance).
+    const qLang = apiLang(questionLang) === "auto" ? apiLang(s.prefs.thinkLang) : apiLang(questionLang);
+    set({ mode: "busy", lastQuestion: question, lastAnchor: anchor, lastQuestionLang: qLang });
     panelView.showThinking(el.panel, heard);
     try {
       const res = await api.explain({
         question,
-        question_lang: apiLang(questionLang),
+        question_lang: qLang,
         explain_lang: explainLang(s.prefs),
         context: contextFor(anchor),
         hard_terms: hardTermsFor(anchor),
@@ -293,6 +299,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
 
   async function submitRecheck(text, lang) {
     if (s.mode !== "recheck") return;
+    holdPlayback();
     if (isSkip(text) || isResume(text)) {
       finishRecheck();
       return;
@@ -399,7 +406,9 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
         return;
       }
     }
-    ask(text, { questionLang: typed ? "auto" : apiLang(r.lang || s.prefs.thinkLang) });
+    // Typed and Wispr-dictated text has no detected language: send the reader's think-language.
+    // Sending "auto" with explain_lang "mix" made the server answer in Hinglish for every reader.
+    ask(text, { questionLang: typed ? apiLang(s.prefs.thinkLang) : apiLang(r.lang || s.prefs.thinkLang) });
   }
 
   function renderSide() {

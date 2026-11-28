@@ -15,10 +15,21 @@ BASE = os.environ.get("GLOSS_URL", "http://127.0.0.1:8765/")
 
 FAKE_TTS = """
 (() => {
+  // log: every utterance with its fate (speaking | ended | canceled), to catch silenced answers.
   const fake = {
     speaking: false,
-    speak(u) { this.cur = u; this.speaking = true; this.t = setTimeout(() => { this.speaking = false; u.onend && u.onend(); }, 2500); },
-    cancel() { clearTimeout(this.t); const u = this.cur; this.cur = null; this.speaking = false; u && u.onerror && u.onerror({ error: "canceled" }); },
+    log: [],
+    speak(u) {
+      const entry = { text: u.text, state: "speaking" };
+      this.log.push(entry);
+      this.cur = u; this.curEntry = entry; this.speaking = true;
+      this.t = setTimeout(() => { entry.state = "ended"; this.speaking = false; u.onend && u.onend(); }, 2500);
+    },
+    cancel() {
+      clearTimeout(this.t); const u = this.cur; this.cur = null; this.speaking = false;
+      if (this.curEntry && this.curEntry.state === "speaking") this.curEntry.state = "canceled";
+      u && u.onerror && u.onerror({ error: "canceled" });
+    },
     getVoices() { return []; },
     addEventListener() {},
   };
@@ -77,7 +88,8 @@ with sync_playwright() as p:
     page.click("#play-btn")
     page.wait_for_timeout(300)
     check("reading aloud", page.get_attribute("#play-btn", "aria-pressed") == "true")
-    blur(page)
+    # No blur: Chrome leaves focus on the Read aloud button after the click (reviewer FIX 1).
+    check("focus is on the Read aloud button", active_id(page) == "play-btn")
     page.keyboard.press("Space")
     page.wait_for_timeout(100)
     check("Space focuses the question box", active_id(page) == "ask-input")
@@ -104,6 +116,26 @@ with sync_playwright() as p:
     check("dictated 'theek hai' resumes", True)
     page.wait_for_timeout(200)
     check("reading resumed", page.get_attribute("#play-btn", "aria-pressed") == "true")
+
+    # Reading plays with focus still in the box: Space on the empty box pauses, types nothing
+    check("focus still in the box after 'theek hai'", active_id(page) == "ask-input")
+    page.keyboard.press("Space")
+    page.wait_for_timeout(100)
+    check("Space in the empty box pauses reading", page.get_attribute("#play-btn", "aria-pressed") == "false")
+    check("Space in the empty box types nothing", page.input_value("#ask-input") == "")
+
+    # Reading plays again; Wispr Flow pastes a question straight in: the answer must be heard
+    page.keyboard.insert_text("theek hai")
+    page.wait_for_selector('#play-btn[aria-pressed="true"]', timeout=4000)  # autosend fires after 1.5 s
+    check("'theek hai' in read mode starts reading", page.input_value("#ask-input") == "")
+    page.wait_for_timeout(300)
+    check("reading is playing before the question lands", page.evaluate("speechSynthesis.speaking"))
+    page.keyboard.insert_text("repo rate kya hai")
+    page.wait_for_selector('#answer-panel[data-state="answer"]', timeout=5000)
+    page.wait_for_timeout(400)
+    answer_states = page.evaluate("speechSynthesis.log.filter(e => e.text.includes('यानी')).map(e => e.state)")
+    check(f"answer is spoken while reading was playing ({answer_states[-1:]})", bool(answer_states) and answer_states[-1] != "canceled")
+    check("reading stopped for the answer", page.get_attribute("#play-btn", "aria-pressed") == "false")
 
     # Mic button does the same as Space
     page.click("#play-btn")  # pause
@@ -145,6 +177,31 @@ with sync_playwright() as p:
     check("toggle back to app mode", selected_label(page) == "Voice: Wispr Flow app")
     page.screenshot(path=os.path.join(os.path.dirname(__file__), "../../docs/streams/v-web-shots/01-home-laptop.png"))
     ctx.close()
+
+    # "A mix" for Tamil and Telugu readers: question_lang is the think-language, never "auto"
+    for code, chip, question in (("ta", "தமிழ்", "idhu enna?"), ("te", "తెలుగు", "idi enti?")):
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        ctx.add_init_script(FAKE_TTS)
+        page = ctx.new_page()
+        page.goto(BASE + "?mock=1")
+        page.wait_for_selector("#start-btn:not([disabled])")
+        page.locator("#think-lang .chip", has_text=chip).click()
+        page.locator("#explain-mode .chip", has_text="A mix").click()
+        page.click("#start-btn")
+        page.wait_for_selector(".sentence.current")
+        page.click('.sentence[data-index="3"]')
+        page.click("#mic-btn")
+        page.keyboard.insert_text(question)
+        page.wait_for_selector('#answer-panel[data-state="answer"], #answer-panel[data-state="choices"]', timeout=5000)
+        sent = page.evaluate("globalThis.__glossMockLast.body")
+        check(f"{code} + mix: question_lang={sent['question_lang']} explain_lang={sent['explain_lang']}",
+              sent["question_lang"] == code and sent["explain_lang"] == "mix")
+        if page.locator(".btn.choice").count():
+            page.locator(".btn.choice").first.click()
+            page.wait_for_selector('#answer-panel[data-state="answer"]', timeout=5000)
+            check(f"{code} + mix: picked choice re-sent with question_lang={page.evaluate('globalThis.__glossMockLast.body.question_lang')}",
+                  page.evaluate("globalThis.__glossMockLast.body.question_lang") == code)
+        ctx.close()
 
     # Server with a Wispr key: API engine offered, default still app mode
     ctx = browser.new_context(viewport={"width": 1440, "height": 900})

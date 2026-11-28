@@ -14,8 +14,9 @@ who think in Hindi, Hinglish, Tamil, Marathi, Bengali or Indian English and swit
 Wispr Flow turns natural, messy, multilingual speech into clean text. Gloss Voice puts that inside
 the moment of confusion: the reader speaks the way they think (Hinglish, Tamil with English jargon),
 Wispr Flow understands it, and Gloss answers. Two Wispr strengths carry the product:
-- **Code-mixed speech and auto language detection**: "ruko, ye repo rate kya hai?" works without
-  picking a language first.
+- **Code-mixed speech**: with "Hinglish" picked in the Wispr Flow app, "ruko, ye repo rate kya hai?"
+  comes out as one clean question. Wispr's guide says Flow detects one language per dictation, not
+  per word, so a Tamil reader picks Tamil in the app; Gloss never asks anyone to switch.
 - **Context-aware dictation** (API integration): Gloss sends the passage's hard terms as context,
   so the jargon the reader is asking about is transcribed correctly even with an accent or noise.
 

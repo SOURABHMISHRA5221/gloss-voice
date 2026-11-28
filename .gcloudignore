@@ -1,0 +1,18 @@
+# What `gcloud run deploy --source .` must NOT upload to Cloud Build.
+# Keys stay local: .env (and the copies inside .claude/worktrees/) never leave this machine.
+.gcloudignore
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+.claude/
+.serena/
+.venv/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+node_modules/
+.DS_Store
+docs/streams/v-web-shots/
+#!include:.gitignore

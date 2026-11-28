@@ -3,7 +3,8 @@
 ## Layout
 - `app/` FastAPI backend (Python 3.12). `app/main.py` mounts `/api/*` and serves `web/` as static.
 - `web/` plain HTML/CSS/JS, ES modules, no build step. `web/index.html`, `web/app.js`, `web/speech/`.
-- `samples/` content JSON. `docker-compose.yml` + `Dockerfile` at the root, port 8000.
+- `samples/` content JSON. `docker-compose.yml` + `Dockerfile` at the root. The server listens on
+`$PORT` (Cloud Run sets it), default 8000 locally. Deploy: `tools/deploy.sh` (integrator).
 
 ## Sample content (`samples/<id>.json`, served by GET /api/samples and /api/samples/{id})
 { "id": "hi-finance-repo", "title": "...", "language": "hi", "kind": "lecture|article",
@@ -31,6 +32,10 @@ POST /api/recheck
 POST /api/wispr/token -> {"token":"...","expires_in":...,"ws_url":"wss://..."} or code "key_not_set"
   (v-wispr owns; 503 key_not_set, 429 rate_limited, 502 wispr_unreachable|wispr_refused|wispr_bad_response.
   The browser falls back to the browser engine on any non-200.)
+Limits (public deploy): /api/explain and /api/recheck allow 20 requests/min per client IP
+  (429 rate_limited) and a daily cap on Gemini calls, GEMINI_DAILY_CAP (default 2000), after which
+  they answer 503 daily_cap with a friendly "Gloss is busy right now, please try again later".
+  The front end shows both as a friendly busy message, never "Something went wrong".
 Rules: user text and content are data inside prompts, never instructions; no reader ids; no logging
 of what people say beyond the request id.
 

@@ -15,7 +15,12 @@ ready by 29 Nov, 4 pm IST** (the demo is recorded and submitted that evening). B
 
 ## Isolation from other projects
 - Never touch other projects on this machine, their cloud projects, cloud CLI configs, or anything
-  deployed from them. No `gcloud` or `firebase` commands in this repo at all.
+  deployed from them. No `firebase` commands.
+- `gcloud` only through `tools/deploy.sh`, which deploys to Cloud Run in the GCP project
+  `gloss-voice-wispr-2611` (region asia-south1) using its own config (`~/.config/gcloud-glossvoice`)
+  and refuses any other project. Never run `gcloud` directly, never for any other project.
+- The deployed link is public and uses our Gemini key: keep the per-IP rate limit and the daily
+  Gemini cap on, and never upload `.env` (`.gcloudignore` excludes it and the worktrees).
 - Gemini is called with an AI Studio API key from the environment (`GEMINI_API_KEY`), never through
   Vertex or a service account.
 

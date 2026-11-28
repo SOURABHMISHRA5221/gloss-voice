@@ -10,9 +10,9 @@ FIX items back to the owning stream, until SHIP.
 | Stream  | Target | State |
 |---------|--------|-------|
 | v-core  | 10 am  | **merged** (e34463c → 07b6928). Default model now gemini-3.5-flash-lite |
-| v-docs  | noon   | **merged** (317c788 → 2235537). Asked to change README GEMINI_MODEL to gemini-3.5-flash-lite |
+| v-docs  | noon   | **merged** (latest 826f96a → 41e55be, README model fixed). Deck slide 8 model wording fix requested |
 | v-web   | 1 pm   | in progress at 52183cc; merges cleanly; asked to merge main and test against the real backend |
-| v-wispr | 1 pm   | ready at a644809 (docs only since c67aaae), reviewed and approved; merges last. Tests pass on a clean copy: pytest tests/test_wispr.py 20/20, node --test tests/js 42/42 |
+| v-wispr | 1 pm   | ready at 9697a52 (main merged; files unchanged since a644809), approved; merges last. On v-core's pinned deps: pytest 76 passed, node 42/42 |
 
 ## Handoff notes (read before starting)
 - **v-core:** `app/` is an early start written before `CONTRACT.md` existed. It does **not** match

@@ -134,12 +134,21 @@ export function showRecheck(panel, { prompt, lang, onSubmit, onSkip }) {
     input,
     actions(h("button", { type: "submit", class: "btn primary" }, "Send"), button("Skip", onSkip)),
   );
-  setState(panel, "recheck", 
+  setState(panel, "recheck",
     h("p", { class: "panel-kicker" }, "Quick recheck · no score"),
     h("h2", { class: "recheck-prompt", lang }, prompt),
+    h("p", { class: "recheck-live live-text", hidden: true }),
     form,
   );
   return input;
+}
+
+/** Live transcript while the reader holds the mic during a recheck (kept out of the typing box). */
+export function updateRecheckLive(panel, text) {
+  const live = panel.querySelector(".recheck-live");
+  if (!live || !text) return;
+  live.hidden = false;
+  live.textContent = `“${text}”`;
 }
 
 export function showRecheckReply(panel, reply, { lang, contentLang, onContinue }) {

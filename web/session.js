@@ -3,7 +3,7 @@
 
 import { api, missingKeyName } from "./api.js";
 import { findHint } from "./hints.js";
-import { baseLang, chooseLine, explainLang, hintLine, MESSAGES, recheckLine, retryLine, sayHint, voiceLang } from "./i18n.js";
+import { apiLang, baseLang, chooseLine, explainLang, hintLine, MESSAGES, recheckLine, retryLine, sayHint, voiceLang } from "./i18n.js";
 import { isNoise, isResume, isSimpler, isSkip } from "./intents.js";
 import * as panelView from "./panel.js";
 import { flatten, markCurrent, markNotes, renderNotes, renderPassage, renderStuck } from "./reader.js";
@@ -149,7 +149,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
     try {
       const res = await api.explain({
         question,
-        question_lang: questionLang,
+        question_lang: apiLang(questionLang),
         explain_lang: explainLang(s.prefs),
         context: contextFor(anchor),
         hard_terms: hardTermsFor(anchor),
@@ -294,7 +294,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
     try {
       const reply = await api.recheck({
         said: text,
-        lang: lang || baseLang(s.prefs.thinkLang),
+        lang: apiLang(lang || s.prefs.thinkLang),
         explain_lang: explainLang(s.prefs),
         key_points: sec.key_points || [],
         section_text: sec.sentences.map((x) => x.text).join(" "),
@@ -379,12 +379,12 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
     if (!typed && r.confidence !== null && r.confidence !== undefined && r.confidence < LOW_CONFIDENCE) {
       const candidates = termsNear(s.current).slice(-3).reverse();
       if (candidates.length >= 2) {
-        set({ lastQuestionLang: r.lang || "auto" });
+        set({ lastQuestionLang: apiLang(r.lang) });
         offerChoices(candidates, text, s.current);
         return;
       }
     }
-    ask(text, { questionLang: typed ? "auto" : r.lang || baseLang(s.prefs.thinkLang) });
+    ask(text, { questionLang: typed ? "auto" : apiLang(r.lang || s.prefs.thinkLang) });
   }
 
   function renderSide() {
@@ -452,13 +452,14 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
         requestSeq += 1;
         set({ mode: "read" });
       }
-      // Recheck and its reply keep their panel (the box fills live; Continue stays reachable).
+      // Recheck and its reply keep their panel (live text shows under the prompt; Continue stays reachable).
       if (s.mode !== "recheck" && s.mode !== "recheck-reply" && s.mode !== "recheck-busy") panelView.showListening(el.panel);
     },
     onInterim: (t) => {
       if (!s) return;
-      const box = el.panel.querySelector("#recheck-input");
-      if (s.mode === "recheck" && box) box.value = t;
+      // Never write live text into a typing box: autosend.js watches those and would send
+      // mid-hold. The spoken answer is submitted once, on release, via handleUtterance.
+      if (s.mode === "recheck") panelView.updateRecheckLive(el.panel, t);
       else if (!s.mode.startsWith("recheck")) panelView.updateListening(el.panel, t);
     },
     onListenCancel: () => {

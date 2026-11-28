@@ -30,6 +30,19 @@ export function baseLang(code) {
   return TAGS[base] ? base : "en";
 }
 
+const API_LANGS = new Set(["hi", "en", "ta", "mr", "bn"]);
+
+/**
+ * question_lang / recheck lang for the API: hi | en | ta | mr | bn, else "auto".
+ * Engines may report anything ("ur", "pa", "hi-IN", "ta_IN"); unknown values must not reach the API.
+ */
+export function apiLang(code) {
+  if (!code) return "auto";
+  if (code === "hinglish" || code === "hi-Latn") return "hi";
+  const base = String(code).toLowerCase().split(/[-_]/)[0];
+  return API_LANGS.has(base) ? base : "auto";
+}
+
 /** explain_lang for the API: hi | hi-Latn | en | ta | mr | bn | mix. */
 export function explainLang({ thinkLang, explainMode }) {
   if (explainMode === "english") return "en";

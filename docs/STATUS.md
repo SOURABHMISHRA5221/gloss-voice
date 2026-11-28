@@ -10,7 +10,7 @@ FIX items back to the owning stream, until SHIP.
 | Stream  | Target | State |
 |---------|--------|-------|
 | v-core  | 10 am  | **merged** (e34463c → 07b6928). Default model now gemini-3.5-flash-lite |
-| v-docs  | noon   | **merged** (latest 826f96a → 41e55be, README model fixed). Deck slide 8 model wording fix requested |
+| v-docs  | noon   | **merged** (latest a4dcd60: README and deck name Flash-Lite as the default model) |
 | v-web   | 1 pm   | in progress at 52183cc; merges cleanly; asked to merge main and test against the real backend |
 | v-wispr | 1 pm   | ready at 9697a52 (main merged; files unchanged since a644809), approved; merges last. On v-core's pinned deps: pytest 76 passed, node 42/42 |
 

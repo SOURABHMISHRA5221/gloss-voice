@@ -5,6 +5,7 @@ method, path, status and duration.
 """
 
 import logging
+import mimetypes
 import time
 import uuid
 from pathlib import Path
@@ -32,6 +33,14 @@ log = logging.getLogger("gloss")
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
 SAMPLES_DIR = ROOT / "samples"
+BRAND_DIR = ROOT / "brand"
+
+# Don't depend on the container's MIME table for brand assets.
+mimetypes.add_type("font/woff2", ".woff2")
+mimetypes.add_type("image/svg+xml", ".svg")
+# Font file names carry a version (…-v1.woff2), so browsers may keep them for a year.
+FONT_CACHE = "public, max-age=31536000, immutable"
+BRAND_CACHE = "public, max-age=3600"
 
 CSP_TEMPLATE = (
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
@@ -115,6 +124,7 @@ def create_app(
     *,
     samples_dir: Path = SAMPLES_DIR,
     web_dir: Path = WEB_DIR,
+    brand_dir: Path = BRAND_DIR,
     daily_cap: DailyCap | None = None,
 ) -> FastAPI:
     settings = settings or load_settings()
@@ -136,6 +146,9 @@ def create_app(
         for name, value in headers.items():
             response.headers.setdefault(name, value)
         response.headers["X-Request-ID"] = request_id
+        if request.url.path.startswith("/brand/") and response.status_code == 200:
+            is_font = request.url.path.endswith(".woff2")
+            response.headers["Cache-Control"] = FONT_CACHE if is_font else BRAND_CACHE
         if request.url.path.startswith("/api/"):
             elapsed = (time.perf_counter() - started) * 1000
             log.info("req=%s %s %s %s %.0fms", request_id, request.method, request.url.path, response.status_code, elapsed)
@@ -177,6 +190,13 @@ def create_app(
     @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
     async def unknown_api(rest: str) -> None:
         raise ApiError("not_found", "No such API route.", 404)
+
+    # Brand assets (fonts, mascot, licence), read-only. Mounted before "/" so web/ can't shadow them.
+    # StaticFiles refuses paths that resolve outside the folder and never lists directories.
+    if brand_dir.is_dir():
+        app.mount("/brand", StaticFiles(directory=brand_dir), name="brand")
+    else:
+        log.warning("brand/ not found; /brand/ assets are unavailable")
 
     if web_dir.is_dir():
         app.mount("/", StaticFiles(directory=web_dir, html=True), name="web")

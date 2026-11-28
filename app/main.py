@@ -1,31 +1,42 @@
-"""Gloss Voice: FastAPI app serving the API and the static front end on one port."""
+"""Gloss Voice: FastAPI serving /api/* (CONTRACT.md) and the plain front end in web/ on one port.
+
+Privacy: nothing the reader says is logged. Each request gets an id; logs carry only the id,
+method, path, status and duration.
+"""
 
 import logging
-from contextlib import asynccontextmanager
+import time
+import uuid
 from pathlib import Path
 
-import httpx
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import service
+from app import explain as explain_flow
+from app import recheck as recheck_flow
 from app.config import Settings, load_settings
+from app.errors import ApiError, error_response
 from app.llm import LLM, GeminiLLM
-from app.samples import SAMPLES, get_sample
-from app.schemas import AskRequest, HintRequest, PassageRequest, RecheckRequest
-from app.text import detect_lang, parse_passage
-from app.wispr import MAX_TOKENS_PER_MINUTE, RateLimiter, WisprError, mint_client_token
+from app.models import ExplainRequest, ExplainResponse, RecheckRequest, RecheckResponse
+from app.ratelimit import RateLimiter
+from app.samples import get_sample, list_samples
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("gloss")
 
-STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+ROOT = Path(__file__).resolve().parent.parent
+WEB_DIR = ROOT / "web"
+SAMPLES_DIR = ROOT / "samples"
+MODEL_CALLS_PER_MINUTE = 60
 
 CSP = (
-    "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; "
-    "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; "
-    "connect-src 'self' wss://platform-api.wisprflow.ai; object-src 'none'; base-uri 'self'; "
-    "frame-ancestors 'none'; form-action 'self'"
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; "
+    "connect-src 'self' wss://platform-api.wisprflow.ai https://platform-api.wisprflow.ai; "
+    "worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
 )
 SECURITY_HEADERS = {
     "Content-Security-Policy": CSP,
@@ -35,87 +46,128 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "microphone=(self), camera=(), geolocation=()",
 }
 
+PLACEHOLDER_PAGE = """<!doctype html><html lang="en"><meta charset="utf-8"><title>Gloss Voice</title>
+<body style="font-family:system-ui;padding:2rem"><h1>Gloss Voice</h1>
+<p>The API is running. The front end (web/) is not in this build yet.</p></body></html>"""
+
 
 def build_llm(settings: Settings) -> LLM | None:
     return GeminiLLM(settings.gemini_api_key, settings.gemini_model) if settings.has_gemini else None
 
 
-def create_app(settings: Settings | None = None, llm: LLM | None = None, use_env_llm: bool = True) -> FastAPI:
+def _validation_message(exc: RequestValidationError) -> str:
+    """Field and reason only. Never echo the input: it may be what the reader said."""
+    first = exc.errors()[0] if exc.errors() else {}
+    where = ".".join(str(p) for p in first.get("loc", ()) if p != "body")
+    return f"Invalid request: {where or 'body'}: {first.get('msg', 'invalid value')}"
+
+
+def _install_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(ApiError)
+    async def api_error(request: Request, exc: ApiError) -> JSONResponse:
+        return error_response(exc.code, exc.message, exc.status)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request: Request, exc: RequestValidationError) -> JSONResponse:
+        return error_response("invalid_request", _validation_message(exc), 422)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        codes = {404: "not_found", 405: "method_not_allowed"}
+        message = exc.detail if isinstance(exc.detail, str) else "Request failed"
+        return error_response(codes.get(exc.status_code, f"http_{exc.status_code}"), message, exc.status_code)
+
+    @app.exception_handler(Exception)
+    async def crash(request: Request, exc: Exception) -> JSONResponse:
+        log.error("req=%s unhandled %s", getattr(request.state, "request_id", "-"), type(exc).__name__)
+        return error_response("internal", "Something went wrong on our side. Please try again.", 500)
+
+
+def _include_wispr_route(app: FastAPI) -> None:
+    """v-wispr owns app/wispr.py. If it defines `router` (an APIRouter), it is mounted here.
+
+    Import errors are not caught on purpose: a broken token route must fail loudly in tests.
+    """
+    from app import wispr
+
+    router = getattr(wispr, "router", None)
+    if router is not None:
+        app.include_router(router)
+
+
+def create_app(
+    settings: Settings | None = None,
+    llm: LLM | None = None,
+    *,
+    samples_dir: Path = SAMPLES_DIR,
+    web_dir: Path = WEB_DIR,
+    model_calls_per_minute: int = MODEL_CALLS_PER_MINUTE,
+) -> FastAPI:
     settings = settings or load_settings()
-
-    @asynccontextmanager
-    async def lifespan(app: FastAPI):
-        app.state.http = httpx.AsyncClient()
-        yield
-        await app.state.http.aclose()
-
-    app = FastAPI(title="Gloss Voice", lifespan=lifespan, docs_url=None, redoc_url=None)
+    app = FastAPI(title="Gloss Voice", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
-    app.state.llm = llm if llm is not None or not use_env_llm else build_llm(settings)
-    app.state.token_limiter = RateLimiter(MAX_TOKENS_PER_MINUTE)
+    app.state.llm = llm if llm is not None else build_llm(settings)
+    limiter = RateLimiter(model_calls_per_minute)
+    _install_error_handlers(app)
 
     @app.middleware("http")
-    async def security_headers(request: Request, call_next):
+    async def request_context(request: Request, call_next):
+        request_id = uuid.uuid4().hex[:12]
+        request.state.request_id = request_id
+        started = time.perf_counter()
         response = await call_next(request)
         for name, value in SECURITY_HEADERS.items():
             response.headers.setdefault(name, value)
+        response.headers["X-Request-ID"] = request_id
+        if request.url.path.startswith("/api/"):
+            elapsed = (time.perf_counter() - started) * 1000
+            log.info("req=%s %s %s %s %.0fms", request_id, request.method, request.url.path, response.status_code, elapsed)
         return response
 
-    @app.get("/", include_in_schema=False)
-    async def index() -> FileResponse:
-        return FileResponse(STATIC_DIR / "index.html")
+    def check_rate() -> None:
+        if not limiter.allow():
+            raise ApiError("rate_limited", "Too many questions at once. Wait a moment and try again.", 429)
 
-    @app.get("/api/config")
-    async def config() -> dict:
-        missing = [name for name, ok in (("GEMINI_API_KEY", settings.has_gemini), ("WISPR_API_KEY", settings.has_wispr)) if not ok]
-        return {
-            "gemini": app.state.llm is not None,
-            "wispr": settings.has_wispr,
-            "model": settings.gemini_model,
-            "missing": missing,
-        }
+    @app.get("/api/health")
+    async def health() -> dict:
+        return {"ok": True, "gemini": app.state.llm is not None, "wispr": settings.has_wispr}
 
     @app.get("/api/samples")
     async def samples() -> list[dict]:
-        return [{k: s[k] for k in ("id", "title", "lang", "blurb")} for s in SAMPLES]
+        return [{"id": s.id, "title": s.title, "language": s.language, "kind": s.kind} for s in list_samples(samples_dir)]
 
     @app.get("/api/samples/{sample_id}")
     async def sample(sample_id: str) -> dict:
-        found = get_sample(sample_id)
+        found = get_sample(samples_dir, sample_id)
         if found is None:
-            raise HTTPException(404, "No such sample")
-        return {"id": found["id"], "title": found["title"], "lang": found["lang"], "sections": parse_passage(found["text"])}
+            raise ApiError("not_found", "No such sample.", 404)
+        return found.model_dump()
 
-    @app.post("/api/passage")
-    async def passage(req: PassageRequest) -> dict:
-        sections = parse_passage(req.text)
-        if not sections:
-            raise HTTPException(422, "No readable sentences in that text")
-        return {"id": "pasted", "title": req.title or "Your text", "lang": detect_lang(req.text), "sections": sections}
-
-    @app.post("/api/ask")
-    async def ask(req: AskRequest) -> dict:
-        return await service.ask(req, app.state.llm)
+    @app.post("/api/explain")
+    async def explain(req: ExplainRequest) -> ExplainResponse:
+        check_rate()
+        return await explain_flow.explain(req, app.state.llm)
 
     @app.post("/api/recheck")
-    async def recheck(req: RecheckRequest) -> dict:
-        return await service.recheck(req, app.state.llm)
+    async def recheck(req: RecheckRequest) -> RecheckResponse:
+        check_rate()
+        return await recheck_flow.recheck(req, app.state.llm)
 
-    @app.post("/api/hint")
-    async def hint(req: HintRequest) -> dict:
-        return service.hint(req)
+    _include_wispr_route(app)
 
-    @app.post("/api/wispr/token")
-    async def wispr_token() -> JSONResponse:
-        if not app.state.token_limiter.allow():
-            return JSONResponse({"detail": "Too many voice sessions, wait a moment."}, status_code=429)
-        try:
-            token = await mint_client_token(settings, app.state.http)
-        except WisprError as exc:
-            return JSONResponse({"detail": str(exc)}, status_code=exc.status)
-        return JSONResponse(token, headers={"Cache-Control": "no-store"})
+    @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
+    async def unknown_api(rest: str) -> None:
+        raise ApiError("not_found", "No such API route.", 404)
 
-    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+    if web_dir.is_dir():
+        app.mount("/", StaticFiles(directory=web_dir, html=True), name="web")
+    else:
+        log.warning("web/ not found; serving a placeholder page at /")
+
+        @app.get("/", include_in_schema=False)
+        async def placeholder() -> HTMLResponse:
+            return HTMLResponse(PLACEHOLDER_PAGE)
+
     return app
 
 

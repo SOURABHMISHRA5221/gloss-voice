@@ -1,77 +1,122 @@
-"""Which term is the person asking about?
+"""Which term is the reader asking about?
 
-Context is the current sentence plus the two before it. "This/that" (ye/woh, idhu/adhu) means
-the most recent hard term there. A term named aloud wins. When recognition confidence is low,
-or the question names nothing and the window holds several terms, offer choices instead of
-guessing.
+Context is the current sentence plus the two before it (oldest first). The passage's own
+hard_terms are the candidates; the built-in lexicon only adds spoken spellings ("रेपो रेट")
+and steps in when no hard term is in the window.
+
+- A term named in the question wins.
+- "This/that" (ye/woh, idhu/adhu) means the most recent hard term. If the most recent sentence
+  with a hard term holds several, that's ambiguous: offer them as choices instead of guessing.
+- Anything else is left "open" for the model, which may answer or ask the reader to choose.
 """
 
+import re
 from dataclasses import dataclass, field
 
-from app.intents import is_deictic
-from app.text import find_terms, terms_in_utterance, topic_for
+from app.lexicon import LEXICON
+from app.text import find_terms, normalize, term_pattern, topic_for
 
-LOW_CONFIDENCE = 0.55
 MAX_CHOICES = 3
+
+DEICTIC = (
+    "this", "that", "it", "these", "those", "meaning", "mean",
+    "ye", "yeh", "yah", "ya", "woh", "wo", "vo", "voh", "iska", "uska", "ise", "use", "isme", "isse",
+    "ये", "यह", "वो", "वह", "इसका", "उसका", "इसे", "उसे", "इसमें", "इसमे", "मतलब",
+    "இது", "அது", "இதன்", "இதை", "அதை", "இதுக்கு", "அர்த்தம்", "idhu", "adhu", "ithu", "athu",
+    "हे", "ते", "हा", "ही", "याचा", "अर्थ",
+    "এটা", "ওটা", "এই", "ওই", "এটার", "মানে", "eta", "ota",
+)
+_DEICTIC = frozenset(DEICTIC)
+
+
+@dataclass(frozen=True)
+class Candidate:
+    term: str
+    topic: str
+    index: int  # sentence index in the context window
+    start: int  # character offset in that sentence
 
 
 @dataclass(frozen=True)
 class Anchor:
-    kind: str  # "term" | "choices" | "sentence"
-    term: str | None = None
-    topic: str = "general"
-    quote_index: int = -1  # index into the context window
-    choices: tuple[str, ...] = field(default_factory=tuple)
+    kind: str  # "term" | "choose" | "open"
+    term: str = ""
+    quote_index: int = -1
+    choices: tuple[str, ...] = ()
+    candidates: tuple[Candidate, ...] = field(default_factory=tuple)
 
 
-def _window_terms(sentences: list[str]) -> list[tuple[str, str, int]]:
-    """(term, topic, sentence index) ordered oldest to most recent, each term once (latest kept)."""
-    ordered: list[tuple[str, str, int]] = []
-    for i, sentence in enumerate(sentences):
-        for hit in find_terms(sentence):
-            ordered = [o for o in ordered if o[0].lower() != hit.term.lower()]
-            ordered.append((hit.term, hit.topic, i))
-    return ordered
+def _spellings(term: str) -> tuple[str, ...]:
+    """The term plus its lexicon aliases, so "रेपो रेट" in speech or text finds "repo rate"."""
+    for entry in LEXICON:
+        if entry.term.lower() == term.lower() or term.lower() in (a.lower() for a in entry.aliases):
+            return (term, entry.term, *entry.aliases)
+    return (term,)
 
 
-def _quote_for(term: str, window: list[tuple[str, str, int]], default: int) -> int:
-    return next((i for t, _, i in reversed(window) if t.lower() == term.lower()), default)
+def _hard_term_hits(sentence: str, hard_terms: list[str]) -> list[tuple[int, str]]:
+    hits: list[tuple[int, str]] = []
+    for term in hard_terms:
+        starts = [m.start() for s in _spellings(term) for m in term_pattern(s).finditer(sentence)]
+        if starts:
+            hits.append((min(starts), term))
+    # Drop a term found only inside a longer one at the same place ("repo rate" in "reverse repo rate").
+    return [
+        (pos, t) for pos, t in hits
+        if not any(o != t and t.lower() in o.lower() and op <= pos for op, o in hits)
+    ]
 
 
-def anchor(utterance: str, sentences: list[str], confidence: float | None = None) -> Anchor:
-    current = len(sentences) - 1
-    window = _window_terms(sentences)
-    low_confidence = confidence is not None and 0 < confidence < LOW_CONFIDENCE
-    recent_first = [t for t, _, _ in reversed(window)]
-
-    named = terms_in_utterance(utterance)
-    named_in_window = [t for t in named if any(w[0].lower() == t.term.lower() for w in window)]
-    pick = (named_in_window or named)[-1] if named else None
-    if pick is not None:
-        # Prefer the most recent named term that is actually in the window.
-        if named_in_window:
-            order = {t.lower(): n for n, t in enumerate(recent_first)}
-            pick = min(named_in_window, key=lambda t: order.get(t.term.lower(), 99))
-        if low_confidence and len(window) >= 2:
-            others = [t for t in recent_first if t.lower() != pick.term.lower()]
-            return Anchor("choices", choices=tuple([pick.term, *others][:MAX_CHOICES]))
-        return Anchor("term", pick.term, pick.topic, _quote_for(pick.term, window, current))
-
-    if not window:
-        return Anchor("sentence", quote_index=current)
-
-    if low_confidence and len(window) >= 2:
-        return Anchor("choices", choices=tuple(recent_first[:MAX_CHOICES]))
-
-    if is_deictic(utterance) or len(window) == 1:
-        term, topic, index = window[-1]
-        return Anchor("term", term, topic, index)
-
-    return Anchor("choices", choices=tuple(recent_first[:MAX_CHOICES]))
+def window_candidates(context: list[str], hard_terms: list[str]) -> list[Candidate]:
+    """Candidates oldest to most recent; each term once, at its latest place."""
+    found: list[Candidate] = []
+    for i, sentence in enumerate(context):
+        hits = _hard_term_hits(sentence, hard_terms)
+        found.extend(Candidate(t, topic_for(t), i, pos) for pos, t in hits)
+    if not found:  # no curated terms here: fall back to the lexicon
+        for i, sentence in enumerate(context):
+            found.extend(Candidate(h.term, h.topic, i, h.start) for h in find_terms(sentence))
+    found.sort(key=lambda c: (c.index, c.start))
+    latest: dict[str, Candidate] = {}
+    for c in found:
+        latest.pop(c.term.lower(), None)
+        latest[c.term.lower()] = c
+    return list(latest.values())
 
 
-def anchor_chosen(term: str, sentences: list[str]) -> Anchor:
-    """The person tapped a choice or asked for a simpler version of a known term."""
-    window = _window_terms(sentences)
-    current = len(sentences) - 1
-    return Anchor("term", term, topic_for(term), _quote_for(term, window, current))
+def is_deictic(question: str) -> bool:
+    return any(word in _DEICTIC for word in normalize(question).split())
+
+
+def named_term(question: str, terms: list[str]) -> str:
+    """The longest of `terms` the question names, in any spelling; "" if none."""
+    named = [t for t in terms if any(term_pattern(s).search(question) for s in _spellings(t))]
+    return max(named, key=len) if named else ""
+
+
+def anchor(question: str, context: list[str], hard_terms: list[str]) -> Anchor:
+    current = len(context) - 1
+    cands = window_candidates(context, hard_terms)
+    recent_first = [c.term for c in reversed(cands)]
+
+    lexicon_terms = [e.term for e in LEXICON]
+    named = named_term(question, recent_first) or named_term(question, hard_terms) or named_term(question, lexicon_terms)
+    if named:
+        index = next((c.index for c in reversed(cands) if c.term.lower() == named.lower()), current)
+        return Anchor("term", named, index, candidates=tuple(cands))
+
+    if cands and is_deictic(question):
+        last_index = cands[-1].index
+        in_last = [c for c in cands if c.index == last_index]
+        if len(in_last) == 1:
+            return Anchor("term", in_last[0].term, last_index, candidates=tuple(cands))
+        choices = tuple(c.term for c in reversed(in_last))[:MAX_CHOICES]
+        return Anchor("choose", quote_index=last_index, choices=choices, candidates=tuple(cands))
+
+    return Anchor("open", quote_index=current, choices=tuple(recent_first[:MAX_CHOICES]), candidates=tuple(cands))
+
+
+def present_in(text: str, term: str) -> bool:
+    return any(term_pattern(s).search(text) for s in _spellings(term)) or bool(
+        term and re.search(re.escape(term), text, re.IGNORECASE)
+    )

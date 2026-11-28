@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gloss Voice</title>
+  <meta name="description" content="Pause anything you read. Ask aloud, in the language you think in.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Hind:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="/" aria-label="Gloss Voice home">Gloss<span>voice</span></a>
+    <div class="badges" aria-live="polite">
+      <span id="voice-badge" class="badge">Voice: checking…</span>
+      <span id="ai-badge" class="badge">Answers: checking…</span>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="view home" aria-labelledby="home-heading">
+      <div class="home-intro">
+        <p class="kicker">Inclusive education · built on Wispr Flow</p>
+        <h1 id="home-heading">Pause anything.<br><em>Ask in the language you think in.</em></h1>
+        <p class="lede">Read or listen to a passage. When a word loses you, hold the mic and ask the
+          way you talk: “ruko, ye repo rate kya hai?” Gloss answers aloud in your language, with an
+          example from home, and keeps a note where you got stuck.</p>
+      </div>
+
+      <div class="step">
+        <h2><span class="num">1</span>Pick something to read</h2>
+        <div id="sample-list" class="samples" role="radiogroup" aria-label="Sample passages"></div>
+        <details class="paste" id="paste-details">
+          <summary>Or paste your own text</summary>
+          <label for="paste-text" class="sr-only">Your text</label>
+          <textarea id="paste-text" rows="6" maxlength="20000"
+            placeholder="Paste an article, a lecture transcript, or exam notes. Lines starting with # become headings."></textarea>
+        </details>
+      </div>
+
+      <div class="step">
+        <h2><span class="num">2</span>Which language do you think in?</h2>
+        <div id="think-lang" class="chips" role="radiogroup" aria-label="Language you think in"></div>
+        <h3>Explanations in</h3>
+        <div id="explain-mode" class="chips" role="radiogroup" aria-label="Explanation language"></div>
+      </div>
+
+      <div class="start-row">
+        <button id="start-btn" class="primary" type="button">Start reading</button>
+        <p id="home-error" class="error-text" role="alert"></p>
+      </div>
+    </section>
+
+    <section id="reader" class="view reader" hidden aria-labelledby="passage-title">
+      <div class="reader-grid">
+        <article class="passage">
+          <button id="back-btn" class="link-btn" type="button">← Choose another</button>
+          <h1 id="passage-title"></h1>
+          <p class="passage-help">Tap a sentence to move there. The highlighted sentence is where you are.</p>
+          <div id="passage-body"></div>
+        </article>
+
+        <aside class="side" aria-label="Answers and notes">
+          <section id="answer-panel" class="panel answer-panel" aria-live="polite" tabindex="-1"></section>
+          <section class="panel">
+            <h2 class="panel-title">Notes</h2>
+            <ol id="notes-list" class="notes-list"></ol>
+          </section>
+          <section class="panel">
+            <h2 class="panel-title">Where you get stuck</h2>
+            <ul id="stuck-list" class="stuck-list"></ul>
+          </section>
+        </aside>
+      </div>
+
+      <div class="dock" role="region" aria-label="Voice controls">
+        <div class="dock-inner">
+          <div class="transport">
+            <button id="prev-btn" class="icon-btn" type="button" aria-label="Previous sentence">‹</button>
+            <button id="play-btn" class="ghost" type="button">Read aloud</button>
+            <button id="next-btn" class="icon-btn" type="button" aria-label="Next sentence">›</button>
+          </div>
+          <button id="mic-btn" class="mic" type="button" aria-describedby="mic-help">
+            <span class="mic-ring" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="30" height="30"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" fill="currentColor"/></svg>
+            <span class="sr-only">Hold to ask</span>
+          </button>
+          <div class="ask">
+            <p id="mic-help" class="mic-help">Hold to ask · or hold <kbd>Space</kbd></p>
+            <label for="ask-input" class="sr-only">Type your question</label>
+            <input id="ask-input" type="text" autocomplete="off" maxlength="600"
+              placeholder="Or type / dictate here — sends after a pause">
+            <p id="live-line" class="live-line" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -26,6 +26,10 @@ FIX items back to the owning stream, until SHIP.
   behind an interface (`app/prompts.py`, `app/llm.py`, `app/service.py`). Adapt or drop freely.
 - **v-core / v-wispr:** `app/wispr.py` exists from that start, but the contract gives it to
   **v-wispr**. v-core: leave it alone and don't mount its route; v-wispr owns it, plus the route.
+- **v-web:** `static/` is an early front-end start, kept as a reference. You may reuse or replace
+  it, but the target is the contract's `web/` folder. It is incomplete: `index.html` loads
+  `js/app.js` and `styles.css`, which were never written. The Wispr engine in `static/js/speech.js`
+  belongs to v-wispr (`web/speech/wispr.js`).
 - **v-wispr:** an earlier read of the Wispr docs left these open questions: 1 s chunks (docs prose)
   vs 50 ms (docs sample); whether each base64 packet needs a WAV header; what `access_token` goes in
   the `auth` message on `client_ws` when the token is already in the URL; how a multi-language list

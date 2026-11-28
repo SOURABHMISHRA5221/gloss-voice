@@ -14,29 +14,6 @@ FIX items back to the owning stream, until SHIP.
 | v-web   | 1 pm   | **merged** (a95c65e → ab7ac0d). FIX sent: per-part general-knowledge label |
 | v-wispr | 1 pm   | **merged** (9697a52 → 341b068) |
 
-## Handoff notes (read before starting)
-- **v-core:** `app/` is an early start written before `CONTRACT.md` existed. It does **not** match
-  the contract yet: routes are `/api/ask`, `/api/config` and `/api/passage` instead of
-  `/api/explain` and `/api/health`; errors aren't `{"error","code"}`; samples are inline Python in
-  `app/samples.py` instead of `samples/*.json`; and `app/main.py` mounts a `static/` folder that is
-  not committed, so **the app won't import until it serves `web/` instead**. Reusable pieces:
-  sentence and term parsing across Indian scripts (`app/text.py`, `app/lexicon.py`), anchoring
-  "ye/woh/this" to the latest hard term with choices on low confidence (`app/anchor.py`), the
-  resume/simpler/skip words (`app/intents.py`), and injection-safe prompts with the model faked
-  behind an interface (`app/prompts.py`, `app/llm.py`, `app/service.py`). Adapt or drop freely.
-- **v-core / v-wispr:** `app/wispr.py` exists from that start, but the contract gives it to
-  **v-wispr**. v-core: leave it alone and don't mount its route; v-wispr owns it, plus the route.
-- **v-web:** `static/` is an early front-end start, kept as a reference. You may reuse or replace
-  it, but the target is the contract's `web/` folder. It is incomplete: `index.html` loads
-  `js/app.js` and `styles.css`, which were never written. The Wispr engine in `static/js/speech.js`
-  belongs to v-wispr (`web/speech/wispr.js`).
-- **v-wispr:** an earlier read of the Wispr docs left these open questions: 1 s chunks (docs prose)
-  vs 50 ms (docs sample); whether each base64 packet needs a WAV header; what `access_token` goes in
-  the `auth` message on `client_ws` when the token is already in the URL; how a multi-language list
-  like `["hi","en"]` behaves (one code forces that language); the error message shape. The docs
-  give `context.dictionary_context` (a list of strings) for hard terms. Confirm all of this yourself
-  in `docs/wispr.md`.
-
 ## Risks to clear before recording
 - **Wispr Flow has never been called live:** there's no key here yet. The acceptance run needs "Voice: Wispr Flow",
   so the first run with a real key must follow "First live run" at the top of docs/wispr.md (7 steps,
@@ -58,9 +35,7 @@ FIX items back to the owning stream, until SHIP.
   Wispr's detected language passed raw to the API (422 on "ur", "hi-IN").
 - v-core: coerce unknown language codes to "auto" server-side; derive the CSP Wispr origin from
   WISPR_API_BASE; collapse duplicate choices (abbreviation + full term).
-- Sourabh to decide: delete `static/` (the superseded early front end); remove personal and internal
-  details (flight time and GCP project in CLAUDE.md, absolute home paths in .claude/settings.json,
-  commit author email) before the repo goes public.
+- Sourabh decided: delete `static/` (done); prepare the repo for public release (in progress).
 - Held, approved, to merge with the fixes: v-core 828e1af and v-web f81d958 (general_knowledge_parts).
 - Passed: organiser rules, core flow on a faked model, failure handling, deliverables, Wispr design,
   privacy. Tests 76 + 42.

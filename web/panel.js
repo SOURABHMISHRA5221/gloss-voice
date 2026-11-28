@@ -73,26 +73,39 @@ export function showChoices(panel, { prompt, lang, heard, choices, onPick, onCan
   );
 }
 
-function part(label, text, cls, lang) {
+const ANSWER_PARTS = ["meaning", "why_here", "example"];
+
+/** Which parts are NOT from the content. Older backends only send the bool: then just the example. */
+export function generalKnowledgeParts(answer) {
+  if (Array.isArray(answer.general_knowledge_parts)) {
+    return answer.general_knowledge_parts.filter((p) => ANSWER_PARTS.includes(p));
+  }
+  return answer.general_knowledge ? ["example"] : [];
+}
+
+function part(label, text, cls, lang, isGeneral) {
   if (!text) return null;
-  return h("div", { class: `part ${cls}` }, h("p", { class: "part-label" }, label), h("p", { class: "part-text", lang }, text));
+  return h(
+    "div",
+    { class: `part ${cls}` },
+    h("p", { class: "part-label" }, label, isGeneral ? h("span", { class: "gk" }, "General knowledge · not from the text") : null),
+    h("p", { class: "part-text", lang }, text),
+  );
 }
 
 export function showAnswer(panel, answer, { lang, contentLang, simpler, sayHint, onResume, onSimpler, onReplay }) {
   const english = answer.english_term && answer.english_term.toLowerCase() !== (answer.term || "").toLowerCase() ? answer.english_term : null;
-  setState(panel, "answer", 
+  const general = generalKnowledgeParts(answer);
+  setState(panel, "answer",
     h(
       "header",
       { class: "answer-head" },
       h("p", { class: "panel-kicker" }, simpler ? "Said more simply" : answer.status === "not_in_content" ? "Not in this text" : "You asked about"),
       h("h2", { class: "answer-term", lang }, answer.term || answer.english_term || "Answer", english ? h("span", { class: "english-term", lang: "en" }, english) : null),
-      answer.general_knowledge
-        ? h("p", { class: "gk", title: "Part of this answer is general knowledge, not from the text you're reading" }, "Includes general knowledge")
-        : null,
     ),
-    part("What it means", answer.meaning, "part-meaning", lang),
-    part("Why it matters here", answer.why_here, "part-why", lang),
-    part("An example from home", answer.example, "part-example", lang),
+    part("What it means", answer.meaning, "part-meaning", lang, general.includes("meaning")),
+    part("Why it matters here", answer.why_here, "part-why", lang, general.includes("why_here")),
+    part("An example from home", answer.example, "part-example", lang, general.includes("example")),
     answer.quoted_sentence
       ? h("figure", { class: "quote" }, h("figcaption", {}, "From the text"), h("blockquote", { lang: contentLang }, answer.quoted_sentence))
       : null,
@@ -121,12 +134,21 @@ export function showRecheck(panel, { prompt, lang, onSubmit, onSkip }) {
     input,
     actions(h("button", { type: "submit", class: "btn primary" }, "Send"), button("Skip", onSkip)),
   );
-  setState(panel, "recheck", 
+  setState(panel, "recheck",
     h("p", { class: "panel-kicker" }, "Quick recheck · no score"),
     h("h2", { class: "recheck-prompt", lang }, prompt),
+    h("p", { class: "recheck-live live-text", hidden: true }),
     form,
   );
   return input;
+}
+
+/** Live transcript while the reader holds the mic during a recheck (kept out of the typing box). */
+export function updateRecheckLive(panel, text) {
+  const live = panel.querySelector(".recheck-live");
+  if (!live || !text) return;
+  live.hidden = false;
+  live.textContent = `“${text}”`;
 }
 
 export function showRecheckReply(panel, reply, { lang, contentLang, onContinue }) {

@@ -1,0 +1,68 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+const root = new URL("../../web", import.meta.url).href;
+const { isResume, isSimpler, isSkip, isNoise } = await import(`${root}/intents.js`);
+const { parsePasted } = await import(`${root}/paste.js`);
+const { findHint } = await import(`${root}/hints.js`);
+
+test("resume words in three languages", () => {
+  for (const t of ["Okay, got it, continue", "theek hai", "theek hai, samajh gaya, aage chalo", "ठीक है", "sari, purinjidhu", "சரி"]) assert.ok(isResume(t), t);
+});
+test("questions are not commands", () => {
+  assert.ok(!isResume("okay so what is repo rate exactly"));
+  assert.ok(!isResume("ruko, repo rate kya hai?"));
+});
+test("simpler and skip", () => {
+  assert.ok(isSimpler("aur simple"));
+  assert.ok(isSimpler("simpler please"));
+  assert.ok(!isResume("aur simple"));
+  assert.ok(isSkip("skip"));
+  assert.ok(isSkip("chhodo"));
+  assert.ok(!isSimpler("simple interest"));
+  assert.ok(!isSimpler("simple interest kya hai"));
+  assert.ok(isSimpler("thoda aur simple"));
+});
+test("general knowledge per part, with fallback for older backends", async () => {
+  const { generalKnowledgeParts } = await import(`${root}/panel.js`);
+  assert.deepEqual(generalKnowledgeParts({ general_knowledge: true, general_knowledge_parts: ["why_here", "example"] }), ["why_here", "example"]);
+  assert.deepEqual(generalKnowledgeParts({ general_knowledge: false, general_knowledge_parts: [] }), []);
+  assert.deepEqual(generalKnowledgeParts({ general_knowledge: true }), ["example"]);
+  assert.deepEqual(generalKnowledgeParts({ general_knowledge: false }), []);
+  assert.deepEqual(generalKnowledgeParts({ general_knowledge_parts: ["bogus", "meaning"] }), ["meaning"]);
+});
+test("engine languages are whitelisted before reaching the API", async () => {
+  const { apiLang } = await import(`${root}/i18n.js`);
+  for (const [input, want] of [
+    ["hi", "hi"], ["hi-IN", "hi"], ["ta_IN", "ta"], ["EN", "en"], ["bn", "bn"], ["mr-IN", "mr"],
+    ["hinglish", "hi"], ["hi-Latn", "hi"], ["ur", "auto"], ["pa", "auto"], ["", "auto"],
+    [null, "auto"], [undefined, "auto"], ["auto", "auto"], ["xx-YY", "auto"],
+  ]) assert.equal(apiLang(input), want, String(input));
+});
+test("noise", () => {
+  assert.ok(isNoise(""));
+  assert.ok(isNoise("umm"));
+  assert.ok(!isNoise("ye kya hai"));
+});
+test("paste: headings and Hindi danda", () => {
+  const s = parsePasted("# Title\nपहला वाक्य। दूसरा वाक्य।\n# Two\nOne. Two? Three!", "hi");
+  assert.equal(s.sections.length, 2);
+  assert.equal(s.sections[0].heading, "Title");
+  assert.equal(s.sections[0].sentences.length, 2);
+  assert.equal(s.sections[1].sentences.length, 3);
+  assert.equal(s.language, "hi");
+  assert.equal(parsePasted("   ", "hi"), null);
+});
+test("paste: long text is cut into sections of six", () => {
+  const s = parsePasted(Array.from({ length: 14 }, (_, i) => `Sentence ${i}.`).join(" "), "en");
+  assert.deepEqual(s.sections.map((x) => x.sentences.length), [6, 6, 2]);
+});
+test("hint finds a related upcoming term once asked before", () => {
+  const flat = [
+    { index: 0, text: "Intro.", sectionIndex: 0 },
+    { index: 1, text: "The reverse repo rate fell.", sectionIndex: 0 },
+  ];
+  const base = { flat, current: 0, hardTerms: ["reverse repo rate"], notedHere: [] };
+  assert.deepEqual(findHint({ ...base, askedTerms: ["repo rate"] }), { term: "reverse repo rate", index: 1 });
+  assert.equal(findHint({ ...base, askedTerms: [] }), null);
+  assert.equal(findHint({ ...base, askedTerms: ["repo rate"], notedHere: ["reverse repo rate"] }), null);
+});

@@ -8,6 +8,7 @@ import logging
 import time
 import uuid
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -17,7 +18,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import explain as explain_flow
 from app import recheck as recheck_flow
-from app.config import Settings, load_settings
+from app.config import DEFAULT_WISPR_API_BASE, Settings, load_settings
 from app.errors import ApiError, error_response
 from app.llm import LLM, GeminiLLM
 from app.models import ExplainRequest, ExplainResponse, RecheckRequest, RecheckResponse
@@ -32,14 +33,13 @@ WEB_DIR = ROOT / "web"
 SAMPLES_DIR = ROOT / "samples"
 MODEL_CALLS_PER_MINUTE = 60
 
-CSP = (
+CSP_TEMPLATE = (
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; "
-    "connect-src 'self' wss://platform-api.wisprflow.ai https://platform-api.wisprflow.ai; "
+    "connect-src 'self' {wispr}; "
     "worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
 )
 SECURITY_HEADERS = {
-    "Content-Security-Policy": CSP,
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",
@@ -49,6 +49,20 @@ SECURITY_HEADERS = {
 PLACEHOLDER_PAGE = """<!doctype html><html lang="en"><meta charset="utf-8"><title>Gloss Voice</title>
 <body style="font-family:system-ui;padding:2rem"><h1>Gloss Voice</h1>
 <p>The API is running. The front end (web/) is not in this build yet.</p></body></html>"""
+
+
+def wispr_origins(api_base: str) -> str:
+    """The WebSocket and HTTPS origins of WISPR_API_BASE, for the CSP connect-src."""
+    parts = urlsplit(api_base)
+    if parts.scheme not in ("https", "http") or not parts.netloc or any(c in parts.netloc for c in " ;'\""):
+        log.warning("WISPR_API_BASE is not a valid http(s) URL; using the default Wispr origin in the CSP")
+        parts = urlsplit(DEFAULT_WISPR_API_BASE)
+    ws = "wss" if parts.scheme == "https" else "ws"
+    return f"{ws}://{parts.netloc} {parts.scheme}://{parts.netloc}"
+
+
+def security_headers(settings: Settings) -> dict[str, str]:
+    return {"Content-Security-Policy": CSP_TEMPLATE.format(wispr=wispr_origins(settings.wispr_api_base)), **SECURITY_HEADERS}
 
 
 def build_llm(settings: Settings) -> LLM | None:
@@ -108,6 +122,7 @@ def create_app(
     app.state.settings = settings
     app.state.llm = llm if llm is not None else build_llm(settings)
     limiter = RateLimiter(model_calls_per_minute)
+    headers = security_headers(settings)
     _install_error_handlers(app)
 
     @app.middleware("http")
@@ -116,7 +131,7 @@ def create_app(
         request.state.request_id = request_id
         started = time.perf_counter()
         response = await call_next(request)
-        for name, value in SECURITY_HEADERS.items():
+        for name, value in headers.items():
             response.headers.setdefault(name, value)
         response.headers["X-Request-ID"] = request_id
         if request.url.path.startswith("/api/"):

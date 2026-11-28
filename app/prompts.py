@@ -18,6 +18,8 @@ SCRIPTS = {"hi": "Devanagari", "ta": "Tamil script", "mr": "Devanagari", "bn": "
 MAX_ANSWER_WORDS = 50
 
 Topic = Literal[TOPICS]  # type: ignore[valid-type]
+AnswerPart = Literal["meaning", "why_here", "example"]
+ANSWER_PARTS: tuple[str, ...] = ("meaning", "why_here", "example")
 
 
 class ExplainOut(BaseModel):
@@ -29,7 +31,7 @@ class ExplainOut(BaseModel):
     why_here: str
     example: str
     quote_n: int
-    general_knowledge: bool
+    general_knowledge_parts: list[AnswerPart]
     topic: Topic
 
 
@@ -146,7 +148,11 @@ For "answer":
 - example: 1 short sentence with a familiar everyday Indian example (a kirana shop, a bike EMI,
   a chai stall, a cricket match, Diwali shopping, college fees, UPI).
 - quote_n: the number of the context sentence the term comes from.
-- general_knowledge: true if the meaning goes beyond what the content itself states.
+- general_knowledge_parts: the fields among "meaning", "why_here" and "example" whose content is
+  NOT stated in the content itself. The example is almost always general knowledge. why_here
+  usually comes from the content. If any context sentence defines or explains the term (for
+  example "... उसे repo rate कहते हैं" or "X is called ..."), the meaning IS from the content:
+  do not list "meaning". List it only when no sentence in view explains the term.
 - topic: the closest topic from the allowed list.
 meaning, why_here and example together must stay under {MAX_ANSWER_WORDS} words, so they can be
 spoken in under 20 seconds. No markdown, no bullet symbols, no score or judgement of the reader."""

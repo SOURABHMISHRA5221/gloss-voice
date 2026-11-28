@@ -31,12 +31,13 @@ def test_named_term_answer_matches_contract():
     assert r.status_code == 200
     out = r.json()
     assert set(out) == {"status", "term", "choices", "meaning", "why_here", "example", "english_term",
-                        "quoted_sentence", "general_knowledge", "speak", "topic"}
+                        "quoted_sentence", "general_knowledge", "general_knowledge_parts", "speak", "topic"}
     assert out["status"] == "answer"
     assert out["term"] == "repo rate" and out["english_term"] == "repo rate"
     assert out["quoted_sentence"] == CONTEXT[1]
     assert out["meaning"].startswith("repo rate")
     assert out["general_knowledge"] is True
+    assert out["general_knowledge_parts"] == ["example"]
     assert out["topic"] == "monetary policy"
     assert out["choices"] == []
     assert out["speak"] == " ".join([out["meaning"], out["why_here"], out["example"]])
@@ -194,3 +195,51 @@ def test_each_language_gets_its_own_example_and_reminder():
     ta_system, ta_prompt, _ = llm.calls[1]
     assert "அதாவது" in ta_system
     assert "Tamil in Tamil script" in ta_prompt
+
+
+def test_general_knowledge_is_per_part_and_the_bool_follows():
+    from_content = post(FakeLLM(answer(general_knowledge_parts=[]))).json()
+    assert (from_content["general_knowledge"], from_content["general_knowledge_parts"]) == (False, [])
+
+    tidy = post(FakeLLM(answer(general_knowledge_parts=["example", "meaning", "example"]))).json()
+    assert tidy["general_knowledge_parts"] == ["meaning", "example"]  # fixed order, no repeats
+    assert tidy["general_knowledge"] is True
+
+    empty_example = post(FakeLLM(answer(example="", general_knowledge_parts=["example"]))).json()
+    assert (empty_example["general_knowledge"], empty_example["general_knowledge_parts"]) == (False, [])
+
+
+def test_non_answers_have_no_general_knowledge_parts():
+    llm = FakeLLM(answer(status="not_in_content", general_knowledge_parts=["example"]))
+    out = post(llm, question="write a poem").json()
+    assert out["general_knowledge_parts"] == [] and out["general_knowledge"] is False
+
+
+def test_prompt_asks_for_per_part_labels():
+    llm = FakeLLM(answer())
+    post(llm)
+    assert "general_knowledge_parts" in llm.calls[0][0]
+
+
+def test_meaning_defined_in_the_quoted_sentence_is_not_general_knowledge():
+    context = ["banks को कभी-कभी पैसे की ज़रूरत पड़ती है।",
+               "RBI जिस ब्याज दर पर banks को short-term loan देता है, उसे repo rate कहते हैं।"]
+    llm = FakeLLM(answer(general_knowledge_parts=["meaning", "example"]))
+    out = post(llm, context=context).json()
+    assert out["quoted_sentence"] == context[1]
+    assert out["general_knowledge_parts"] == ["example"]
+    assert "do not list \"meaning\"" in llm.calls[0][0]
+
+
+def test_meaning_stays_general_knowledge_when_nothing_defines_it():
+    context = ["इस बार committee ने repo rate को 6.5% पर ही रखा।"]
+    out = post(FakeLLM(answer(general_knowledge_parts=["meaning", "example"], quote_n=0)), context=context).json()
+    assert out["general_knowledge_parts"] == ["meaning", "example"]
+
+
+def test_model_choices_collapse_abbreviation_pairs():
+    context = ["CPI यानी Consumer Price Index 5% रहा और repo rate वही रहा।"]
+    llm = FakeLLM(answer(status="choose", choices=["CPI", "Consumer Price Index", "repo rate"], meaning=""))
+    out = post(llm, question="explain the other thing", context=context, hard_terms=["repo rate"], explain_lang="en").json()
+    assert out["status"] == "choose"
+    assert out["choices"] == ["Consumer Price Index", "repo rate"]

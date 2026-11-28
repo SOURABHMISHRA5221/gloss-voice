@@ -1,6 +1,6 @@
 """Anchoring "ye/woh/this" and named terms, and the spoken-length helper."""
 
-from app.anchor import anchor, is_deictic, window_candidates
+from app.anchor import anchor, collapse, is_deictic, same_term, window_candidates
 from app.explain import fit_spoken
 from app.messages import CHOOSE, say
 
@@ -51,3 +51,23 @@ def test_mix_messages_follow_question_language():
     assert say(CHOOSE, "mix", "ta") == CHOOSE["ta"]
     assert say(CHOOSE, "mix", "en") == CHOOSE["hi-Latn"]
     assert say(CHOOSE, "bn") == CHOOSE["bn"]
+
+
+def test_abbreviation_pairs_are_one_term():
+    assert same_term("SDF", "Standing Deposit Facility")
+    assert same_term("Consumer Price Index", "CPI")
+    assert same_term("MPC", "Monetary Policy Committee")
+    assert same_term("RBI", "Reserve Bank")
+    assert not same_term("repo rate", "reverse repo rate")
+    assert not same_term("EMI", "equity")
+    assert not same_term("SLR", "CRR")
+    assert same_term("FD", "fixed deposit") and same_term("NAV", "net asset value")
+    assert not same_term("compounding", "compound interest")  # related, but taught as two terms
+    assert not same_term("equity", "equity mutual fund")
+    assert collapse(["SDF", "repo rate", "Standing Deposit Facility", "sdf"]) == ["Standing Deposit Facility", "repo rate"]
+
+
+def test_this_on_a_word_and_its_abbreviation_answers_the_full_term():
+    sentence = "2022 से इस भूमिका में Standing Deposit Facility यानी SDF ज़्यादा अहम हो गई है, इसलिए नए सवालों में SDF भी देखें।"
+    a = anchor("ye kya hai", [sentence], ["reverse repo rate", "Standing Deposit Facility", "SDF", "policy rate"])
+    assert (a.kind, a.term, a.quote_index) == ("term", "Standing Deposit Facility", 0)

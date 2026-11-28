@@ -69,9 +69,36 @@ def test_validation_error_never_echoes_input(no_key_client):
     assert "xyz" not in r.text
 
 
-def test_bad_language_is_rejected(no_key_client):
-    r = no_key_client.post("/api/explain", json={**EXPLAIN, "explain_lang": "fr"})
-    assert r.status_code == 422 and r.json()["code"] == "invalid_request"
+def test_unknown_language_codes_are_coerced_not_rejected():
+    from app.models import coerce_explain_lang, coerce_question_lang
+
+    assert [coerce_question_lang(v) for v in ("ur", "hi-IN", "hindi", "pa", "TA", "bn_IN", None, 7, "")] == [
+        "auto", "hi", "hi", "auto", "ta", "bn", "auto", "auto", "auto"]
+    assert [coerce_explain_lang(v) for v in ("ur", "hi-IN", "hindi", "hi-latn", "Hinglish", "MIX", "fr", None)] == [
+        "en", "hi", "hi", "hi-Latn", "hi-Latn", "mix", "en", "en"]
+
+
+def test_wispr_style_codes_reach_the_model_instead_of_a_422():
+    llm = FakeLLM(answer(), answer(), answer(), {"points": [], "caught_line": "ok"})
+    client = make_client(llm)
+    for question_lang, explain_lang in (("ur", "hi"), ("hi-IN", "hi-IN"), ("hindi", "hindi")):
+        r = client.post("/api/explain", json={**EXPLAIN, "question_lang": question_lang, "explain_lang": explain_lang})
+        assert r.status_code == 200, (question_lang, r.text)
+    assert "Hindi in Devanagari" in llm.calls[1][0]
+    r = client.post("/api/recheck", json={"said": "x y", "lang": "ur", "explain_lang": "hi-IN",
+                                          "key_points": ["k"], "section_text": "s."})
+    assert r.status_code == 200
+
+
+def test_csp_connect_src_follows_wispr_api_base():
+    default = make_client().get("/api/health").headers["content-security-policy"]
+    assert "connect-src 'self' wss://platform-api.wisprflow.ai https://platform-api.wisprflow.ai;" in default
+    custom = make_client(settings=Settings(wispr_api_base="https://voice.example.test:8443/api/v1/dash"))
+    csp = custom.get("/api/health").headers["content-security-policy"]
+    assert "wss://voice.example.test:8443 https://voice.example.test:8443" in csp
+    assert "platform-api.wisprflow.ai" not in csp
+    broken = make_client(settings=Settings(wispr_api_base="javascript:alert(1)"))
+    assert "wss://platform-api.wisprflow.ai" in broken.get("/").headers["content-security-policy"]
 
 
 def test_placeholder_page_when_web_dir_missing(no_key_client):

@@ -1,11 +1,44 @@
 """Request and response bodies for /api/explain and /api/recheck, exactly as in CONTRACT.md."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
-QuestionLang = Literal["hi", "en", "ta", "mr", "bn", "auto"]
-ExplainLang = Literal["hi", "hi-Latn", "en", "ta", "mr", "bn", "mix"]
+_QUESTION_LANGS = ("hi", "en", "ta", "mr", "bn", "auto")
+_EXPLAIN_LANGS = ("hi", "hi-Latn", "en", "ta", "mr", "bn", "mix")
+_LANG_NAMES = {
+    "hindi": "hi", "english": "en", "tamil": "ta", "marathi": "mr", "bengali": "bn", "bangla": "bn",
+}
+
+
+def _base_code(value: Any) -> str:
+    """"hi-IN", "HI_in", "Hindi" -> "hi"; anything unusable -> ""."""
+    if not isinstance(value, str):
+        return ""
+    text = value.strip().lower()
+    return _LANG_NAMES.get(text, text.replace("_", "-").split("-")[0])
+
+
+def coerce_question_lang(value: Any) -> str:
+    """Speech engines report codes we don't list (Wispr may say "ur" or "pa"): never reject, use auto."""
+    code = _base_code(value)
+    return code if code in _QUESTION_LANGS else "auto"
+
+
+def coerce_explain_lang(value: Any) -> str:
+    """Unknown explanation languages fall back to English rather than failing the request."""
+    if isinstance(value, str):
+        exact = {lang.lower(): lang for lang in _EXPLAIN_LANGS}.get(value.strip().lower())
+        if exact:
+            return exact
+        if value.strip().lower() == "hinglish":
+            return "hi-Latn"
+    code = _base_code(value)
+    return code if code in _EXPLAIN_LANGS else "en"
+
+
+QuestionLang = Annotated[Literal[_QUESTION_LANGS], BeforeValidator(coerce_question_lang)]  # type: ignore[valid-type]
+ExplainLang = Annotated[Literal[_EXPLAIN_LANGS], BeforeValidator(coerce_explain_lang)]  # type: ignore[valid-type]
 Status = Literal["answer", "choose", "not_in_content"]
 
 MAX_QUESTION = 600
@@ -44,6 +77,7 @@ class ExplainResponse(BaseModel):
     english_term: str = ""
     quoted_sentence: str = ""
     general_knowledge: bool = False
+    general_knowledge_parts: list[str] = Field(default_factory=list)  # of meaning|why_here|example
     speak: str = ""
     topic: str = "general"
 

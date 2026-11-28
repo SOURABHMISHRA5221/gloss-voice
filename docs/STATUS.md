@@ -26,8 +26,8 @@ FIX items back to the owning stream, until SHIP.
   .gcloudignore that doesn't exclude .env and the worktrees.
 - v-core's limits are merged (c5d8ecb): $PORT (checked on 8000 and 8080), RATE_LIMIT_PER_MINUTE=20
   per IP (checked: 20 then 429), GEMINI_DAILY_CAP=2000 (503 daily_cap). pytest 99.
-- Before deploying, still needed: v-web (Wispr Flow app mode, busy messages, Telugu), v-docs (README
-  limits row, Telugu sample), v-core (Telugu), then a reviewer SHIP.
+- Before deploying, still needed: v-web (Wispr Flow app mode, busy messages, Telugu), v-core
+  (Telugu), then a reviewer SHIP.
 - After deploying: check /api/health, the home page and one Hindi explain on the live URL.
 - Sourabh to add `"Bash(tools/deploy.sh)"` to the allow list in .claude/settings.json himself if he
   wants no prompt; the integrator doesn't widen its own permissions.
@@ -39,6 +39,10 @@ FIX items back to the owning stream, until SHIP.
 - te / te-IN everywhere: contract 1e801c1. v-core (API codes, prompts, script, lexicon), v-web (chips,
   te-IN speech, voice, "No Telugu voice on this device" note, resume words), v-docs (sample
   te-savings-interest, README, whether Wispr Flow supports Telugu). A Telugu speaker tests on the live link.
+- v-docs done (68debef): Telugu sample (3 sections, all hard terms verbatim), README Telugu step.
+  Wispr's language guide doesn't list Telugu, so the README says Telugu readers use "Voice: browser"
+  (Chrome te-IN) or type. Waiting on v-core (Telugu answers; until then "te" falls back to English)
+  and v-web.
 
 ## History rewrite (Sourabh's answers, 29 Nov; after the last stream merge; no push)
 - Author and committer on every commit become his GitHub noreply address, keeping dates (already set

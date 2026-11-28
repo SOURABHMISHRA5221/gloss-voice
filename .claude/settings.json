@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(gcloud *)",
+      "Bash(firebase *)",
+      "Bash(gsutil *)",
+      "Read(./.env)",
+      "Edit(./.env)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh repo create *)",
+      "Bash(gh *)"
+    ],
+    "allow": [
+      "Bash(docker compose *)",
+      "Bash(docker build *)",
+      "Bash(uv *)",
+      "Bash(pip *)",
+      "Bash(python *)",
+      "Bash(pytest *)",
+      "Bash(curl http://localhost*)",
+      "Bash(git init*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ]
+  }
+}

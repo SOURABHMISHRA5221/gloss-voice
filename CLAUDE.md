@@ -1,0 +1,52 @@
+# Gloss Voice (Wispr "Build for Bharat", Round 2)
+
+Voice-first prototype for India, theme **Inclusive education**. Deadline for the whole submission:
+**30 Nov 2026, 11:59 pm IST** (everything must be ready by the morning
+of 30 Nov). One core flow that works end to end, not a full product. Product brief: `BRIEF.md`.
+
+## Hard rules from the organisers (a submission that breaks one fails)
+- **Written during the hackathon.** Write every file fresh in this repo. Never copy code, prompts or
+  data from any other existing project on this machine; don't read them.
+- **`docker compose up` starts the app** and shows its main screen **with no `.env` and no keys**.
+  Every variable goes in `.env.example` with a placeholder. A feature that needs a missing key shows
+  "Key not set: <NAME>" in the UI instead of crashing.
+- **Never commit a real key.** `.env` is git-ignored. Check `git diff --cached` before every commit.
+- The repo will be public: no personal data, no internal URLs, no copyrighted content you can't share.
+
+## Isolation from other projects
+- Never touch other projects on this machine, their cloud projects, cloud CLI configs, Firebase,
+  or anything deployed there. No `gcloud` or `firebase`
+  commands in this repo at all.
+- Gemini is called with an AI Studio API key from the environment (`GEMINI_API_KEY`), never through
+  Vertex or a service account.
+
+## Stack (keep it small)
+- One Docker Compose service: Python 3.12 + FastAPI serving the API and a plain HTML/CSS/JS front
+  end (no frontend build step). Port 8000.
+- **Speech in: Wispr Flow is the primary voice engine** (this is Wispr's hackathon). Use the Wispr
+  Flow API (docs: https://api-docs.wisprflow.ai/llms.txt; read the Quickstart, WebSocket, client-side
+  auth and Request Schema pages before coding). The key stays on the server (`WISPR_API_KEY`); the
+  browser gets short-lived client tokens from our backend and streams mic audio to Wispr's WebSocket.
+  Pass the current passage's hard terms (and the reader's past "stuck" terms) as the dictation
+  context or dictionary the Request Schema allows, so jargon like "repo rate" or "expense ratio" is
+  recognised inside Hindi or Tamil speech. Wispr's automatic language detection and mid-sentence
+  switching are the point: don't force one language.
+- **Fallback with no Wispr key:** the browser's Web Speech API (`SpeechRecognition`, Chrome) with
+  `lang` from the user's choice (hi-IN, ta-IN, mr-IN, bn-IN, en-IN), so `docker compose up` works with
+  no keys. The UI shows which engine is live ("Voice: Wispr Flow" or "Voice: browser fallback").
+- If any Wispr detail can't be confirmed from its docs (audio format, auth, context fields), write
+  the open question in docs/STATUS.md, build behind a clean `SpeechEngine` interface, and keep the
+  fallback working; never guess an endpoint silently.
+- Speech out: the browser's `speechSynthesis` with a matching voice; text always shown too.
+- Answers: Gemini through `google-genai`, model from `GEMINI_MODEL` (default in `.env.example`).
+- Storage: notes and "where I get stuck" counts in the browser's localStorage. No accounts.
+  Audio is never recorded to disk or sent to the server; only the recognised text is.
+- Tests: pytest for the API (with the model call faked); a quick manual voice checklist in the README.
+
+## Working agreement
+- Plan first (`plan-reviewer`-style self check is fine), build the core flow end to end before any
+  polish, then run `reviewer` (in `.claude/agents/`) and fix until it says SHIP.
+- Commit small and often with clear messages. Ask Sourabh before `git push` and before creating the
+  GitHub repo (he does that himself).
+- Keep a short `docs/STATUS.md`: what works, what doesn't, what's left, cost so far.
+- Spend: Gemini calls are cents; keep test runs small and say the expected cost before any batch.

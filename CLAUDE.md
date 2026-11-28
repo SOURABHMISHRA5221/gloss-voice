@@ -39,7 +39,7 @@ ready by 29 Nov, 4 pm IST** (the demo is recorded and submitted that evening). B
   recognised inside Hindi or Tamil speech. Wispr's automatic language detection and mid-sentence
   switching are the point: don't force one language.
 - **Browser speech (toggle):** the browser's Web Speech API (`SpeechRecognition`, Chrome) with
-  `lang` from the user's choice (hi-IN, ta-IN, mr-IN, bn-IN, en-IN), labelled "Voice: browser". With no
+  `lang` from the user's choice (hi-IN, ta-IN, te-IN, mr-IN, bn-IN, en-IN), labelled "Voice: browser". With no
   keys at all, `docker compose up` still works: Wispr Flow app mode and typing need no key.
 - If any Wispr detail can't be confirmed from its docs (audio format, auth, context fields), write
   the open question in docs/STATUS.md, build behind a clean `SpeechEngine` interface, and keep the

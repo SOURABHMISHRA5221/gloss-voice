@@ -13,8 +13,8 @@ from pydantic import BaseModel
 from app.lexicon import TOPICS
 from app.messages import mix_base
 
-LANG_NAMES = {"hi": "Hindi", "ta": "Tamil", "mr": "Marathi", "bn": "Bengali", "en": "English"}
-SCRIPTS = {"hi": "Devanagari", "ta": "Tamil script", "mr": "Devanagari", "bn": "Bengali script"}
+LANG_NAMES = {"hi": "Hindi", "ta": "Tamil", "te": "Telugu", "mr": "Marathi", "bn": "Bengali", "en": "English"}
+SCRIPTS = {"hi": "Devanagari", "ta": "Tamil script", "te": "Telugu script", "mr": "Devanagari", "bn": "Bengali script"}
 MAX_ANSWER_WORDS = 50
 
 Topic = Literal[TOPICS]  # type: ignore[valid-type]
@@ -58,6 +58,7 @@ MEANING_EXAMPLES = {
     "hi": "repo rate, यानी वह दर जिस पर RBI बैंकों को पैसा उधार देता है।",
     "hi-Latn": "repo rate, yaani woh rate jis par RBI banks ko paisa udhaar deta hai.",
     "ta": "repo rate, அதாவது RBI வங்கிகளுக்குக் கடன் தரும் வட்டி விகிதம்.",
+    "te": "repo rate, అంటే RBI బ్యాంకులకు అప్పు ఇచ్చే వడ్డీ రేటు.",
     "mr": "repo rate, म्हणजे ज्या दराने RBI बँकांना कर्ज देते तो दर.",
     "bn": "repo rate, মানে যে হারে RBI ব্যাংকগুলোকে ঋণ দেয়।",
     "mix-hi": "repo rate, यानी वो rate जिस पर RBI banks को loan देता है।",
@@ -67,6 +68,7 @@ GOT_OPENERS = {
     "hi": "आपने यह समझा कि ...",
     "hi-Latn": "Aapne yeh samjha ki ...",
     "ta": "நீங்கள் புரிந்துகொண்டது: ...",
+    "te": "మీరు అర్థం చేసుకున్నది: ...",
     "mr": "तुम्ही हे समजलात की ...",
     "bn": "আপনি বুঝেছেন যে ...",
     "mix-hi": "Aapne samjha ki ...",
@@ -76,6 +78,7 @@ TARGET_NAMES = {
     "hi": "Hindi in Devanagari script",
     "hi-Latn": "Hindi in Roman (Latin) script",
     "ta": "Tamil in Tamil script",
+    "te": "Telugu in Telugu script",
     "mr": "Marathi in Devanagari script",
     "bn": "Bengali in Bengali script",
 }

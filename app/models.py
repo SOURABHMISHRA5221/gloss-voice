@@ -4,10 +4,11 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
-_QUESTION_LANGS = ("hi", "en", "ta", "mr", "bn", "auto")
-_EXPLAIN_LANGS = ("hi", "hi-Latn", "en", "ta", "mr", "bn", "mix")
+_QUESTION_LANGS = ("hi", "en", "ta", "te", "mr", "bn", "auto")
+_EXPLAIN_LANGS = ("hi", "hi-Latn", "en", "ta", "te", "mr", "bn", "mix")
 _LANG_NAMES = {
-    "hindi": "hi", "english": "en", "tamil": "ta", "marathi": "mr", "bengali": "bn", "bangla": "bn",
+    "hindi": "hi", "english": "en", "tamil": "ta", "telugu": "te", "marathi": "mr", "bengali": "bn",
+    "bangla": "bn",
 }
 
 

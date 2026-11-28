@@ -122,4 +122,22 @@ About 30 small Gemini calls (smoke runs and model benchmarking): a few US cents 
   midnight-IST reset (including the 18:30 UTC boundary), reset through the API, PORT default and
   env, settings parsing.
 
+## Telugu (te), contract 1e801c1
+- `question_lang`, `lang` and `explain_lang` accept "te"; "te-IN", "TE", "telugu", "Telugu" coerce to "te".
+- Prompts: spoken Telugu in Telugu script with English terms in Latin script beside it, a Telugu
+  format example and recheck opener, and a closing "write every field in Telugu" reminder. "mix" with
+  a Telugu think-language gives Telugu-English. Every fixed phrase (choose, not_in_content, recheck
+  lines) has a Telugu version.
+- Script handling: the Indic character range was already U+0900–U+0DFF (Devanagari to Sinhala), so
+  Telugu U+0C00–U+0C7F was covered; now commented and tested. (There is no detect_lang any more.)
+- Deictic words ఇది, అది, దీని, దాని, దీన్ని, అర్థం, idi, adi, deeni, daani. Definition phrases
+  అంటే / అని అంటారు / అనగా. Judgement filter: మార్కు(లు), తప్పు, సరైన, సరిగ్గా, శాతం, స్కోర్.
+- Lexicon Telugu spellings: రెపో రేటు, వడ్డీ / వడ్డీ రేటు (interest rate), చక్రవడ్డీ (compounding; it does
+  not also match "interest rate"), ద్రవ్యోల్బణ (stem, so ద్రవ్యోల్బణం and ద్రవ్యోల్బణాన్ని both match),
+  పొదుపు (new "savings" term), సాధారణ వడ్డీ (new "simple interest" term), plus RBI, EMI, FD, SIP and
+  mutual fund.
+- 10 new tests (109 total), including a Telugu explain and a Telugu recheck with the model faked.
+  Live check (2 calls): a Telugu answer in Telugu script with "repo rate" kept and a local kirana
+  example, in 1.6 s; the Telugu recheck caught one point and flagged the reversed one, in 1.1 s.
+
 ## Known limits

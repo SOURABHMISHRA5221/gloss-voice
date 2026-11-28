@@ -17,8 +17,9 @@ COPY . .
 RUN useradd --create-home --uid 10001 gloss
 USER gloss
 
+# Listens on $PORT (Cloud Run sets it), default 8000. The health check reads the same variable.
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"
+  CMD python -c "import urllib.request; from app.config import server_port; urllib.request.urlopen(f'http://127.0.0.1:{server_port()}/api/health', timeout=2)"
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+CMD ["python", "-m", "app"]

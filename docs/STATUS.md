@@ -53,9 +53,17 @@ FIX items back to the owning stream, until SHIP.
 - Not checked by the integrator: the page rendered in a browser (no browser automation here), a real
   mic and voices (README voice checklist), and Wispr live.
 
-## In progress
-- Contract change dbb3b76, `general_knowledge_parts`: v-core (backend) and v-web (label per part).
-- Reviewer agent running on main.
+## Review round 1 (reviewer on main fcc27e8): FIX
+- v-web, blocking: spoken recheck auto-sent mid-speech (interims written into the auto-send box);
+  Wispr's detected language passed raw to the API (422 on "ur", "hi-IN").
+- v-core: coerce unknown language codes to "auto" server-side; derive the CSP Wispr origin from
+  WISPR_API_BASE; collapse duplicate choices (abbreviation + full term).
+- Sourabh to decide: delete `static/` (the superseded early front end); remove personal and internal
+  details (flight time and GCP project in CLAUDE.md, absolute home paths in .claude/settings.json,
+  commit author email) before the repo goes public.
+- Held, approved, to merge with the fixes: v-core 828e1af and v-web f81d958 (general_knowledge_parts).
+- Passed: organiser rules, core flow on a faked model, failure handling, deliverables, Wispr design,
+  privacy. Tests 76 + 42.
 
 ## Cost so far
-- A few cents: v-core's live Gemini smoke tests. The integrator has made no paid calls.
+- A few cents: v-core's and v-web's live Gemini tests. The integrator and reviewer made no paid calls.

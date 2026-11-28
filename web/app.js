@@ -5,9 +5,9 @@ import { isPaste, renderLanguageChoices, renderSamples } from "./home.js";
 import { ENGINE_LABELS, MESSAGES } from "./i18n.js";
 import { parsePasted } from "./paste.js";
 import { createSession } from "./session.js";
-import { createTextEngine } from "./speech/engine.js";
-import { browserOrText, pickEngine } from "./speech/pick.js";
-import { loadPrefs, savePrefs } from "./store.js";
+import { createAppEngine, createTextEngine } from "./speech/engine.js";
+import { chooseMode, engineFor, offeredModes } from "./speech/pick.js";
+import { loadPrefs, loadVoiceMode, savePrefs, saveVoiceMode } from "./store.js";
 import { bindPushToTalk } from "./voice.js";
 
 const $ = (id) => document.getElementById(id);
@@ -18,30 +18,78 @@ const el = {
   back: $("back-btn"), title: $("passage-title"), body: $("passage-body"), panel: $("answer-panel"),
   notes: $("notes-list"), stuck: $("stuck-list"), hint: $("hint-slot"), play: $("play-btn"),
   prev: $("prev-btn"), next: $("next-btn"), mic: $("mic-btn"), askForm: $("ask-form"), askInput: $("ask-input"),
-  offline: $("offline-banner"),
+  offline: $("offline-banner"), voiceMode: $("voice-mode"),
 };
 
-// Plan B (Wispr Flow desktop dictation): v-wispr's autosend.js sends a box's text 1.5 s after it
-// stops changing. Optional, so the app works before that file lands.
+// Wispr Flow desktop app dictation: v-wispr's autosend.js sends a box's text 1.5 s after it
+// stops changing. Imported optionally so a missing file never breaks the page.
 const autosend = await import("./speech/autosend.js").catch(() => null);
 const bindAutoSend = autosend?.bindAutoSend ?? null;
 
 let prefs = loadPrefs();
 let selectedSample = prefs.sampleId;
-let engine = createTextEngine();
+let engine = createAppEngine();
+let wisprApi = false;
 
 function setStatus(text = "") {
   el.status.textContent = text;
   el.status.hidden = !text;
 }
 
+// The header picker always shows the active mode; "Voice: type" appears only when browser
+// speech isn't available here.
+function renderVoicePicker() {
+  const modes = [...offeredModes({ wisprApi }), ...(engine.name === "text" ? ["text"] : [])];
+  el.voiceMode.replaceChildren(
+    ...modes.map((m) => {
+      const option = document.createElement("option");
+      option.value = m;
+      option.textContent = ENGINE_LABELS[m];
+      option.selected = m === engine.name;
+      return option;
+    }),
+  );
+}
+
 function setEngine(next) {
   engine = next;
-  el.voiceBadge.textContent = ENGINE_LABELS[engine.name] || ENGINE_LABELS.text;
   el.voiceBadge.dataset.engine = engine.name;
   el.mic.setAttribute("aria-disabled", String(engine.name === "text"));
+  el.mic.querySelector(".sr-only").textContent =
+    engine.name === "wispr-app" ? "Ask with Wispr Flow: focuses the question box" : "Ask a question";
+  el.askInput.placeholder = engine.name === "wispr-app" ? MESSAGES.appHint : "Or type / dictate here";
   document.body.classList.toggle("no-voice", engine.name === "text");
+  document.body.classList.toggle("voice-app", engine.name === "wispr-app");
+  renderVoicePicker();
 }
+
+async function switchMode(mode, { remember }) {
+  if (remember) saveVoiceMode(mode);
+  setStatus("");
+  const next = await engineFor(mode);
+  setEngine(next);
+  if (mode === "wispr" && next.name !== "wispr") setStatus(MESSAGES.wisprFallback);
+  if (mode === "browser" && next.name === "text") setStatus(MESSAGES.noVoice);
+}
+
+el.voiceMode.addEventListener("change", () => {
+  if (el.voiceMode.value !== "text") switchMode(el.voiceMode.value, { remember: true });
+});
+
+// App mode: focus the box Wispr Flow will type into (recheck box when a recheck is open).
+function focusDictationBox() {
+  setStatus("");
+  session.holdPlayback();
+  (session.dictationBox() || el.askInput).focus();
+}
+
+const isDictationBox = (t) => t instanceof HTMLElement && (t.id === "ask-input" || t.id === "recheck-input");
+document.addEventListener("focusin", (e) => {
+  if (isDictationBox(e.target)) document.body.classList.add("is-dictating");
+});
+document.addEventListener("focusout", (e) => {
+  if (isDictationBox(e.target)) document.body.classList.remove("is-dictating");
+});
 
 function focusAsk(force) {
   if (force || !matchMedia("(pointer: coarse)").matches) el.askInput.focus();
@@ -65,7 +113,7 @@ async function onVoiceError(err, engineName) {
     return;
   }
   if (engineName === "wispr") {
-    setEngine(await browserOrText());
+    setEngine(createAppEngine());
     setStatus(MESSAGES.wisprFallback);
     return;
   }
@@ -88,6 +136,7 @@ bindPushToTalk({
     setStatus(MESSAGES.noVoice);
     focusAsk(true);
   },
+  onAppFocus: focusDictationBox,
   onCancel: () => session.onListenCancel(),
   isEnabled: () => session.isActive(),
 });
@@ -210,8 +259,10 @@ async function boot() {
   el.aiBadge.dataset.ok = String(Boolean(health.gemini));
   if (isMock) el.aiBadge.textContent += " · mock";
   await loadSamples();
-  setEngine(await pickEngine(health));
-  if (engine.name === "text") setStatus(MESSAGES.noVoice);
+  el.start.disabled = false;
+  wisprApi = Boolean(health.wispr);
+  // Default is the Wispr Flow app mode, even when the API engine is available.
+  await switchMode(chooseMode({ stored: loadVoiceMode(), wisprApi }), { remember: false });
 }
 
 boot();

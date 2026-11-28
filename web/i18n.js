@@ -115,11 +115,18 @@ export const sayHint = (lang) => pick(SAY_HINT, lang);
 
 export const MESSAGES = {
   micBlocked: "The microphone is blocked. Allow it from the address bar, or type your question below.",
-  noVoice: "Voice input needs Chrome (or a Wispr Flow key on the server). Type or dictate your question below; everything else works the same.",
+  noVoice: "Browser speech needs Chrome. Switch to “Voice: Wispr Flow app” in the header, or type your question below; everything else works the same.",
+  appHint: "Hold your Wispr Flow key and ask in any language",
+  busy: "Gloss is busy right now, please try again in a minute. You can keep reading; your notes are safe.",
   offline: "You're offline. Reading works; voice and answers need the internet. You can still type.",
   network: "Speech recognition couldn't reach its service. Check your connection, or type below.",
   serverDown: "Can't reach the Gloss server. Is it still running?",
-  wisprFallback: "Wispr Flow couldn't start, so voice switched to the browser's recognition.",
+  wisprFallback: "The Wispr Flow API couldn't start, so voice switched to the Wispr Flow app mode.",
 };
 
-export const ENGINE_LABELS = { wispr: "Voice: Wispr Flow", browser: "Voice: browser fallback", text: "Voice: type" };
+export const ENGINE_LABELS = {
+  "wispr-app": "Voice: Wispr Flow app",
+  wispr: "Voice: Wispr Flow",
+  browser: "Voice: browser",
+  text: "Voice: type",
+};

@@ -13,6 +13,7 @@ import { addNote, bumpStuck, loadNotes, loadStuck, stuckTerms, topStuckTopics } 
 const LOW_CONFIDENCE = 0.45;
 const MIN_RECHECK_SENTENCES = 3;
 const RETRY_CODES = new Set(["empty_question", "empty_said"]);
+const BUSY_CODES = new Set(["rate_limited", "daily_cap"]);
 
 export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
   let s = null;
@@ -220,12 +221,16 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
       panelView.showKeyNotSet(el.panel, missingKeyName(err), onBack);
       return;
     }
+    // Rate limit and daily cap (public deploy) are a calm "busy", not an error; reading and notes carry on.
+    if (BUSY_CODES.has(err.code)) {
+      panelView.showMessage(el.panel, MESSAGES.busy, { kind: "busy", buttons: [textButton("Back to reading", onBack)] });
+      return;
+    }
     const text =
       err.code === "offline" ? MESSAGES.offline
       : err.code === "server_down" ? MESSAGES.serverDown
-      : err.code === "rate_limited" ? "Too many questions at once. Wait a few seconds and try again."
       : err.code === "model_error" ? "The answer service had a problem. Try asking again."
-      : `Something went wrong: ${err.message}`;
+      : "Couldn't get an answer just now. Try again in a moment.";
     panelView.showMessage(el.panel, text, { kind: "error", buttons: [textButton("Back to reading", onBack)] });
   }
 
@@ -475,5 +480,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
       };
     },
     isActive: () => Boolean(s),
+    /** The open recheck box, if a recheck is waiting for an answer; else null (use the question box). */
+    dictationBox: () => (s && s.mode === "recheck" ? el.panel.querySelector("#recheck-input") : null),
   };
 }

@@ -19,7 +19,10 @@
   <header class="masthead">
     <a class="wordmark" href="./" aria-label="Gloss Voice, home">Gloss<span>voice</span></a>
     <div class="badges" aria-live="polite">
-      <span id="voice-badge" class="badge" data-engine="checking">Voice: checking…</span>
+      <label id="voice-badge" class="badge voice-picker" data-engine="checking">
+        <span class="sr-only">Voice input mode</span>
+        <select id="voice-mode"><option>Voice: checking…</option></select>
+      </label>
       <span id="ai-badge" class="badge">Answers: checking…</span>
     </div>
   </header>
@@ -58,7 +61,7 @@
         </fieldset>
 
         <div class="start-row">
-          <button id="start-btn" class="btn primary big" type="button">Start reading <span aria-hidden="true">→</span></button>
+          <button id="start-btn" class="btn primary big" type="button" disabled>Start reading <span aria-hidden="true">→</span></button>
           <p id="home-error" class="error-text" role="alert"></p>
         </div>
       </div>
@@ -107,6 +110,8 @@
               <span class="when-listening">Listening… let go to send</span>
               <span class="when-handsfree">Listening… tap the mic to send</span>
               <span class="when-novoice">Voice is off here · type or dictate below</span>
+              <span class="when-app-idle">Press the mic<span class="kbd-hint"> (or <kbd>Space</kbd>)</span>, then hold your Wispr Flow key</span>
+              <span class="when-app-ready">Hold your Wispr Flow key and ask in any language</span>
             </p>
             <div class="ask-row">
               <label for="ask-input" class="sr-only">Type or dictate your question</label>

@@ -1,7 +1,7 @@
 // Notes, "where I get stuck" counts and preferences live only in this browser (localStorage).
 // Every access is guarded: private windows or blocked storage must not break the app.
 
-const KEYS = { notes: "gloss.notes.v1", stuck: "gloss.stuck.v1", prefs: "gloss.prefs.v1" };
+const KEYS = { notes: "gloss.notes.v1", stuck: "gloss.stuck.v1", prefs: "gloss.prefs.v1", voice: "gloss.voice.v1" };
 const MAX_NOTES = 300;
 const SUMMARY_CHARS = 160;
 
@@ -30,6 +30,15 @@ export function loadPrefs() {
 
 export function savePrefs(prefs) {
   return write(KEYS.prefs, prefs);
+}
+
+/** The reader's voice mode choice in this browser ("wispr-app" | "browser" | "wispr"), or null. */
+export function loadVoiceMode() {
+  return read(KEYS.voice, null);
+}
+
+export function saveVoiceMode(mode) {
+  return write(KEYS.voice, mode);
 }
 
 export function loadNotes(passageId) {

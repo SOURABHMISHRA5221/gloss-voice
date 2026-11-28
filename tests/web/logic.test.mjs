@@ -38,6 +38,18 @@ test("engine languages are whitelisted before reaching the API", async () => {
     [null, "auto"], [undefined, "auto"], ["auto", "auto"], ["xx-YY", "auto"],
   ]) assert.equal(apiLang(input), want, String(input));
 });
+test("voice mode: Wispr Flow app by default, API engine only when the server has a key", async () => {
+  const { chooseMode, offeredModes, DEFAULT_MODE } = await import(`${root}/speech/pick.js`);
+  assert.equal(DEFAULT_MODE, "wispr-app");
+  assert.deepEqual(offeredModes({ wisprApi: false }), ["wispr-app", "browser"]);
+  assert.deepEqual(offeredModes({ wisprApi: true }), ["wispr-app", "browser", "wispr"]);
+  assert.equal(chooseMode({ stored: null, wisprApi: true }), "wispr-app"); // default stays app mode
+  assert.equal(chooseMode({ stored: "browser", wisprApi: false }), "browser"); // remembered
+  assert.equal(chooseMode({ stored: "wispr", wisprApi: true }), "wispr");
+  assert.equal(chooseMode({ stored: "wispr", wisprApi: false }), "wispr-app"); // key gone
+  assert.equal(chooseMode({ stored: "text", wisprApi: false }), "wispr-app");
+  assert.equal(chooseMode({ stored: "nonsense", wisprApi: false }), "wispr-app");
+});
 test("noise", () => {
   assert.ok(isNoise(""));
   assert.ok(isNoise("umm"));

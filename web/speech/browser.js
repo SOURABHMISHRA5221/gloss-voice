@@ -1,5 +1,5 @@
 // Fallback voice engine: the browser's Web Speech API (Chrome). One language per session, taken
-// from the reader's "I think in" choice; it can't follow mid-sentence switches the way Wispr does.
+// from the reader's "I think in" choice.
 
 import { baseLang, langTag } from "../i18n.js";
 import { SpeechError } from "./engine.js";

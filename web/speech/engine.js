@@ -15,7 +15,25 @@ export class SpeechError extends Error {
   }
 }
 
-/** No voice input at all: the reader types (or dictates with the Wispr Flow desktop app). */
+/**
+ * The Wispr Flow desktop app dictates into any focused text box, so this engine records nothing:
+ * the mic button and Space just focus the question (or recheck) box, and autosend.js sends the
+ * text 1.5 s after it lands. voice.js checks the name and never calls start/stop for it.
+ */
+export function createAppEngine() {
+  return {
+    name: "wispr-app",
+    start() {},
+    async stop() {
+      return { text: "", lang: null, confidence: null };
+    },
+    async available() {
+      return true;
+    },
+  };
+}
+
+/** No voice input at all: the reader types. */
 export function createTextEngine() {
   return {
     name: "text",

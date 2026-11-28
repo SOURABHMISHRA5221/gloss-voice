@@ -10,7 +10,7 @@ FIX items back to the owning stream, until SHIP.
 | Stream  | Target | State |
 |---------|--------|-------|
 | v-core  | 10 am  | not started |
-| v-docs  | noon   | ready at 8700a47, reviewed and approved; merges after v-core. Open with v-core: compose service name / test command, GEMINI_MODEL default, env var names in README |
+| v-docs  | noon   | ready at d015f10, reviewed and approved; merges after v-core. README facts confirmed by v-core. Asked to add the node test command |
 | v-web   | 1 pm   | not started |
 | v-wispr | 1 pm   | ready at c67aaae, reviewed and approved; merges last. Tests pass on a clean copy: pytest tests/test_wispr.py 20/20, node --test tests/js 42/42 |
 

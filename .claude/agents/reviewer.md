@@ -11,7 +11,9 @@ Check, with evidence for each:
 1. **Organiser rules.** With no `.env` (move it aside if present), `docker compose up --build`
    starts and `GET /` returns the main screen; every env var is in `.env.example`; a missing key
    shows "Key not set" in the UI instead of an error; no real key, personal data or copied code in
-   the repo or its git history (`git log -p | grep -iE "AI[z]a|api[_-]?key|secret"`).
+   the repo or its git history (`git log -p | grep -iE "AI[z]a|api[_-]?key|secret"` and, case
+   sensitive, `git log -p | grep -nE 'AI[z]a|AQ[.]|GEMINI_API_KEY[=].|WISPR_API_KEY[=].'`; the only
+   acceptable match is a placeholder value in `.env.example`).
 2. **Core flow (BRIEF.md acceptance).** Walk it through the API with a faked model where needed:
    language choice, anchoring to the current sentence, ambiguous-term choices, the three-part answer
    with the English term and the quoted sentence, the note, resume words, "Simpler", the recheck

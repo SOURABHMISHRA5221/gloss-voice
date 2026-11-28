@@ -10,7 +10,7 @@ FIX items back to the owning stream, until SHIP.
 | Stream  | Target | State |
 |---------|--------|-------|
 | v-core  | 10 am  | not started |
-| v-docs  | noon   | not started |
+| v-docs  | noon   | ready at 8700a47, reviewed and approved; merges after v-core. Open with v-core: compose service name / test command, GEMINI_MODEL default, env var names in README |
 | v-web   | 1 pm   | not started |
 | v-wispr | 1 pm   | not started |
 

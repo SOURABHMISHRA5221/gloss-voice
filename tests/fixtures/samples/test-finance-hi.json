@@ -1,0 +1,20 @@
+{
+  "id": "test-finance-hi",
+  "title": "Test: repo rate aur EMI",
+  "language": "hi",
+  "kind": "article",
+  "blurb": "extra fields pass through",
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Repo rate",
+      "sentences": [
+        {"id": "s1-1", "text": "RBI की Monetary Policy Committee हर दो महीने में बैठक करती है।"},
+        {"id": "s1-2", "text": "इस बार committee ने repo rate को 6.5% पर ही रखा।"},
+        {"id": "s1-3", "text": "repo rate बढ़ने पर आपकी EMI भी बढ़ सकती है।"}
+      ],
+      "key_points": ["RBI repo rate तय करता है", "repo rate बढ़ने से EMI बढ़ती है"],
+      "hard_terms": ["repo rate", "EMI", "Monetary Policy Committee"]
+    }
+  ]
+}

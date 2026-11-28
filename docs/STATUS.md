@@ -10,9 +10,9 @@ FIX items back to the owning stream, until SHIP.
 | Stream  | Target | State |
 |---------|--------|-------|
 | v-core  | 10 am  | not started |
-| v-docs  | noon   | ready at 8700a47, reviewed and approved; merges after v-core. Open with v-core: compose service name / test command, GEMINI_MODEL default, env var names in README |
+| v-docs  | noon   | ready at 317c788, reviewed and approved; merges after v-core. README facts confirmed by v-core; node test command added |
 | v-web   | 1 pm   | not started |
-| v-wispr | 1 pm   | not started |
+| v-wispr | 1 pm   | ready at a644809 (docs only since c67aaae), reviewed and approved; merges last. Tests pass on a clean copy: pytest tests/test_wispr.py 20/20, node --test tests/js 42/42 |
 
 ## Handoff notes (read before starting)
 - **v-core:** `app/` is an early start written before `CONTRACT.md` existed. It does **not** match
@@ -36,6 +36,12 @@ FIX items back to the owning stream, until SHIP.
   like `["hi","en"]` behaves (one code forces that language); the error message shape. The docs
   give `context.dictionary_context` (a list of strings) for hard terms. Confirm all of this yourself
   in `docs/wispr.md`.
+
+## Risks to clear before recording
+- **Wispr Flow has never been called live:** there's no key here yet. The acceptance run needs "Voice: Wispr Flow",
+  so the first run with a real key must follow "First live run" at the top of docs/wispr.md (7 steps,
+  about 5 minutes). The browser fallback covers the demo if Wispr fails.
+- The token route has no Origin check. That's acceptable for a localhost prototype; it's in docs/wispr.md.
 
 ## What works
 - Nothing merged yet.

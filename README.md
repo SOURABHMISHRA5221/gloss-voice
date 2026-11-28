@@ -20,7 +20,8 @@ Gloss Voice puts a voice question inside the moment of confusion:
 1. Pick a passage (or paste your own) and say which language you think in.
 2. Read it, or let it read aloud sentence by sentence. Gloss always knows where you are.
 3. Press the mic button (or Space). Reading pauses and the question box is ready. Hold your Wispr
-   Flow key and ask however you speak: Hinglish, Tamil, Indian English. When you let go, Wispr Flow
+   Flow key and ask however you speak: Hinglish, Tamil, Indian English. (Telugu works through
+   "Voice: browser" or typing; see below.) When you let go, Wispr Flow
    types your words into the box, and Gloss sends them 1.5 seconds later.
 4. Gloss works out what "this" or "ye" means from the last three sentences. If it isn't sure, it
    shows two or three likely terms to tap.
@@ -72,6 +73,9 @@ The public live demo runs the same container on Google Cloud Run; the maintainer
    Flow bar). Wispr detects **one language per dictation**, not per word, so:
    - for mixed Hindi and English, choose **Hinglish** (Hindi in Latin letters, English as normal);
    - for Tamil, choose **Tamil** (Wispr can't detect Tamil from speech on its own);
+   - for **Telugu**, Wispr's language guide doesn't list Telugu, so we don't claim Wispr Flow
+     supports it: Telugu readers switch the header to **"Voice: browser"** (Chrome's Telugu
+     recognition, te-IN) or type;
    - for English, choose English or auto-detect.
    ([Wispr's multi-language guide](https://docs.wisprflow.ai/articles/3191899797-use-flow-with-multiple-languages))
 5. In Gloss, press the mic button or Space. The question box shows "Hold your Wispr Flow key and ask
@@ -107,8 +111,8 @@ Leave a line as the placeholder (or empty) and the app treats that key as not se
 |---|---|---|
 | `GEMINI_API_KEY` | Answers and rechecks (Google Gemini). **The only key the demo needs.** | UI and voice work; the answer area shows "Key not set: GEMINI_API_KEY" |
 | `GEMINI_MODEL` | Which Gemini model to use | Default from `.env.example` |
-| `GEMINI_DAILY_CAP` | Most Gemini calls (questions plus rechecks) the server makes per day. Past it, people see a friendly "Gloss is busy right now, please try again later" | Default 2000 |
-| (built in, not a setting) | Questions and rechecks are limited to 20 a minute per client IP address; past that, a friendly busy message asks you to wait a moment | Always on |
+| `GEMINI_DAILY_CAP` | Most Gemini calls (questions plus rechecks) the server makes per day. Past it, people see "Gloss is busy right now, please try again later." | Default 2000 |
+| `RATE_LIMIT_PER_MINUTE` | Questions and rechecks allowed per minute from one client IP address. Past it, people see the same friendly busy message | Default 20 |
 | `WISPR_API_KEY` | Optional. Turns on the Wispr Flow API engine | The normal case: voice is the Wispr Flow app or the browser |
 | `WISPR_API_BASE`, `WISPR_TOKEN_SECONDS` | Wispr API endpoint and client-token lifetime | Sensible defaults |
 
@@ -135,6 +139,7 @@ Three passages, written for this project and free to share:
 - **Hindi (Hinglish-friendly) exam-prep lecture:** repo rate and inflation.
 - **English business-news article:** mutual funds and the expense ratio.
 - **Tamil lecture:** savings, simple and compound interest.
+- **Telugu lecture:** savings, compound interest and the rule of 72.
 
 Each has 3 or 4 sections with key points (used by the recheck) and hard terms (used for anchoring,
 hints, and as context for the Wispr API). They live in `samples/` as JSON; add your own in the same
@@ -167,12 +172,16 @@ signed in. No Wispr API key is needed. The header should say **"Voice: Wispr Flo
 12. Tamil: pick the Tamil sample, think-language Tamil, and choose **Tamil** in Wispr Flow. Ask about
     "compound interest"; the answer comes back in Tamil. Check whether Wispr writes the English term
     in Latin letters or Tamil script; Gloss should cope with both.
-13. Switch the header to **"Voice: browser"**: hold the mic button or Space and ask in Chrome's speech
-    recognition (language from your "I think in" choice). It still works.
-14. Send an empty box, or dictate nothing: "Didn't catch that, try again?" in your language.
-15. Block the mic in Chrome's site settings and reload: in browser mode a clear message and the text
+13. Telugu: pick the Telugu sample, think-language Telugu, and switch the header to **"Voice:
+    browser"** (Wispr's language guide doesn't list Telugu). Hold the mic button or Space and ask
+    about "compound interest" or "rule of 72"; the answer comes back in Telugu. Typing the question
+    works too.
+14. Switch the header to **"Voice: browser"** with another sample: hold the mic button or Space and
+    ask in Chrome's speech recognition (language from your "I think in" choice). It still works.
+15. Send an empty box, or dictate nothing: "Didn't catch that, try again?" in your language.
+16. Block the mic in Chrome's site settings and reload: in browser mode a clear message and the text
     box; the Wispr Flow app mode still works (Wispr Flow has its own mic permission).
-16. Remove `GEMINI_API_KEY` and restart: voice still works and the answer area says
+17. Remove `GEMINI_API_KEY` and restart: voice still works and the answer area says
     "Key not set: GEMINI_API_KEY".
 
 ## Troubleshooting
@@ -180,9 +189,10 @@ signed in. No Wispr API key is needed. The header should say **"Voice: Wispr Flo
 - **"Key not set: GEMINI_API_KEY" in the answer area:** expected with no Gemini key. The API answers
   HTTP 503 with `{"error": "...", "code": "key_not_set"}` and the UI shows the message instead of
   crashing. Add the key to `.env` and restart with `docker compose up --build`.
-- **"Gloss is busy right now":** either more than 20 questions a minute came from your IP address
-  (wait a moment), or the server reached its daily Gemini cap (`GEMINI_DAILY_CAP`, default 2000;
-  it resets each day). On your own copy, raise the cap in `.env`.
+- **"Gloss is busy right now, please try again later.":** either too many questions came from your
+  IP address in a minute (`RATE_LIMIT_PER_MINUTE`, default 20; wait a moment), or the server reached
+  its daily Gemini cap (`GEMINI_DAILY_CAP`, default 2000; it resets each day). On your own copy,
+  raise either one in `.env`.
 - **Nothing appears when you hold the Wispr Flow key:** check the Wispr Flow app is running and
   signed in, has the microphone and other permissions it asked for during setup, and that the Gloss question box
   has focus (press the mic button or Space first). Wispr Flow needs an internet connection.
@@ -241,7 +251,7 @@ node --test tests/js/*.test.mjs
 
 | Dependency | Used for | Cost | Availability risk | If it fails |
 |---|---|---|---|---|
-| **Wispr Flow app** (Mac, Windows; also iPhone and Android) | Voice input (primary) | Free plan: 2,000 words a week. Pro: $15 per user a month, or $12 billed annually, with unlimited dictation; students get 50% off ([pricing](https://wisprflow.ai/pricing), [FAQ](https://wisprflow.ai)). No India-specific (INR) price is published | Each learner has to install it and sign in; no Linux or Chromebook; needs internet; one language per dictation, so Hinglish or Tamil is chosen in the app | Switch to "Voice: browser", or type |
+| **Wispr Flow app** (Mac, Windows; also iPhone and Android) | Voice input (primary) | Free plan: 2,000 words a week. Pro: $15 per user a month, or $12 billed annually, with unlimited dictation; students get 50% off ([pricing](https://wisprflow.ai/pricing), [FAQ](https://wisprflow.ai)). No India-specific (INR) price is published | Each learner has to install it and sign in; no Linux or Chromebook; needs internet; one language per dictation, so Hinglish or Tamil is chosen in the app; Telugu isn't listed in [Wispr's language guide](https://docs.wisprflow.ai/articles/3191899797-use-flow-with-multiple-languages) | Switch to "Voice: browser" (Telugu readers use this), or type |
 | **Wispr Flow API** | Voice input with passage terms as context (optional) | Billed on usage through the Wispr developer platform; no public rate ([billing](https://api-docs.wisprflow.ai/usage_billing)) | Access-gated: we didn't get access in time. Built and tested against the documented protocol, not yet run live | Off unless `WISPR_API_KEY` is set; the app and browser modes don't need it |
 | **Google Gemini API** (AI Studio key) | Explanations and rechecks | Free tier for testing. The default is a Flash-Lite model, chosen because it answered in about a second in our tests; on paid rates it costs well under a tenth of a US cent per answer (about 2,000 tokens in, 300 out) | Rate limits on the free tier (we saw 429s on the larger Flash models); model names get retired, so the model is a setting, not code | The UI and voice keep working; answers show "Key not set" or a clear error |
 | **Chrome Web Speech API** | "Voice: browser" mode | Free | Chrome only; Chrome sends the audio to Google's servers; one language at a time, weaker for Tamil and code-mixed speech | Wispr Flow app, or the text box |

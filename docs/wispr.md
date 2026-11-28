@@ -6,6 +6,24 @@ Access Token, Warm Up API, REST with Client auth, and the `cilent_side.yaml` / `
 OpenAPI files). Not yet tested against the live API: there is no `WISPR_API_KEY` in this
 environment. Everything marked **Open** must be checked on the first live run.
 
+## First live run (about 5 minutes, a few cents of audio)
+
+Do these in order; stop at the first step that fails.
+
+1. Put the key in `.env` as `WISPR_API_KEY`, then `docker compose up --build`.
+2. `curl -s localhost:8000/api/health` shows `"wispr":true`.
+3. `curl -s -o /dev/null -w '%{http_code}\n' -X POST localhost:8000/api/wispr/token` prints `200`.
+   A `502` means Wispr refused the key (wrong key, or the org isn't approved yet).
+4. In Chrome, open the app with DevTools > Network > WS open. The UI says "Voice: Wispr Flow".
+5. Hold the mic, say "ruko, repo rate kya hai?", release. The text should appear within ~2 s.
+6. If it fails, click the `client_ws` row > Messages and read Wispr's reply:
+   - Reply to `auth` is an error mentioning `start` or an unknown type: Wispr runs the older
+     protocol (Open 1). Stop and hand this back to Claude with the message text.
+   - `auth` is fine but the result is empty or an audio error: in `web/speech/wispr.js` set
+     `FIRST_PACKET_WAV_HEADER = true`, rebuild, retry. Still failing: set `PACKET_SECONDS = 0.25`.
+7. Note whether the Hindi came back in Devanagari or Roman script, and the `detected_language`
+   (Open 6). Then ask once in Tamil (`ta`) and once in English.
+
 ## How Gloss Voice uses it
 
 ```

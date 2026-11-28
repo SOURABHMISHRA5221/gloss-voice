@@ -71,3 +71,11 @@ def test_this_on_a_word_and_its_abbreviation_answers_the_full_term():
     sentence = "2022 से इस भूमिका में Standing Deposit Facility यानी SDF ज़्यादा अहम हो गई है, इसलिए नए सवालों में SDF भी देखें।"
     a = anchor("ye kya hai", [sentence], ["reverse repo rate", "Standing Deposit Facility", "SDF", "policy rate"])
     assert (a.kind, a.term, a.quote_index) == ("term", "Standing Deposit Facility", 0)
+
+
+def test_longest_named_term_wins_even_when_a_shorter_one_is_in_view():
+    context = ["RBI ने repo rate को 6.5% पर रखा।", "इससे home loan की EMI पर असर पड़ता है।"]
+    hard = ["repo rate", "reverse repo rate", "home loan", "EMI"]
+    a = anchor("reverse repo rate kya hai?", context, hard)
+    assert (a.kind, a.term, a.quote_index) == ("term", "reverse repo rate", 1)  # not in view: current sentence
+    assert anchor("repo rate kya hai?", context, hard).term == "repo rate"

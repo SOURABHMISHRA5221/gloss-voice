@@ -140,4 +140,26 @@ About 30 small Gemini calls (smoke runs and model benchmarking): a few US cents 
   Live check (2 calls): a Telugu answer in Telugu script with "repo rate" kept and a local kirana
   example, in 1.6 s; the Telugu recheck caught one point and flagged the reversed one, in 1.1 s.
 
+## FIX: named terms, the Telugu sample, script slips
+- **The longest named term wins** wherever it's listed (terms in view, then the passage's hard terms
+  as written, then the lexicon; the order only breaks ties). "reverse repo rate kya hai?" with
+  "repo rate" in view now gives "reverse repo rate"; "compound interest ante enti?" at
+  te-savings-interest s2-1 gives "compound interest", not "interest".
+- **Lexicon split** so related terms don't swallow each other: "interest" (వడ్డీ, ब्याज, வட்டி) is now
+  separate from "interest rate" (వడ్డీ రేటు); "compound interest" (చక్రవడ్డీ) from "compounding";
+  "savings account" (పొదుపు ఖాతా) from "savings" (పొదుపు). New Telugu-sample terms: emergency fund,
+  recurring deposit (RD), rule of 72, real return. Only a lexicon headword now borrows its aliases;
+  a hard term that's merely an alias keeps its own spelling. On all 4 samples the only merges are
+  still NAV, CPI, MPC and SDF; the Telugu sample's 10 hard terms all stay distinct (tested).
+- **Wrong-script guard** (`app/scripts.py`): live Telugu output once had "ముఖ്യమో" (Malayalam letters
+  in a Telugu word). For hi, mr, bn, ta, te and mix, text with letters from a different Indian
+  script triggers one model retry in explain (counted against the daily cap; only on a slip) and the
+  fixed warm line in recheck. English, Romanised Hindi and Latin letters are never flagged.
+- Live on the Telugu sample (4 calls in all): "compound interest ante enti?" answered in Telugu
+  script with the English term kept and the s2-2 sentence quoted (1.4 s); the s3 recheck caught 2 of
+  3 points and quoted the third (0.9 s). The model marked all three parts of that answer general
+  knowledge because s2-2 describes compound interest without a "means/is called" phrase; left to
+  the model's judgement.
+- 118 tests pass.
+
 ## Known limits

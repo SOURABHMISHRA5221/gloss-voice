@@ -9,9 +9,9 @@ FIX items back to the owning stream, until SHIP.
 
 | Stream  | Target | State |
 |---------|--------|-------|
-| v-core  | 10 am  | not started |
-| v-docs  | noon   | ready at 317c788, reviewed and approved; merges after v-core. README facts confirmed by v-core; node test command added |
-| v-web   | 1 pm   | not started |
+| v-core  | 10 am  | **merged** (e34463c → 07b6928). Default model now gemini-3.5-flash-lite |
+| v-docs  | noon   | **merged** (317c788 → 2235537). Asked to change README GEMINI_MODEL to gemini-3.5-flash-lite |
+| v-web   | 1 pm   | in progress at 52183cc; merges cleanly; asked to merge main and test against the real backend |
 | v-wispr | 1 pm   | ready at a644809 (docs only since c67aaae), reviewed and approved; merges last. Tests pass on a clean copy: pytest tests/test_wispr.py 20/20, node --test tests/js 42/42 |
 
 ## Handoff notes (read before starting)
@@ -43,8 +43,12 @@ FIX items back to the owning stream, until SHIP.
   about 5 minutes). The browser fallback covers the demo if Wispr fails.
 - The token route has no Origin check. That's acceptable for a localhost prototype; it's in docs/wispr.md.
 
-## What works
-- Nothing merged yet.
+## What works (on main, checked by the integrator)
+- `docker compose up --build` starts; `GET /api/health` → `{"ok":true,...}`; `/` serves a placeholder until web/ merges.
+- The three samples (hi, en, ta) load through v-core's validator.
+- pytest: 56 passed inside the image and on the host.
+- v-core's live smoke test (5 Gemini calls: Hindi, English, Tamil, an injection attempt, a Hindi recheck) passed 5/5.
+- Not yet checked on main: the no-`.env` run (it comes after all four merges), the front end, Wispr.
 
 ## Cost so far
-- No paid API calls yet.
+- A few cents: v-core's live Gemini smoke tests. The integrator has made no paid calls.

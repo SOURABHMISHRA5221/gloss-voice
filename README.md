@@ -127,6 +127,18 @@ Run this in Chrome before a demo. With both keys set, the header should say "Voi
 13. Remove `GEMINI_API_KEY` and restart: the mic still works and the answer area says
     "Key not set: GEMINI_API_KEY".
 
+## Troubleshooting
+
+- **"Key not set: GEMINI_API_KEY" in the answer area:** expected with no Gemini key. The API answers
+  HTTP 503 with `{"error": "...", "code": "key_not_set"}` and the UI shows the message instead of
+  crashing. Add the key to `.env` and restart with `docker compose up --build`.
+- **Header says "Voice: browser fallback":** `WISPR_API_KEY` is missing or still the placeholder.
+  Voice still works through Chrome's speech recognition.
+- **No mic button response:** check Chrome's site settings allow the microphone for localhost, or
+  use the text box.
+- **Check what the server sees:** `curl localhost:8000/api/health` returns
+  `{"ok": true, "gemini": true|false, "wispr": true|false}`.
+
 ## How it works
 
 One Docker service: Python 3.12 + FastAPI serves the API and a plain HTML/CSS/JS front end on port

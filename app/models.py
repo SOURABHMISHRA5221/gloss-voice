@@ -45,13 +45,18 @@ Status = Literal["answer", "choose", "not_in_content"]
 MAX_QUESTION = 600
 MAX_SENTENCE = 800
 MAX_TERM = 80
-MAX_CONTEXT = 6  # the contract sends 3; extra older sentences are dropped, not rejected
+MAX_CONTEXT = 6  # the contract sends 3; older sentences beyond 6 are dropped, not rejected
 MAX_SAID = 2_000
 MAX_SECTION = 8_000
 MAX_KEY_POINT = 400
 
 Sentence = Annotated[str, Field(max_length=MAX_SENTENCE)]
 Term = Annotated[str, Field(max_length=MAX_TERM)]
+
+
+def _keep_latest(value: Any) -> Any:
+    """Context is oldest first, so extra sentences are cut from the front instead of failing."""
+    return value[-MAX_CONTEXT:] if isinstance(value, list) else value
 
 
 class _In(BaseModel):
@@ -62,7 +67,7 @@ class ExplainRequest(_In):
     question: str = Field(max_length=MAX_QUESTION)
     question_lang: QuestionLang = "auto"
     explain_lang: ExplainLang = "en"
-    context: list[Sentence] = Field(min_length=1, max_length=MAX_CONTEXT)
+    context: Annotated[list[Sentence], BeforeValidator(_keep_latest)] = Field(min_length=1, max_length=MAX_CONTEXT)
     hard_terms: list[Term] = Field(default_factory=list, max_length=40)
     stuck_topics: list[Term] = Field(default_factory=list, max_length=30)
     simpler: bool = False

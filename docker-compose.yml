@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    # Keys are optional: with no .env the app starts and shows "Key not set: <NAME>" where needed.
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped

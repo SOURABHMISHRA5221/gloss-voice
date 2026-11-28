@@ -1,0 +1,14 @@
+# Never bake keys into the image.
+.env
+.env.*
+!.env.example
+
+.git
+.claude
+.serena
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+node_modules
+.DS_Store

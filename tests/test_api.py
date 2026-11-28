@@ -124,7 +124,7 @@ def test_security_headers_and_request_id(no_key_client):
 
 
 def test_rate_limit_on_model_routes():
-    client = make_client(FakeLLM(answer(), answer()), model_calls_per_minute=2)
+    client = make_client(FakeLLM(answer(), answer()), Settings(rate_limit_per_minute=2))
     assert client.post("/api/explain", json=EXPLAIN).status_code == 200
     assert client.post("/api/explain", json=EXPLAIN).status_code == 200
     r = client.post("/api/explain", json=EXPLAIN)

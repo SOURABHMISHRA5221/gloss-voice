@@ -22,6 +22,8 @@ POST /api/explain
         "choices":["repo rate","reverse repo rate"],              # only when status=choose
         "meaning":"...", "why_here":"...", "example":"...",       # in explain_lang
         "english_term":"repo rate", "quoted_sentence":"...", "general_knowledge":bool,
+        "general_knowledge_parts":["example"],   # which of meaning|why_here|example are NOT
+                                                 # from the content; general_knowledge = any of them
         "speak":"one string to read aloud, under ~60 words", "topic":"monetary policy"}
 POST /api/recheck
   in:  {"said":"...", "lang":"hi", "explain_lang":"hi", "key_points":["..."], "section_text":"..."}

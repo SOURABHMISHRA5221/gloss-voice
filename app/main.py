@@ -19,10 +19,11 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app import explain as explain_flow
 from app import recheck as recheck_flow
 from app.config import DEFAULT_WISPR_API_BASE, Settings, load_settings
+from app.dailycap import CappedLLM, DailyCap
 from app.errors import ApiError, error_response
 from app.llm import LLM, GeminiLLM
 from app.models import ExplainRequest, ExplainResponse, RecheckRequest, RecheckResponse
-from app.ratelimit import RateLimiter
+from app.ratelimit import PerClientLimiter, client_ip
 from app.samples import get_sample, list_samples
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -31,7 +32,6 @@ log = logging.getLogger("gloss")
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
 SAMPLES_DIR = ROOT / "samples"
-MODEL_CALLS_PER_MINUTE = 60
 
 CSP_TEMPLATE = (
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
@@ -115,13 +115,15 @@ def create_app(
     *,
     samples_dir: Path = SAMPLES_DIR,
     web_dir: Path = WEB_DIR,
-    model_calls_per_minute: int = MODEL_CALLS_PER_MINUTE,
+    daily_cap: DailyCap | None = None,
 ) -> FastAPI:
     settings = settings or load_settings()
     app = FastAPI(title="Gloss Voice", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
-    app.state.llm = llm if llm is not None else build_llm(settings)
-    limiter = RateLimiter(model_calls_per_minute)
+    model = llm if llm is not None else build_llm(settings)
+    app.state.daily_cap = daily_cap or DailyCap(settings.gemini_daily_cap)
+    app.state.llm = CappedLLM(model, app.state.daily_cap) if model is not None else None
+    limiter = PerClientLimiter(settings.rate_limit_per_minute)
     headers = security_headers(settings)
     _install_error_handlers(app)
 
@@ -139,8 +141,10 @@ def create_app(
             log.info("req=%s %s %s %s %.0fms", request_id, request.method, request.url.path, response.status_code, elapsed)
         return response
 
-    def check_rate() -> None:
-        if not limiter.allow():
+    def check_rate(request: Request) -> None:
+        peer = request.client.host if request.client else None
+        ip = client_ip(request.headers.get("x-forwarded-for"), peer, settings.trust_forwarded_for)
+        if not limiter.allow(ip):
             raise ApiError("rate_limited", "Too many questions at once. Wait a moment and try again.", 429)
 
     @app.get("/api/health")
@@ -159,13 +163,13 @@ def create_app(
         return found.model_dump()
 
     @app.post("/api/explain")
-    async def explain(req: ExplainRequest) -> ExplainResponse:
-        check_rate()
+    async def explain(req: ExplainRequest, request: Request) -> ExplainResponse:
+        check_rate(request)
         return await explain_flow.explain(req, app.state.llm)
 
     @app.post("/api/recheck")
-    async def recheck(req: RecheckRequest) -> RecheckResponse:
-        check_rate()
+    async def recheck(req: RecheckRequest, request: Request) -> RecheckResponse:
+        check_rate(request)
         return await recheck_flow.recheck(req, app.state.llm)
 
     _include_wispr_route(app)

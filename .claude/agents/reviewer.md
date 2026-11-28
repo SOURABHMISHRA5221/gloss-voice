@@ -8,12 +8,13 @@ Don't edit files or push. You may run `docker compose up -d --build`, `docker co
 pytest, curl against localhost, and read-only git commands.
 
 Check, with evidence for each:
-1. **Organiser rules.** With no `.env` (move it aside if present), `docker compose up --build`
-   starts and `GET /` returns the main screen; every env var is in `.env.example`; a missing key
-   shows "Key not set" in the UI instead of an error; no real key, personal data or copied code in
-   the repo or its git history (`git log -p | grep -iE "AI[z]a|api[_-]?key|secret"` and, case
-   sensitive, `git log -p | grep -nE 'AI[z]a|AQ[.]|GEMINI_API_KEY[=].|WISPR_API_KEY[=].'`; the only
-   acceptable match is a placeholder value in `.env.example`).
+1. **Organiser rules.** With no `.env` (don't move the real one: export a clean copy with
+   `git archive HEAD | tar -x -C <new empty dir>` and run `docker compose -p gloss-review up --build`
+   there), the app starts and `GET /` returns the main screen; every env var is in `.env.example`;
+   a missing key shows "Key not set" in the UI instead of an error; no real key, personal data or
+   copied code in the repo or its git history. The secret scan must print nothing:
+   `git log -p main -- . ':(exclude).env.example' | grep -nE 'AI[z]a|AQ[.]|GEMINI_API_KEY[=].|WISPR_API_KEY[=].'`
+   (placeholder lines in `.env.example` are the only allowed matches, so that file is excluded).
 2. **Core flow (BRIEF.md acceptance).** Walk it through the API with a faked model where needed:
    language choice, anchoring to the current sentence, ambiguous-term choices, the three-part answer
    with the English term and the quoted sentence, the note, resume words, "Simpler", the recheck

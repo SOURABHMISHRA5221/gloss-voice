@@ -61,8 +61,10 @@ integrator for any contract change. `.env` is copied into each worktree; never p
 - Commit small and often with clear messages. Ask Sourabh before `git push` and before creating the
   GitHub repo (he does that himself).
 - Stage files by path. Never run `git add -A` or `git add .` in the main checkout. Before every
-  commit, check the staged diff for secrets and look at every match:
-  `git diff --cached | grep -nE 'AI[z]a|AQ[.]|GEMINI_API_KEY[=].|WISPR_API_KEY[=].'`
-  (the only acceptable match is a placeholder value in `.env.example`).
+  commit, check the staged diff for secrets; this must print nothing:
+  `git diff --cached -- . ':(exclude).env.example' | grep -nE 'AI[z]a|AQ[.]|GEMINI_API_KEY[=].|WISPR_API_KEY[=].'`
+  Placeholder lines in `.env.example` (obviously fake, like `your_gemini_api_key_here`) are the only
+  allowed matches. Never write a key variable followed by `=` and a value anywhere else (README,
+  docs, scripts, tests); name the variable instead.
 - Keep a short `docs/STATUS.md`: what works, what doesn't, what's left, cost so far.
 - Spend: Gemini calls are cents; keep test runs small and say the expected cost before any batch.

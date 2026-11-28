@@ -18,7 +18,7 @@ MAX_CHOICES = 3
 DEFINITION_CUES = re.compile(
     r"\b(is called|are called|is known as|known as|refers to|means|meaning|that is|i\.e\.)\b"
     r"|कहते हैं|कहा जाता है|कहलाता|यानी|मतलब|अर्थात|म्हणजे|म्हणतात|என்பது|என்று அழைக்கப்படுகிறது"
-    r"|অর্থাৎ|মানে|বলা হয়|yaani|matlab|kehte hain",
+    r"|অর্থাৎ|মানে|বলা হয়|అంటే|అని అంటారు|అనగా|yaani|matlab|kehte hain",
     re.IGNORECASE,
 )
 

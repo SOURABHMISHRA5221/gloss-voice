@@ -60,8 +60,8 @@ async function onVoiceError(err, engineName) {
     return;
   }
   if (code === "network") {
+    // No focus move: the reader may just retry with Space once the connection is back.
     setStatus(navigator.onLine ? MESSAGES.network : MESSAGES.offline);
-    focusAsk(false);
     return;
   }
   if (engineName === "wispr") {
@@ -89,6 +89,7 @@ bindPushToTalk({
     focusAsk(true);
   },
   onCancel: () => session.onListenCancel(),
+  isEnabled: () => session.isActive(),
 });
 
 // ---------- typed / dictated questions ----------

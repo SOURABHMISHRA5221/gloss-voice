@@ -52,7 +52,15 @@ export function createBrowserEngine() {
     if (!s.ended) {
       await new Promise((resolve) => {
         s.waiters.push(resolve);
-        setTimeout(resolve, STOP_TIMEOUT_MS);
+        // A recogniser that never ends must not keep the mic live or block the next press.
+        setTimeout(() => {
+          try {
+            s.rec.abort();
+          } catch {
+            // already ended
+          }
+          resolve();
+        }, STOP_TIMEOUT_MS);
         try {
           s.rec.stop();
         } catch {

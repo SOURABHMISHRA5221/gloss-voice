@@ -20,8 +20,9 @@ function isTypingTarget(el) {
  * @param {(err: Error, engineName: string) => void} o.onError
  * @param {() => void} o.onTextOnly      pressed while there is no voice engine
  * @param {() => void} o.onCancel        Escape while listening
+ * @param {() => boolean} [o.isEnabled]  Space only works while this is true (the reader is open)
  */
-export function bindPushToTalk({ button, getEngine, startOptions, onStart, onResult, onError, onTextOnly, onCancel }) {
+export function bindPushToTalk({ button, getEngine, startOptions, onStart, onResult, onError, onTextOnly, onCancel, isEnabled = () => true }) {
   let state = "idle"; // idle | listening | stopping
   let pressedAt = 0;
   let handsFree = false;
@@ -69,18 +70,21 @@ export function bindPushToTalk({ button, getEngine, startOptions, onStart, onRes
     handsFree = false;
     setUi(false);
     const engine = getEngine();
+    let result;
     try {
       await started;
       if (startError) throw startError;
-      const result = await engine.stop();
-      state = "idle";
-      if (cancel) onCancel();
-      else onResult(result);
+      result = await engine.stop();
     } catch (err) {
       state = "idle";
       if (cancel) onCancel();
       else onError(err, engine.name);
+      return;
     }
+    state = "idle";
+    // Outside the try: a bug in the result handler must not look like an engine failure.
+    if (cancel) onCancel();
+    else onResult(result);
   }
 
   button.addEventListener("pointerdown", (e) => {
@@ -104,7 +108,7 @@ export function bindPushToTalk({ button, getEngine, startOptions, onStart, onRes
       release({ cancel: true });
       return;
     }
-    if (e.code !== "Space" || isTypingTarget(e.target)) return;
+    if (e.code !== "Space" || isTypingTarget(e.target) || !isEnabled()) return;
     const onOtherButton = e.target instanceof HTMLElement && e.target.closest("button, a, summary") && e.target !== button;
     if (onOtherButton) return;
     e.preventDefault();

@@ -87,7 +87,7 @@ export function showAnswer(panel, answer, { lang, contentLang, simpler, sayHint,
       h("p", { class: "panel-kicker" }, simpler ? "Said more simply" : answer.status === "not_in_content" ? "Not in this text" : "You asked about"),
       h("h2", { class: "answer-term", lang }, answer.term || answer.english_term || "Answer", english ? h("span", { class: "english-term", lang: "en" }, english) : null),
       answer.general_knowledge
-        ? h("p", { class: "gk", title: "Not from the text you're reading" }, "General knowledge · not from the text")
+        ? h("p", { class: "gk", title: "Part of this answer is general knowledge, not from the text you're reading" }, "Includes general knowledge")
         : null,
     ),
     part("What it means", answer.meaning, "part-meaning", lang),

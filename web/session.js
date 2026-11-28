@@ -70,14 +70,20 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
     }
     pause();
     if (s.mode !== "read") backToReading({ autoplay: false });
-    set({ playing: true });
+    set({ playing: true, wasPlaying: false });
     updatePlayButton();
     const gen = playGen;
     while (gen === playGen) {
       const finished = await say.speak(s.flat[s.current].text, s.sample.language);
       if (gen !== playGen) return;
-      if (!finished || !advance()) {
+      if (!finished) {
         pause();
+        return;
+      }
+      // advance() may start a recheck, which pauses (bumping playGen) and speaks its prompt;
+      // pausing again here would cancel that prompt.
+      if (!advance()) {
+        if (gen === playGen) pause();
         return;
       }
     }
@@ -110,9 +116,10 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
     say.speak(text, vl());
   }
 
+  // "Didn't catch that". Doesn't move focus into the text box, so Space keeps working as push-to-talk.
   function retry() {
-    if (s.mode === "recheck" || s.mode === "recheck-busy") {
-      renderRecheck();
+    if (s.mode === "recheck" || s.mode === "recheck-busy") renderRecheck();
+    if (s.mode === "recheck" || s.mode === "recheck-reply") {
       setStatus(retryLine(vl()));
       speakLine(retryLine(vl()));
       return;
@@ -123,7 +130,6 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
       buttons: [textButton("Type instead", () => focusAsk(true))],
     });
     speakLine(retryLine(vl()));
-    focusAsk(false);
   }
 
   function textButton(label, onclick) {
@@ -243,6 +249,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
   }
 
   function startRecheck(sectionIndex) {
+    requestSeq += 1; // a question still in flight must not replace the recheck panel
     holdPlayback();
     panelView.renderHint(el.hint);
     set({ recheckSection: sectionIndex, rechecked: [...s.rechecked, sectionIndex] });
@@ -362,6 +369,13 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
       askSimpler();
       return;
     }
+    // "Skip always works": close whatever is open without restarting playback.
+    if (isSkip(text) && s.mode !== "read") {
+      if (s.mode === "recheck-reply") finishRecheck();
+      else backToReading({ autoplay: false });
+      return;
+    }
+    if (isSkip(text)) return;
     if (!typed && r.confidence !== null && r.confidence !== undefined && r.confidence < LOW_CONFIDENCE) {
       const candidates = termsNear(s.current).slice(-3).reverse();
       if (candidates.length >= 2) {
@@ -433,13 +447,19 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
       if (!s) return;
       holdPlayback();
       say.cancel();
-      if (s.mode !== "recheck") panelView.showListening(el.panel);
+      // A new question supersedes one still in flight, so its answer won't talk over the mic.
+      if (s.mode === "busy") {
+        requestSeq += 1;
+        set({ mode: "read" });
+      }
+      // Recheck and its reply keep their panel (the box fills live; Continue stays reachable).
+      if (s.mode !== "recheck" && s.mode !== "recheck-reply" && s.mode !== "recheck-busy") panelView.showListening(el.panel);
     },
     onInterim: (t) => {
       if (!s) return;
       const box = el.panel.querySelector("#recheck-input");
       if (s.mode === "recheck" && box) box.value = t;
-      else panelView.updateListening(el.panel, t);
+      else if (!s.mode.startsWith("recheck")) panelView.updateListening(el.panel, t);
     },
     onListenCancel: () => {
       if (s && (s.mode === "read" || s.mode === "answer" || s.mode === "choose")) backToReading({ autoplay: false });

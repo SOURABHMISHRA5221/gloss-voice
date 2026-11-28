@@ -14,13 +14,14 @@ const RESUME = [
   "ঠিক আছে", "বুঝেছি", "বুঝলাম", "এগিয়ে চলো", "চলো", "ওকে",
 ];
 
+// No bare "simple"/"आसान"/"সহজ": they start real questions ("simple interest kya hai").
 const SIMPLER = [
-  "simpler", "simple", "more simple", "make it simpler", "easier", "explain simply", "even simpler",
-  "aur simple", "aur aasaan", "aasaan karo", "saral", "simple mein", "simple me batao",
-  "और सिंपल", "और आसान", "आसान", "सरल", "सिंपल", "और सरल", "सिंपल में बताओ", "आसान भाषा में",
-  "இன்னும் எளிமையா", "எளிமையாக", "எளிமையா சொல்லுங்க", "சிம்பிள்", "சிம்பிளா", "innum simple",
-  "सोपे", "अजून सोपे", "सोप्या भाषेत",
-  "সহজ", "আরও সহজ", "সহজ করে বলো",
+  "simpler", "more simple", "make it simpler", "easier", "explain simply", "even simpler", "simply",
+  "aur simple", "aur aasaan", "aasaan karo", "simple mein", "simple me batao", "simple bolo",
+  "और सिंपल", "और आसान", "और सरल", "सिंपल में बताओ", "आसान भाषा में", "आसान करो",
+  "இன்னும் எளிமையா", "எளிமையாக", "எளிமையா சொல்லுங்க", "சிம்பிளா", "innum simple",
+  "अजून सोपे", "सोप्या भाषेत",
+  "আরও সহজ", "সহজ করে বলো",
 ];
 
 const SKIP = [

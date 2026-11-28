@@ -1,9 +1,8 @@
 # Gloss Voice (Wispr "Build for Bharat", Round 2)
 
 Voice-first prototype for India, theme **Inclusive education**. Deadline for the whole submission:
-**30 Nov 2026, 11:59 pm IST**, but **the working build,
-README, demo script and deck text must be ready by 29 Nov, 4 pm IST** (he records and submits that
-evening). Build the core flow first; cut polish, never the flow. One core flow that works end to end, not a full product. Product brief: `BRIEF.md`.
+**30 Nov 2026, 11:59 pm IST**, but **the working build, README, demo script and deck text must be
+ready by 29 Nov, 4 pm IST** (the demo is recorded and submitted that evening). Build the core flow first; cut polish, never the flow. One core flow that works end to end, not a full product. Product brief: `BRIEF.md`.
 
 ## Hard rules from the organisers (a submission that breaks one fails)
 - **Written during the hackathon.** Write every file fresh in this repo. Never copy code, prompts or
@@ -15,9 +14,8 @@ evening). Build the core flow first; cut polish, never the flow. One core flow t
 - The repo will be public: no personal data, no internal URLs, no copyrighted content you can't share.
 
 ## Isolation from other projects
-- Never touch other projects on this machine, their cloud projects, cloud CLI configs, Firebase,
-  or anything deployed there. No `gcloud` or `firebase`
-  commands in this repo at all.
+- Never touch other projects on this machine, their cloud projects, cloud CLI configs, or anything
+  deployed from them. No `gcloud` or `firebase` commands in this repo at all.
 - Gemini is called with an AI Studio API key from the environment (`GEMINI_API_KEY`), never through
   Vertex or a service account.
 

@@ -93,5 +93,33 @@ About 30 small Gemini calls (smoke runs and model benchmarking): a few US cents 
    merges exactly NAV, CPI, MPC and SDF; related but distinct terms ("compounding" / "compound
    interest", "equity" / "equity mutual fund") stay separate. 86 tests pass.
 
+## Public deploy (Cloud Run) limits
+- **Port**: the image starts with `python -m app`, which listens on `$PORT` (Cloud Run sets 8080),
+  default 8000. The Docker health check reads the same variable. Compose is unchanged (8000).
+  Checked: one container with no PORT answered on 8000, one with PORT=8080 on 8080.
+- **Per-IP rate limit**: `/api/explain` and `/api/recheck` allow `RATE_LIMIT_PER_MINUTE` (default 20)
+  requests per client IP per minute, then 429 `rate_limited`. It replaces the old global limit.
+  The per-IP table is bounded at 10,000 clients, and clients idle for a minute are dropped.
+- **Which IP**: on Cloud Run (detected by `K_SERVICE`, which Cloud Run sets) the client IP is the
+  **last** `X-Forwarded-For` entry, the one Google's front end appends. Entries to its left come from
+  the client and are ignored, so a forged header can't buy a fresh limit (tested). Everywhere else
+  the header is ignored and the socket address is used. I found no official Cloud Run page stating
+  this, but Google's forum and the load balancer docs agree. **If a Google load balancer is ever put
+  in front of the service, the real client becomes the second-to-last entry and `client_ip`
+  must change.**
+- **Daily Gemini cap**: `GEMINI_DAILY_CAP` (default 2000) model calls per day, resetting at
+  midnight IST. It's counted before each call; after the cap, 503 `daily_cap` with "Gloss is busy
+  right now, please try again later." Answers that need no model don't count: `choose`, a
+  missing key, a bad request. A request whose model call is retried inside the 22 s budget still
+  counts once.
+- **Plainly: the counters are in memory, per instance.** With `--max-instances 2` the real ceiling
+  is up to **2× the cap** (4,000 calls a day at the default) and up to 2× the per-IP limit. Every
+  time the service scales to zero or redeploys, both counters reset to zero, so the cap limits a
+  burst, not a guaranteed daily spend. For a hard ceiling, also set a budget alert or a quota on the
+  Gemini key in Google AI Studio.
+- 13 new tests (`tests/test_limits.py`): per-IP isolation, the 429, spoofed headers, local header
+  ignored, window and eviction, cap reached → 503 `daily_cap`, no-model answers not counted,
+  midnight-IST reset (including the 18:30 UTC boundary), reset through the API, PORT default and
+  env, settings parsing.
+
 ## Known limits
-- Rate limit is global per process (60 model calls/minute), fine for a local single-user app.

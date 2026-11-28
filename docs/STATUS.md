@@ -18,7 +18,20 @@ FIX items back to the owning stream, until SHIP.
 - No Wispr API key is coming. Default mode "Voice: Wispr Flow app" (the app dictates into the
   question and recheck boxes, which auto-send after 1.5 s); "Voice: browser" toggle; the Wispr API
   engine is offered only when WISPR_API_KEY is set. BRIEF.md acceptance, CLAUDE.md, CONTRACT.md and
-  the reviewer are updated. v-wispr done (066db5d: docs/wispr.md status, autosend pinned for app dictation, JS 57/57 on main). v-web (modes) and v-docs (README, video, deck) are implementing it.
+  the reviewer are updated. v-wispr done (066db5d). v-docs done (1366d3f: README, video at 2:50, deck with cited Wispr pricing). v-web (modes) in progress.
+
+## Cloud Run deploy (Sourabh, 29 Nov)
+- Project gloss-voice-wispr-2611, asia-south1, service gloss-voice, secret gemini-api-key.
+  `tools/deploy.sh` is the only gcloud path. It refuses another project, a dirty tree, or a
+  .gcloudignore that doesn't exclude .env and the worktrees.
+- Before deploying, still needed: v-core ($PORT, 20/min per-IP limit, GEMINI_DAILY_CAP), v-web
+  (Wispr Flow app mode, friendly busy messages), then a reviewer SHIP.
+- After deploying: check /api/health, the home page and one Hindi explain on the live URL.
+- Sourabh to add `"Bash(tools/deploy.sh)"` to the allow list in .claude/settings.json himself if he
+  wants no prompt; the integrator doesn't widen its own permissions.
+- The caps are in memory per instance: with max-instances 2 the real ceiling is up to 2× the cap,
+  and scale-to-zero resets the count. A budget alert on the GCP project or a Gemini quota is the
+  hard stop.
 
 ## Risks to clear before recording
 - The Wispr Flow app must be installed and signed in on the recording machine, with its recording

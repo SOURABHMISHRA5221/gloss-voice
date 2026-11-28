@@ -19,20 +19,33 @@ if (synth) {
   synth.addEventListener?.("voiceschanged", loadVoices);
 }
 
-function pickVoice(tag) {
+/** Best voice for a BCP-47 tag from a voice list, or null. Pure, so it can be tested without a browser. */
+export function findVoice(list, tag) {
   const want = tag.toLowerCase();
   const prefix = want.split("-")[0];
-  const norm = (v) => v.lang.toLowerCase().replace("_", "-");
+  const norm = (v) => String(v.lang || "").toLowerCase().replace("_", "-");
   return (
-    voices.find((v) => norm(v) === want && /google/i.test(v.name)) ||
-    voices.find((v) => norm(v) === want) ||
-    voices.find((v) => norm(v).startsWith(prefix)) ||
+    list.find((v) => norm(v) === want && /google/i.test(v.name)) ||
+    list.find((v) => norm(v) === want) ||
+    list.find((v) => norm(v).split("-")[0] === prefix) ||
     null
   );
 }
 
+const pickVoice = (tag) => findVoice(voices, tag);
+
 export function canSpeak() {
   return Boolean(synth);
+}
+
+/**
+ * False when this device has no voice for the language (e.g. no Telugu voice installed). Before
+ * the voice list has loaded we can't tell, so we say true and let the browser try.
+ */
+export function hasVoice(lang) {
+  if (!synth) return false;
+  if (!voices.length) loadVoices();
+  return !voices.length || findVoice(voices, langTag(lang)) !== null;
 }
 
 export function cancel() {
@@ -52,7 +65,11 @@ function speakOne(text, tag, rate, myToken) {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = tag;
     const voice = pickVoice(tag);
-    if (voice) u.voice = voice;
+    try {
+      if (voice) u.voice = voice;
+    } catch {
+      // Not a real SpeechSynthesisVoice: keep the lang tag and let the browser choose.
+    }
     u.rate = rate;
     u.onend = () => resolve(myToken === token);
     u.onerror = () => resolve(false);
@@ -66,7 +83,8 @@ function speakOne(text, tag, rate, myToken) {
  * Resolves true when it finished, false when cancelled or unavailable.
  */
 export async function speak(text, lang, { rate = 1 } = {}) {
-  if (!synth || !text) return false;
+  // No voice for this language: stay silent rather than read it in a wrong-language voice.
+  if (!synth || !text || !hasVoice(lang)) return false;
   cancel();
   const myToken = token;
   // Chrome drops a speak() issued in the same tick as cancel().

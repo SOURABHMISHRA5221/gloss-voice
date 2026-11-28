@@ -3,7 +3,7 @@
 import { clear, h } from "./dom.js";
 import { EXPLAIN_MODES, THINK_LANGS } from "./i18n.js";
 
-const LANG_NAMES = { hi: "Hindi", en: "English", ta: "Tamil", mr: "Marathi", bn: "Bengali" };
+const LANG_NAMES = { hi: "Hindi", en: "English", ta: "Tamil", te: "Telugu", mr: "Marathi", bn: "Bengali" };
 const KIND_NAMES = { lecture: "Lecture", article: "Article" };
 const PASTE_ID = "__paste__";
 

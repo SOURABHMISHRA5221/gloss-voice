@@ -83,7 +83,8 @@ with sync_playwright() as p:
     check("Space focuses the question box", active_id(page) == "ask-input")
     check("no space typed into the box", page.input_value("#ask-input") == "")
     check("playback paused", page.get_attribute("#play-btn", "aria-pressed") == "false")
-    check("hint: hold your Wispr Flow key", "Hold your Wispr Flow key and ask in any language" in page.inner_text("#mic-help"))
+    check("box shows: Hold your Wispr Flow key and ask in any language", page.get_attribute("#ask-input", "placeholder") == "Hold your Wispr Flow key and ask in any language")
+    check("hint line: ready for Wispr Flow", "Ready for Wispr Flow" in page.inner_text("#mic-help"))
     page.screenshot(path=os.path.join(os.path.dirname(__file__), "../../docs/streams/v-web-shots/16-wispr-app-ready.png"))
 
     # Wispr Flow pastes the transcript when its key is released

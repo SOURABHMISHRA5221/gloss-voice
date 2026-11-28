@@ -5,6 +5,7 @@ export const THINK_LANGS = [
   { code: "hi", label: "हिन्दी", name: "Hindi" },
   { code: "hinglish", label: "Hinglish", name: "Hindi in Roman letters" },
   { code: "ta", label: "தமிழ்", name: "Tamil" },
+  { code: "te", label: "తెలుగు", name: "Telugu" },
   { code: "mr", label: "मराठी", name: "Marathi" },
   { code: "bn", label: "বাংলা", name: "Bengali" },
   { code: "en", label: "English", name: "Indian English" },
@@ -16,34 +17,46 @@ export const EXPLAIN_MODES = [
   { code: "mix", label: "A mix" },
 ];
 
-const TAGS = { hi: "hi-IN", "hi-Latn": "hi-IN", ta: "ta-IN", mr: "mr-IN", bn: "bn-IN", en: "en-IN" };
+const TAGS = { hi: "hi-IN", "hi-Latn": "hi-IN", ta: "ta-IN", te: "te-IN", mr: "mr-IN", bn: "bn-IN", en: "en-IN" };
+const NAMES = { hi: "Hindi", "hi-Latn": "Hindi", ta: "Tamil", te: "Telugu", mr: "Marathi", bn: "Bengali", en: "English" };
+// Spelled-out names and Roman-Hindi codes some engines or settings report.
+const ALIASES = {
+  hinglish: "hi", "hi-latn": "hi", hindi: "hi", tamil: "ta", telugu: "te", marathi: "mr", bengali: "bn", bangla: "bn", english: "en",
+};
 
-/** BCP-47 tag for speech APIs. Accepts hi | hi-Latn | ta | mr | bn | en. */
+/** BCP-47 tag for speech APIs. Accepts hi | hi-Latn | ta | te | mr | bn | en. */
 export function langTag(code) {
   return TAGS[code] || TAGS[baseLang(code)] || "en-IN";
 }
 
-/** hi | ta | mr | bn | en, for recognition and question_lang. */
+/** English name of a language code, e.g. "te" -> "Telugu". */
+export function langName(code) {
+  return NAMES[code] || NAMES[baseLang(code)] || "English";
+}
+
+/** hi | ta | te | mr | bn | en, for recognition and question_lang. */
 export function baseLang(code) {
-  if (code === "hinglish" || code === "hi-Latn") return "hi";
-  const base = (code || "en").split("-")[0];
+  const lower = String(code || "en").toLowerCase();
+  if (ALIASES[lower]) return ALIASES[lower];
+  const base = lower.split(/[-_]/)[0];
   return TAGS[base] ? base : "en";
 }
 
-const API_LANGS = new Set(["hi", "en", "ta", "mr", "bn"]);
+const API_LANGS = new Set(["hi", "en", "ta", "te", "mr", "bn"]);
 
 /**
- * question_lang / recheck lang for the API: hi | en | ta | mr | bn, else "auto".
- * Engines may report anything ("ur", "pa", "hi-IN", "ta_IN"); unknown values must not reach the API.
+ * question_lang / recheck lang for the API: hi | en | ta | te | mr | bn, else "auto".
+ * Engines may report anything ("ur", "pa", "hi-IN", "te_IN"); unknown values must not reach the API.
  */
 export function apiLang(code) {
   if (!code) return "auto";
-  if (code === "hinglish" || code === "hi-Latn") return "hi";
-  const base = String(code).toLowerCase().split(/[-_]/)[0];
+  const lower = String(code).toLowerCase();
+  if (ALIASES[lower]) return ALIASES[lower];
+  const base = lower.split(/[-_]/)[0];
   return API_LANGS.has(base) ? base : "auto";
 }
 
-/** explain_lang for the API: hi | hi-Latn | en | ta | mr | bn | mix. */
+/** explain_lang for the API: hi | hi-Latn | en | ta | te | mr | bn | mix. */
 export function explainLang({ thinkLang, explainMode }) {
   if (explainMode === "english") return "en";
   if (explainMode === "mix") return "mix";
@@ -66,6 +79,7 @@ const RETRY = {
   hi: "समझ नहीं आया, फिर से बोलेंगे? या नीचे लिख दीजिए।",
   "hi-Latn": "Samajh nahi aaya, phir se bolenge? Ya neeche likh dijiye.",
   ta: "சரியாகக் கேட்கவில்லை, மீண்டும் சொல்வீர்களா? அல்லது கீழே எழுதுங்கள்.",
+  te: "సరిగ్గా వినపడలేదు, మళ్ళీ చెప్తారా? లేదా కింద టైప్ చేయండి.", // native check pending
   mr: "नीट ऐकू आलं नाही, पुन्हा सांगाल? किंवा खाली लिहा.",
   bn: "ঠিক শুনতে পাইনি, আবার বলবেন? অথবা নিচে লিখুন।",
 };
@@ -75,6 +89,7 @@ const CHOOSE = {
   hi: "आप इनमें से किसके बारे में पूछ रहे हैं?",
   "hi-Latn": "Aap inmein se kiske baare mein pooch rahe hain?",
   ta: "இவற்றில் எதைப் பற்றிக் கேட்கிறீர்கள்?",
+  te: "వీటిలో దేని గురించి అడుగుతున్నారు?", // native check pending
   mr: "तुम्ही यापैकी कशाबद्दल विचारताय?",
   bn: "এগুলোর মধ্যে কোনটার কথা বলছেন?",
 };
@@ -84,6 +99,7 @@ const RECHECK = {
   hi: "इस हिस्से से आपको क्या समझ आया, बताना चाहेंगे?",
   "hi-Latn": "Is hisse se aapko kya samajh aaya, batana chahenge?",
   ta: "இந்தப் பகுதியில் நீங்கள் என்ன புரிந்துகொண்டீர்கள் என்று சொல்ல விரும்புகிறீர்களா?",
+  te: "ఈ భాగం నుండి మీకు ఏమి అర్థమైందో చెప్తారా?", // native check pending
   mr: "या भागातून तुम्हाला काय समजलं, सांगायला आवडेल?",
   bn: "এই অংশ থেকে কী বুঝলেন, বলতে চান?",
 };
@@ -93,6 +109,7 @@ const HINT = {
   hi: (t) => `${t} को जल्दी से समझ लें?`,
   "hi-Latn": (t) => `${t} ko jaldi se samajh lein?`,
   ta: (t) => `${t} பற்றி ஒரு சிறு விளக்கம் வேண்டுமா?`,
+  te: (t) => `${t} గురించి చిన్న వివరణ కావాలా?`, // native check pending
   mr: (t) => `${t} थोडक्यात समजून घ्यायचं?`,
   bn: (t) => `${t} একটু বুঝিয়ে বলব?`,
 };
@@ -103,10 +120,13 @@ const SAY_HINT = {
   hi: "आगे के लिए “ठीक है, समझ गया, आगे चलो” कहें, या “और simple”।",
   "hi-Latn": "Aage ke liye “theek hai, samajh gaya, aage chalo” kahein, ya “aur simple”.",
   ta: "தொடர “சரி, புரிஞ்சுது” என்று சொல்லுங்கள், அல்லது “இன்னும் எளிமையா”.",
+  te: "కొనసాగించడానికి “సరే, అర్థమైంది” అనండి, లేదా “ఇంకా సింపుల్‌గా”.", // native check pending
   mr: "पुढे जाण्यासाठी “ठीक आहे, समजलं” म्हणा, किंवा “अजून सोपे”.",
   bn: "এগোতে “ঠিক আছে, বুঝেছি” বলুন, অথবা “আরও সহজ”।",
 };
 
+/** "No Telugu voice on this device" (generic for any language without a voice). */
+export const noVoiceLine = (lang) => `No ${langName(lang)} voice on this device`;
 export const retryLine = (lang) => pick(RETRY, lang);
 export const chooseLine = (lang) => pick(CHOOSE, lang);
 export const recheckLine = (lang) => pick(RECHECK, lang);

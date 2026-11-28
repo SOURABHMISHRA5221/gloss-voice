@@ -1,92 +1,95 @@
 # v-web report
 
-Branch `worktree-v-web`. Everything is under `web/` (plain HTML/CSS/ES modules, no build step).
-`app/main.py` should serve `web/` at `/` with `index.html` as the index; all asset paths are
-relative and the API is called at absolute `/api/...`.
+Branch `worktree-v-web`. Everything is under `web/` (plain HTML/CSS/ES modules, no build step),
+plus tests in `tests/web/`. `app/main.py` serves `web/` at `/`; asset paths are relative and the
+API is called at absolute `/api/...`.
 
 ## What's built
 - **Home**: samples from `GET /api/samples` (radio cards), "Paste your own text" (lines starting
-  with `#` become headings, otherwise a section every 6 sentences), "I think in" (Hindi, Hinglish,
-  Tamil, Marathi, Bengali, English) and "Explanations in" (my language / English / a mix).
-  Choices persist in localStorage.
+  with `#` become headings, otherwise a section every 6 sentences; script detection for Hindi,
+  Tamil, Telugu, Bengali), "I think in" (Hindi, Hinglish, Tamil, Telugu, Marathi, Bengali,
+  English) and "Explanations in" (my language / English / a mix; a Telugu reader with "My
+  language" gets `explain_lang: te`). Choices persist in localStorage. Start is enabled once the
+  samples have loaded.
 - **Reader**: sections and sentences with the current one highlighted; tap a sentence or use the
   ‹ › buttons / arrow keys. Hard terms are dotted-underlined. **Read aloud** speaks sentence by
   sentence with `speechSynthesis` in the passage language.
-- **Ask**: hold the mic button or **Space** (push-to-talk). A quick tap, or Enter on the focused
-  button, starts hands-free listening (tap again to send); Escape cancels. Playback pauses on press
-  and on focusing the text box. Live transcript shows while listening.
+- **Voice modes** (header picker, remembered per browser, label always shows the active mode):
+  - **"Voice: Wispr Flow app"** (default). The mic button and **Space** focus the question box (or
+    the recheck box when a recheck is open), pause playback, and show "Hold your Wispr Flow key and
+    ask in any language" in the box. Space never types into the box when it's used to focus it.
+    v-wispr's `autosend.js` sends whatever lands 1.5 s after it stops changing (both boxes; Enter
+    sends at once). Resume, simpler and skip words work when dictated.
+  - **"Voice: browser"**: Chrome speech recognition, push-to-talk (hold mic or Space; a quick tap
+    or Enter is hands-free; Escape cancels). Live transcript shows while listening; during a
+    recheck it shows under the prompt, never in the auto-sent box. If the browser has no
+    recognition, the label shows **"Voice: type"**.
+  - **"Voice: Wispr Flow"** (API engine) is offered only when `/api/health` says `wispr:true`; the
+    default stays app mode. If it can't start, the picker returns to app mode with a message.
 - **Answer card**: term + English term chip, what it means, why it matters here, an example from
-  home, the quoted sentence, "General knowledge · not from the text" label, **Got it, continue**,
-  **Simpler**, **Hear again**; spoken aloud in the explanation language. `status=choose` shows
-  2 to 3 choice chips (spoken prompt in their language). Low browser-recognition confidence
-  (< 0.45) with 2+ hard terms near the current sentence shows local choices without a request.
-- **Voice commands** (checked in the browser, short utterances only): resume "okay / got it /
-  continue", "theek hai / samajh gaya / aage chalo", "sari / purinjidhu" (+ Devanagari, Tamil,
-  Marathi, Bengali script forms); simpler "simpler / aur simple / இன்னும் எளிமையா"; skip
-  "skip / chhodo / vendam". Resume restarts read-aloud if it was playing when you asked.
-- **Notes** pinned at the anchor sentence (tap to jump back; a dot marks the sentence) and
-  **Where you get stuck** topic counts, both in localStorage.
-- **Recheck** at each section end (sections with ≥3 sentences or key points): spoken prompt,
-  answer by mic or the box, **Skip** (or say skip). Reply shows "You got", "The text also says" with
-  the quote, and "You put it a little differently". Continue moves into the next section and
-  resumes reading if it was playing.
-- **Hint chip**: when the current or next 2 sentences hold a section hard term that matches (or
-  shares a word with) a term you asked about before, "Want a quick explanation of X?" in your
-  language. At most one per section.
-- **Engine label**: "Voice: Wispr Flow" / "Voice: browser fallback" / "Voice: type".
-  `speech/pick.js` loads `./wispr.js` only when `/api/health` says `wispr:true`, uses
-  `createWisprEngine()` (or `new WisprEngine()`), and falls back to the browser engine when
-  `available()` is false or throws (any non-200 from the token route). A Wispr error mid-session
-  (`wispr`/`unavailable`) switches to the browser engine with a message; "Cancelled" is ignored.
-- **Plan B hook**: one call each for the question box and the recheck box:
-  `bindAutoSend(el, { send })` from v-wispr's `speech/autosend.js`, imported optionally.
-- **Failures**: mic blocked → message + text box; no recognition (non-Chrome) → "Voice: type",
-  message, mic greyed; offline → banner and offline message; recognition network error → message;
-  `key_not_set` → answer area "Key not set: GEMINI_API_KEY" (name parsed from the error) + README
-  pointer; `empty_question`/`empty_said` → "Didn't catch that, try again?" in their language;
-  `rate_limited`, `model_error`, server down → plain messages with "Back to reading". With no
-  health response the home screen still renders and paste works.
-- Phone (375) and laptop layouts; light and dark; reduced motion respected; visible focus rings;
-  text always rendered as text nodes (no innerHTML).
+  home, the quoted sentence, "General knowledge · not from the text" on each part listed in
+  `general_knowledge_parts` (bool only → just the example), **Got it, continue**, **Simpler**,
+  **Hear again**; spoken in the explanation language. `status=choose` shows 2 to 3 choice chips.
+- **No voice for a language**: if the device has no voice for the explanation language (e.g. no
+  te-IN voice), nothing is spoken in a wrong voice; the panel shows "No Telugu voice on this
+  device" (generic: "No <language> voice on this device"). Read aloud of such a passage is off with
+  the same note in the status line.
+- **Voice commands** (short utterances only, spoken or dictated): resume "okay / got it /
+  continue", "theek hai / samajh gaya / aage chalo", "sari / purinjidhu", "sare / ardhamaindi /
+  konasaginchu" (+ native-script forms); simpler "simpler / aur simple / இன்னும் எளிமையா / inka
+  simple ga"; skip "skip / chhodo / vendam / vaddu". Resume restarts read-aloud if it was playing.
+- **Notes** pinned at the anchor sentence (tap to jump back) and **Where you get stuck** topic
+  counts, both in localStorage.
+- **Recheck** at each section end: spoken prompt, answer by voice or the box, **Skip** (or say
+  skip). Reply shows "You got", "The text also says" with the quote, and "You put it a little
+  differently".
+- **Hint chip**: at most one per section, for a term related to one asked about before.
+- **Failures**: mic blocked, no recognition, offline, recognition network error, `key_not_set`
+  ("Key not set: GEMINI_API_KEY"), `empty_question`/`empty_said` ("Didn't catch that"),
+  **`rate_limited` / `daily_cap` → "Gloss is busy right now, please try again in a minute"** (calm,
+  reading and notes carry on), `model_error`, server down. Never "Something went wrong".
+- Engine languages are whitelisted (`apiLang`): hi, en, ta, te, mr, bn, else `auto`.
+- Phone (375) and laptop layouts; light and dark; reduced motion; visible focus; text only as text
+  nodes.
+
+## Telugu strings for a native speaker to check
+Written without a native speaker; please check wording and naturalness.
+- Resume: sare / సరే, ardhamaindi / అర్థమైంది, konasaginchu / కొనసాగించు, konasagandi / కొనసాగండి
+- Simpler: inka simple ga / ఇంకా సింపుల్‌గా, inka simple / ఇంకా సింపుల్, inka sulabhanga /
+  ఇంకా సులభంగా, సులభంగా చెప్పండి
+- Skip: vaddu / వద్దు, vadileyi / వదిలేయ్, skip cheyyi / స్కిప్ ("tarvata" was left out on
+  purpose: it starts real questions)
+- "Didn't catch that": సరిగ్గా వినపడలేదు, మళ్ళీ చెప్తారా? లేదా కింద టైప్ చేయండి.
+- "Which one did you mean?": వీటిలో దేని గురించి అడుగుతున్నారు?
+- Recheck prompt: ఈ భాగం నుండి మీకు ఏమి అర్థమైందో చెప్తారా?
+- Hint chip: <term> గురించి చిన్న వివరణ కావాలా?
+- Under the answer: కొనసాగించడానికి “సరే, అర్థమైంది” అనండి, లేదా “ఇంకా సింపుల్‌గా”.
 
 ## Mock
-`?mock=1` answers from `web/mock.js` (two small samples written for the mock, canned answers,
-choose on "ye kya hai" with several terms in context). `&nokey=1` → key_not_set, `&wispr=1` →
-health says Wispr is on, `&slow=1` → 2.5 s answers. Error shapes and codes match v-core's.
+`?mock=1` answers from `web/mock.js`. Flags: `&nokey=1` (key_not_set), `&wispr=1` (health says
+Wispr is on), `&slow=1`, `&busy=1` (429 rate_limited), `&cap=1` (503 daily_cap).
 
-## Tested
-- Headless Chrome walk-through against the mock (scripts not committed): 21/21 checks pass —
-  home, reader, ask → answer with 3 parts + quote, note pinned at the right sentence, stuck topic
-  counted, "aur simple", "theek hai", choices, recheck → reply → continue into section 2, hint
-  chip, key_not_set badge and answer text, no-API home + paste + error, no overflow at 375 px.
-- With v-wispr's `wispr.js` + `autosend.js` copied in temporarily (not committed): 6/6 —
-  Wispr on but token route failing → "Voice: browser fallback"; question box auto-sends after the
-  pause, no duplicate; Enter sends once; recheck box auto-sends.
-- Node tests for spoken commands, paste parsing and hints: 7/7.
-- **Real backend** (main at 2235537 merged, `docker build` + `docker run -p 8010:8000`, no CSP
-  violations): with no keys, the 3 real samples list, the badge and the answer area say
-  "Key not set: GEMINI_API_KEY". With the worktree's keys (2 Gemini calls, well under a cent):
-  Hindi sample, "ruko, repo rate kya hai?" → Hindi answer with English term, quote, note pinned;
-  section-end recheck → reply with "You got" and quotes. Screenshots 13–15.
-- A fresh code review found 10 state/keyboard issues (recheck prompt cancelled by the
-  read-aloud loop, Space dead after "didn't catch that", Space active on home, a late answer
-  speaking over the mic or replacing the recheck, spoken "skip" sent as a question, stale
-  auto-resume, a hung recogniser, result-handler errors treated as engine failures, bare "simple"
-  matching questions). All fixed and re-tested.
-- **Not tested here:** a real microphone, real speech recognition, and real voices (headless has
-  none). Needs the manual voice checklist in Chrome after integration.
+## Tests
+- `node --test tests/web/*.test.mjs`: commands in 6 languages incl. Telugu (with and without
+  ZWNJ), paste parsing and script detection, hints, per-part general knowledge, `apiLang`
+  whitelist incl. te, voice-mode choice, voice finding (no te-IN voice vs a te_IN voice).
+  With v-wispr's `tests/js`: 62/62.
+- Browser tests (Playwright + Chrome against `python3 -m http.server 8765 --directory web`):
+  `e2e_wispr_app.py` 25/25 (Space and mic focus the right box, no space typed, playback paused,
+  dictated question/"aur simple"/"theek hai"/recheck/"skip", mode remembered, API engine offered
+  only with wispr:true and falling back), `e2e_push_to_talk.py` 8/8 (browser mode; nothing sent
+  mid-hold), `e2e_busy.py` 10/10, `e2e_telugu.py` 7/7 (chip, no-voice note and silence, te-IN
+  voice used when present, "sare" resumes).
+- Earlier: real backend in docker, no keys and with keys (screenshots 13–15).
+- **Not tested here:** the Wispr Flow desktop app itself, a real microphone and real voices.
 
 Screenshots: `docs/streams/v-web-shots/` (01 home, 02 reader, 03 answer, 04 choices, 05 recheck,
-06 recheck reply, 07 hint, 08 key not set, 09–11 phone, 12 dark).
+06 reply, 07 hint, 08 key not set, 09–11 phone, 12 dark, 13–15 real backend, 16 Wispr Flow app
+ready, 17 busy, 18 Telugu with no voice).
 
 ## For the integrator
-- Fonts load from Google Fonts; `main.py`'s CSP already allows them. Offline, system fonts.
-- General knowledge is labelled per part ("General knowledge · not from the text" on each of
-  meaning / why here / example listed in `general_knowledge_parts`). With an older backend that
-  sends only the bool, only the example is labelled.
-- Only one sentence is ever `.current`; the highlighter now animates in but snaps off, so a
-  screenshot mid-move no longer shows two partly highlighted sentences.
-- Tamil/Bengali/Marathi read-aloud depends on the machine having those voices; text always shows.
-- The browser fallback recognises one language (from "I think in"); code-mixed speech is Wispr's job.
-
-READY FOR INTEGRATION
+- Labels match the README exactly: "Voice: Wispr Flow app", "Voice: browser", "Hold your Wispr
+  Flow key and ask in any language". Two more exist: "Voice: type" (browser mode with no
+  recognition) and "Voice: Wispr Flow" (API engine, only with a key).
+- Fonts: Fraunces + Hind family (incl. Hind Guntur for Telugu) from Google Fonts; CSP allows them.
+- No hint text promises mid-sentence language switching.

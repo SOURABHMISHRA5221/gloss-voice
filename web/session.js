@@ -3,7 +3,7 @@
 
 import { api, missingKeyName } from "./api.js";
 import { findHint } from "./hints.js";
-import { apiLang, baseLang, chooseLine, explainLang, hintLine, MESSAGES, recheckLine, retryLine, sayHint, voiceLang } from "./i18n.js";
+import { apiLang, baseLang, chooseLine, explainLang, hintLine, MESSAGES, noVoiceLine, recheckLine, retryLine, sayHint, voiceLang } from "./i18n.js";
 import { isNoise, isResume, isSimpler, isSkip } from "./intents.js";
 import * as panelView from "./panel.js";
 import { flatten, markCurrent, markNotes, renderNotes, renderPassage, renderStuck } from "./reader.js";
@@ -69,6 +69,10 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
       setStatus("This browser can't read aloud; the highlighted sentence still shows where you are.");
       return;
     }
+    if (!say.hasVoice(s.sample.language)) {
+      setStatus(`${noVoiceLine(s.sample.language)}, so read aloud is off. The highlight still shows where you are.`);
+      return;
+    }
     pause();
     if (s.mode !== "read") backToReading({ autoplay: false });
     set({ playing: true, wasPlaying: false });
@@ -113,7 +117,13 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
   }
 
   // ---------- asking ----------
+  // Speaks in the explanation language; with no voice for it, a small note says so (text is on screen).
   function speakLine(text) {
+    if (!text) return;
+    if (say.canSpeak() && !say.hasVoice(vl())) {
+      panelView.noteNoVoice(el.panel, noVoiceLine(vl()));
+      return;
+    }
     say.speak(text, vl());
   }
 

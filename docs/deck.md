@@ -117,10 +117,12 @@ Mitigation: a clean speech-engine interface; Chrome's speech recognition as a la
 Wispr Flow desktop app can dictate into Gloss's question box with no API at all.
 
 **Google Gemini API (answers and rechecks).**
-Cost: free tier for testing; at published paid rates for a Flash-class model, roughly a tenth of a
-US cent per answer (about 2,000 tokens in, 300 out). A heavy learner asking 20 questions a day
-costs under ₹100 a month; a typical learner far less.
-Risk: free-tier rate limits; models get renamed or retired; prices change by model generation.
+Cost: free tier for testing. The default is a Flash-Lite model, about 1 second per answer in our
+tests; on paid rates it costs well under a tenth of a US cent per answer (about 2,000 tokens in,
+300 out). A heavy learner asking 20 questions a day costs under ₹100 a month; a typical learner far
+less.
+Risk: free-tier rate limits (we saw 429s on the larger Flash models); models get renamed or
+retired; prices change by model generation.
 Mitigation: the model is a setting, not code; answers are short and structured; the UI keeps working
 without it.
 

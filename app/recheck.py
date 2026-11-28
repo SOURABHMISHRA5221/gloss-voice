@@ -7,6 +7,7 @@ from app.errors import ApiError, key_not_set
 from app.llm import LLM
 from app.models import AlsoSays, RecheckRequest, RecheckResponse
 from app.prompts import RecheckOut, recheck_prompt
+from app.scripts import has_foreign_script, target_script
 from app.text import split_sentences
 
 MAX_SPOKEN_WORDS = 70
@@ -45,7 +46,8 @@ def shape_recheck(out: RecheckOut, req: RecheckRequest, sentences: list[str]) ->
         return messages.say(table, req.explain_lang, req.lang)
 
     line = out.caught_line.strip()
-    if not line or JUDGEMENT.search(line):
+    wrong_script = has_foreign_script(line, target_script(req.explain_lang, req.lang))
+    if not line or JUDGEMENT.search(line) or wrong_script:
         line = say(messages.RECHECK_GIST)
     parts = [line]
     first_diff = next((i for i, s in status.items() if s == "differently"), None)

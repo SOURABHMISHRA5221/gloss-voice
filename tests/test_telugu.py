@@ -1,6 +1,9 @@
 """Telugu (te) everywhere: codes, script, lexicon, explain, recheck. Model faked."""
 
-from app.anchor import anchor, is_deictic
+import json
+from pathlib import Path
+
+from app.anchor import anchor, collapse, is_deictic
 from app.models import coerce_explain_lang, coerce_question_lang
 from app.text import find_terms, normalize
 from tests.conftest import FakeLLM, answer, make_client
@@ -15,12 +18,12 @@ TE_POINTS = ["పొదుపుపై వడ్డీ వస్తుంది"
 
 
 def te_answer(**overrides):
-    return answer(
-        meaning="repo rate, అంటే RBI బ్యాంకులకు అప్పు ఇచ్చే వడ్డీ రేటు.",
-        why_here="అందుకే ఇక్కడ బ్యాంకులు కూడా వడ్డీ రేట్లు పెంచుతాయి.",
-        example="మీ బైక్ EMI కొంచెం పెరగడం లాంటిది.",
-        **overrides,
-    )
+    defaults = {
+        "meaning": "repo rate, అంటే RBI బ్యాంకులకు అప్పు ఇచ్చే వడ్డీ రేటు.",
+        "why_here": "అందుకే ఇక్కడ బ్యాంకులు కూడా వడ్డీ రేట్లు పెంచుతాయి.",
+        "example": "మీ బైక్ EMI కొంచెం పెరగడం లాంటిది.",
+    }
+    return answer(**{**defaults, **overrides})
 
 
 def test_telugu_codes_are_accepted_and_coerced():
@@ -37,7 +40,10 @@ def test_telugu_script_is_kept_as_word_characters():
 
 def test_telugu_lexicon_spellings_with_word_endings():
     assert [h.term for h in find_terms("ద్రవ్యోల్బణాన్ని తగ్గించాలి")] == ["inflation"]
-    assert [h.term for h in find_terms("చక్రవడ్డీలో డబ్బు పెరుగుతుంది")] == ["compounding"]  # not "interest rate"
+    assert [h.term for h in find_terms("చక్రవడ్డీలో డబ్బు పెరుగుతుంది")] == ["compound interest"]  # not "interest"
+    assert [h.term for h in find_terms("వడ్డీ రేటుతో భాగించండి")] == ["interest rate"]
+    assert [h.term for h in find_terms("వడ్డీ వస్తుంది")] == ["interest"]
+    assert [h.term for h in find_terms("ఈ డబ్బును పొదుపు ఖాతా లో ఉంచండి")] == ["savings account"]
     assert [h.term for h in find_terms("పొదుపు చేయడం మంచిది")] == ["savings"]
     assert [h.term for h in find_terms("రెపో రేటు 6.5% వద్ద ఉంది")] == ["repo rate"]
 
@@ -119,3 +125,104 @@ def test_telugu_score_and_right_wrong_words_are_filtered():
             "said": "వడ్డీ వస్తుంది", "lang": "te", "explain_lang": "te",
             "key_points": TE_POINTS[:1], "section_text": TE_SECTION}).json()
         assert out["speak"].startswith("మీ మాటల్లో చెప్పినందుకు ధన్యవాదాలు."), line
+
+
+# --- the real Telugu sample (v-docs) -----------------------------------------------------------
+
+TE_SAMPLE = json.loads((Path(__file__).resolve().parent.parent / "samples" / "te-savings-interest.json").read_text(encoding="utf-8"))
+SECTIONS = {s["id"]: s for s in TE_SAMPLE["sections"]}
+
+
+def window(sentence_id):
+    section = SECTIONS[sentence_id.split("-")[0]]
+    ids = [s["id"] for s in section["sentences"]]
+    i = ids.index(sentence_id)
+    return [s["text"] for s in section["sentences"]][max(0, i - 2): i + 1], section["hard_terms"]
+
+
+def test_sample_hard_terms_stay_distinct():
+    for section in TE_SAMPLE["sections"]:
+        assert collapse(section["hard_terms"]) == section["hard_terms"], section["id"]
+
+
+def test_sample_named_terms_resolve_as_the_reader_said_them():
+    context, hard = window("s2-1")
+    assert anchor("compound interest ante enti?", context, hard).term == "compound interest"
+    assert anchor("వడ్డీ అంటే ఏమిటి?", context, hard).term == "interest"
+    context, hard = window("s1-2")  # compound interest isn't a hard term of this section
+    assert anchor("compound interest ante enti?", context, hard).term == "compound interest"
+    context, hard = window("s2-4")
+    assert anchor("rule of 72 ante enti?", context, hard).term == "rule of 72"
+
+
+def test_sample_this_resolves_to_the_latest_term():
+    context, hard = window("s2-6")
+    assert anchor("ఇది ఏమిటి?", context, hard).term == "compounding"
+    context, hard = window("s3-3")
+    a = anchor("idi enti", context, hard)
+    assert (a.term, context[a.quote_index]) == ("real return", context[-1])
+
+
+def test_sample_explain_and_recheck_through_the_api():
+    context, hard = window("s3-3")
+    llm = FakeLLM(te_answer(term="real return", english_term="real return",
+                            meaning="real return, అంటే ధరల పెరుగుదల తీసేసిన తర్వాత వచ్చే నిజమైన రాబడి.",
+                            topic="investing"),
+                  {"points": [{"n": 0, "status": "caught", "quote_n": 0}, {"n": 1, "status": "missed", "quote_n": 1},
+                              {"n": 2, "status": "caught", "quote_n": 3}],
+                   "caught_line": "మీరు అర్థం చేసుకున్నది: inflation ను లెక్కలోకి తీసుకోవాలి."})
+    client = make_client(llm)
+    out = client.post("/api/explain", json={"question": "idi enti?", "question_lang": "te", "explain_lang": "te",
+                                            "context": context, "hard_terms": hard}).json()
+    assert (out["status"], out["term"], out["quoted_sentence"]) == ("answer", "real return", context[-1])
+    assert out["general_knowledge_parts"] == ["example"]  # s3-3 defines it ("... అంటే నిజమైన రాబడి అంటారు")
+    assert "Telugu in Telugu script" in llm.calls[0][1]
+
+    s3 = SECTIONS["s3"]
+    rec = client.post("/api/recheck", json={
+        "said": "inflation ni lekkaloki teesukovali, real return kuda chudali", "lang": "te", "explain_lang": "te",
+        "key_points": s3["key_points"], "section_text": "\n".join(s["text"] for s in s3["sentences"])}).json()
+    assert rec["caught"] == [s3["key_points"][0], s3["key_points"][2]]
+    assert rec["also_says"] == [{"point": s3["key_points"][1], "quote": s3["sentences"][1]["text"]}]
+    assert rec["speak"].startswith("మీరు అర్థం చేసుకున్నది:") and "పాఠంలో ఇది కూడా ఉంది:" in rec["speak"]
+
+
+
+# --- wrong-script slips -----------------------------------------------------------------------
+
+from app.scripts import has_foreign_script, target_script  # noqa: E402
+
+
+def test_foreign_script_detection():
+    assert has_foreign_script("ముఖ്യమో", "te")  # Malayalam letters inside a Telugu word
+    assert not has_foreign_script("real return ఎంత ముఖ్యమో", "te")
+    assert has_foreign_script("ये తెలుగు", "te")
+    assert not has_foreign_script("पाठ में यह भी कहा गया है। EMI", "hi")
+    assert not has_foreign_script("আপনি বুঝেছেন। RBI", "bn")  # danda is shared
+    assert not has_foreign_script("anything at all ముఖ്യ", None)
+    assert target_script("mix", "te") == "te" and target_script("hi-Latn") is None and target_script("en") is None
+
+
+def test_explain_retries_once_on_a_script_slip():
+    llm = FakeLLM(te_answer(why_here="ఇది చాలా ముఖ്യం."), te_answer())
+    out = make_client(llm).post("/api/explain", json={
+        "question": "రెపో రేటు అంటే ఏమిటి?", "explain_lang": "te", "context": TE_CONTEXT, "hard_terms": TE_HARD}).json()
+    assert len(llm.calls) == 2
+    assert not has_foreign_script(out["speak"], "te")
+
+
+def test_explain_does_not_retry_clean_answers_or_unchecked_languages():
+    llm = FakeLLM(te_answer(), answer(meaning="repo rate: ముఖ്യ mixed in English is left alone"))
+    client = make_client(llm)
+    client.post("/api/explain", json={"question": "రెపో రేటు?", "explain_lang": "te", "context": TE_CONTEXT, "hard_terms": TE_HARD})
+    client.post("/api/explain", json={"question": "repo rate?", "explain_lang": "en", "context": TE_CONTEXT, "hard_terms": TE_HARD})
+    assert len(llm.calls) == 2
+
+
+def test_recheck_line_in_the_wrong_script_falls_back_to_the_fixed_line():
+    llm = FakeLLM({"points": [{"n": 0, "status": "caught", "quote_n": 0}],
+                   "caught_line": "మీరు అర్థం చేసుకున్నది: real return ఎంత ముഖ്യమో బాగా చెప్పారు."})
+    out = make_client(llm).post("/api/recheck", json={
+        "said": "వడ్డీ వస్తుంది", "lang": "te", "explain_lang": "te",
+        "key_points": TE_POINTS[:1], "section_text": TE_SECTION}).json()
+    assert out["speak"].startswith("మీ మాటల్లో చెప్పినందుకు ధన్యవాదాలు.")

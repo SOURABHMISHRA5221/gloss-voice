@@ -131,8 +131,12 @@ def test_quoted_sentence_is_the_original_text_not_the_escaped_one():
     assert out["quoted_sentence"] == sentence
 
 
+TAMIL = {"meaning": "repo rate, அதாவது RBI வங்கிகளுக்குக் கடன் தரும் வட்டி விகிதம்.",
+         "why_here": "இங்கே RBI அதை மாற்றவில்லை.", "example": "கடைக்காரர் மொத்தமாக வாங்குவது போல."}
+
+
 def test_language_rules_for_romanised_hindi_and_mix():
-    llm = FakeLLM(answer(), answer(), answer())
+    llm = FakeLLM(answer(), answer(**TAMIL), answer())
     client = make_client(llm)
     client.post("/api/explain", json=body(explain_lang="hi-Latn"))
     client.post("/api/explain", json=body(explain_lang="mix", question_lang="ta"))
@@ -184,7 +188,7 @@ def test_open_question_without_terms_lets_model_quote():
 
 
 def test_each_language_gets_its_own_example_and_reminder():
-    llm = FakeLLM(answer(), answer())
+    llm = FakeLLM(answer(), answer(**TAMIL))
     client = make_client(llm)
     client.post("/api/explain", json=body(explain_lang="en", question_lang="en"))
     client.post("/api/explain", json=body(explain_lang="ta", question_lang="hi"))

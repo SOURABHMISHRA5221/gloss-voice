@@ -8,6 +8,7 @@ from app.errors import ApiError, key_not_set
 from app.llm import LLM
 from app.models import ExplainRequest, ExplainResponse
 from app.prompts import ANSWER_PARTS, ExplainOut, explain_prompt
+from app.scripts import has_foreign_script, target_script
 from app.text import topic_for
 
 MAX_SPOKEN_WORDS = 60
@@ -154,6 +155,9 @@ async def explain(req: ExplainRequest, llm: LLM | None) -> ExplainResponse:
         simpler=req.simpler,
     )
     out = await llm.generate(system, prompt, ExplainOut)
+    script = target_script(req.explain_lang, req.question_lang)
+    if out.status == "answer" and has_foreign_script(" ".join([out.meaning, out.why_here, out.example]), script):
+        out = await llm.generate(system, prompt, ExplainOut)  # one retry for a script slip
 
     if out.status == "not_in_content":
         return not_in_content(req)

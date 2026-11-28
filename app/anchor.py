@@ -49,10 +49,14 @@ class Anchor:
 
 
 def _spellings(term: str) -> tuple[str, ...]:
-    """The term plus its lexicon aliases, so "रेपो रेट" in speech or text finds "repo rate"."""
+    """The term plus its lexicon aliases, so "रेपो रेट" in speech or text finds "repo rate".
+
+    Only a lexicon headword borrows the aliases. A term that is merely some entry's alias keeps
+    its own spelling, so a hard term like "FD" doesn't start matching every "fixed deposit".
+    """
     for entry in LEXICON:
-        if entry.term.lower() == term.lower() or term.lower() in (a.lower() for a in entry.aliases):
-            return (term, entry.term, *entry.aliases)
+        if entry.term.lower() == term.lower():
+            return (term, *entry.aliases)
     return (term,)
 
 
@@ -152,7 +156,10 @@ def anchor(question: str, context: list[str], hard_terms: list[str]) -> Anchor:
     recent_first = [c.term for c in reversed(cands)]
 
     lexicon_terms = [e.term for e in LEXICON]
-    named = named_term(question, recent_first) or named_term(question, hard_terms) or named_term(question, lexicon_terms)
+    # The longest term the reader named wins ("reverse repo rate" over "repo rate"), wherever it is
+    # listed. On a tie, the order breaks it: a term in view first, then the passage's hard terms
+    # (returned as the passage writes them), then the lexicon.
+    named = named_term(question, [*recent_first, *hard_terms, *lexicon_terms])
     if named:
         index = next((c.index for c in reversed(cands) if c.term.lower() == named.lower()), current)
         return Anchor("term", named, index, candidates=tuple(cands))

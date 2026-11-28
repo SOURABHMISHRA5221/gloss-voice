@@ -9,10 +9,10 @@ FIX items back to the owning stream, until SHIP.
 
 | Stream  | Target | State |
 |---------|--------|-------|
-| v-core  | 10 am  | **merged** (e34463c → 07b6928). Default model now gemini-3.5-flash-lite |
+| v-core  | 10 am  | **merged** (e34463c → 07b6928). Default model gemini-3.5-flash-lite. FIX sent: general_knowledge_parts |
 | v-docs  | noon   | **merged** (latest a4dcd60: README and deck name Flash-Lite as the default model) |
-| v-web   | 1 pm   | in progress at 52183cc; merges cleanly; asked to merge main and test against the real backend |
-| v-wispr | 1 pm   | ready at 9697a52 (main merged; files unchanged since a644809), approved; merges last. On v-core's pinned deps: pytest 76 passed, node 42/42 |
+| v-web   | 1 pm   | **merged** (a95c65e → ab7ac0d). FIX sent: per-part general-knowledge label |
+| v-wispr | 1 pm   | **merged** (9697a52 → 341b068) |
 
 ## Handoff notes (read before starting)
 - **v-core:** `app/` is an early start written before `CONTRACT.md` existed. It does **not** match
@@ -44,11 +44,18 @@ FIX items back to the owning stream, until SHIP.
 - The token route has no Origin check. That's acceptable for a localhost prototype; it's in docs/wispr.md.
 
 ## What works (on main, checked by the integrator)
-- `docker compose up --build` starts; `GET /api/health` → `{"ok":true,...}`; `/` serves a placeholder until web/ merges.
-- The three samples (hi, en, ta) load through v-core's validator.
-- pytest: 56 passed inside the image and on the host.
-- v-core's live smoke test (5 Gemini calls: Hindi, English, Tamil, an injection attempt, a Hindi recheck) passed 5/5.
-- Not yet checked on main: the no-`.env` run (it comes after all four merges), the front end, Wispr.
+- All four streams merged (main 341b068; contract change dbb3b76).
+- No-keys run on a clean `git archive` checkout (no `.env`): `docker compose up --build` starts,
+  `/` serves the home page, 3 samples listed, `/api/health` → gemini:false wispr:false, and explain,
+  recheck and the Wispr token each return 503 `{"error":"Key not set: <NAME>","code":"key_not_set"}`.
+- Tests: pytest 76 passed in the image; `node --test tests/js/*.test.mjs` 42/42.
+- v-core's live Gemini smoke test passed 5/5; v-web tested real Hindi answers and a recheck in Docker.
+- Not checked by the integrator: the page rendered in a browser (no browser automation here), a real
+  mic and voices (README voice checklist), and Wispr live.
+
+## In progress
+- Contract change dbb3b76, `general_knowledge_parts`: v-core (backend) and v-web (label per part).
+- Reviewer agent running on main.
 
 ## Cost so far
 - A few cents: v-core's live Gemini smoke tests. The integrator has made no paid calls.

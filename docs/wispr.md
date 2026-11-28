@@ -1,12 +1,25 @@
-# Wispr Flow API: what we use and what is still open
+# Wispr Flow in Gloss Voice
 
-Read from https://api-docs.wisprflow.ai on 29 Nov 2026 (pages: Introduction, Quickstart, Usage &
-Billing, Request Schema, WebSocket API, WebSocket Quickstart, Client Side Auth Basics, Generate
-Access Token, Warm Up API, REST with Client auth, and the `cilent_side.yaml` / `rest_api_v2.yaml`
-OpenAPI files). Not yet tested against the live API: there is no `WISPR_API_KEY` in this
-environment. Everything marked **Open** must be checked on the first live run.
+## Status: the desktop app is the primary voice path; the API is built and waiting on access
 
-## First live run (about 5 minutes, a few cents of audio)
+- **Primary (no key needed): the Wispr Flow desktop app.** It dictates into Gloss's question box
+  and recheck box like any text box. `web/speech/autosend.js` sends the text 1.5 s after it stops
+  changing, so speaking into Wispr Flow drives the whole flow with no API. Tested for app
+  dictation: one paste or quick bursts send once, focusing the box or a stray space never sends,
+  Wispr's "press enter" sends once, and the same question can be asked again after the box clears.
+- **Built, waiting on API access: the Wispr Flow API engine** (`app/wispr.py`,
+  `web/speech/wispr.js`). Implemented and unit-tested against the documented protocol (client
+  tokens, WebSocket streaming, hard terms as `dictionary_context`), but never run against the live
+  API: Wispr's API is exclusive access and we have no `WISPR_API_KEY`. The UI offers it only when
+  `/api/health` says `wispr: true`. When access arrives, run the checklist below.
+
+The rest of this file describes the API as read from https://api-docs.wisprflow.ai on
+29 Nov 2026 (Introduction, Quickstart, Usage & Billing, Request Schema, WebSocket API, WebSocket
+Quickstart, Client Side Auth Basics, Generate Access Token, Warm Up API, REST with Client auth,
+and the `cilent_side.yaml` / `rest_api_v2.yaml` OpenAPI files). Items marked **Open** need the
+first live run.
+
+## First live run, when API access arrives (about 5 minutes, a few cents of audio)
 
 Do these in order; stop at the first step that fails.
 

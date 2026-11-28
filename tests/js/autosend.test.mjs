@@ -199,3 +199,82 @@ test("needs an element and a send function", () => {
   assert.throws(() => bindAutoSend(null, { send() {} }), TypeError);
   assert.throws(() => bindAutoSend(new FakeBox(), {}), TypeError);
 });
+
+// ---- Wispr Flow desktop app dictation (the primary voice path without an API key) ----------
+
+function paste(target, text) {
+  target.value += text;
+  target.dispatchEvent(Object.assign(new Event("input"), { inputType: "insertFromPaste" }));
+}
+
+test("app: a single paste sends once, and the pause after it sends nothing more", async () => {
+  paste(box, "ruko, repo rate kya hai?");
+  mock.timers.tick(1500);
+  mock.timers.tick(10000);
+  await flush();
+  assert.deepEqual(sent, ["ruko, repo rate kya hai?"]);
+});
+
+test("app: bursts closer than 1.5 s send once, with the full text", async () => {
+  paste(box, "ruko, ");
+  mock.timers.tick(400);
+  paste(box, "repo rate ");
+  mock.timers.tick(900);
+  paste(box, "kya hai?");
+  mock.timers.tick(1499);
+  await flush();
+  assert.deepEqual(sent, []);
+  mock.timers.tick(1);
+  mock.timers.tick(5000);
+  await flush();
+  assert.deepEqual(sent, ["ruko, repo rate kya hai?"]);
+});
+
+test("app: a paste seen by both the poll and a late input event still sends once", async () => {
+  box.value = "theek hai";
+  mock.timers.tick(300);
+  box.dispatchEvent(new Event("input"));
+  mock.timers.tick(1500);
+  mock.timers.tick(3000);
+  await flush();
+  assert.deepEqual(sent, ["theek hai"]);
+});
+
+test("app: focus from the mic button or a stray Space on an empty box never sends", async () => {
+  box.dispatchEvent(new Event("focus"));
+  box.type(" ");
+  box.dispatchEvent(keydown("Enter"));
+  mock.timers.tick(5000);
+  await flush();
+  assert.deepEqual(sent, []);
+});
+
+test("app: Wispr pressing Enter after the paste sends once", async () => {
+  paste(box, "aur simple");
+  const enter = keydown("Enter");
+  box.dispatchEvent(enter);
+  mock.timers.tick(5000);
+  await flush();
+  assert.equal(enter.defaultPrevented, true, "the form's own submit doesn't send it again");
+  assert.deepEqual(sent, ["aur simple"]);
+});
+
+test("app: send() that clears the box (as v-web does) lets the next dictation go", async () => {
+  const area = new FakeBox();
+  const got = [];
+  const off = bindAutoSend(area, {
+    send: (text) => {
+      got.push(text);
+      area.value = "";
+    },
+  });
+  paste(area, "repo rate kya hai?");
+  mock.timers.tick(1500);
+  await flush();
+  mock.timers.tick(300);
+  paste(area, "repo rate kya hai?");
+  mock.timers.tick(1500);
+  await flush();
+  assert.deepEqual(got, ["repo rate kya hai?", "repo rate kya hai?"]);
+  off();
+});

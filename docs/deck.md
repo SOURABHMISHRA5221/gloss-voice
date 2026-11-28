@@ -60,10 +60,10 @@ Say: "It's a patient tutor that speaks your language and only talks about what y
 - **The longest speech is the most important.** The spoken recheck ("what did you understand?") is a
   learner's own explanation, word for word. Transcription accuracy is the product.
 - **Hold-to-talk**, so background noise in a hostel room or a coaching class never triggers it.
-- **Next: context-aware dictation through the Wispr Flow API.** Gloss already sends the passage's
-  hard terms ("repo rate", "expense ratio") as dictation context, so jargon is transcribed correctly
-  inside Hindi or Tamil speech. It's built and tested against Wispr's documented protocol and switches
-  on the day we get API access.
+- **Next: context-aware dictation through the Wispr Flow API.** Gloss's API engine is built to send
+  the passage's hard terms ("repo rate", "expense ratio") as dictation context (waiting on API
+  access), so jargon can be transcribed correctly inside Hindi or Tamil speech. It's tested against
+  Wispr's documented protocol but hasn't run live yet; it switches on the day we get API access.
 
 Say: "Without accurate transcription of the way people really speak, the question never reaches the
 tutor."
@@ -73,7 +73,7 @@ tutor."
 ## 5. Who it's for
 
 Students and early-career professionals in India, 18 to 30, including tier-2 and tier-3 towns, who
-think in Hindi, Hinglish, Tamil, Marathi, Bengali or Indian English.
+think in Hindi, Hinglish, Tamil, Telugu, Marathi, Bengali or Indian English.
 
 First wedge: **exam preparation and first-time investors**, where jargon-heavy content in English or
 formal Hindi meets learners who think in another language.
@@ -171,8 +171,9 @@ Mitigation: text is always shown; a text box runs the same flow in any browser.
 - **Month 2: content.** "Paste any text" already works; add YouTube/lecture transcripts and PDFs, and
   let teachers publish passages with their own hard terms.
 - **Month 3: mobile and more languages.** A phone layout already exists; Wispr Flow dictates on
-  Android and iPhone too, so voice carries over (most learners are on phones). Add Marathi, Bengali
-  and Telugu, and an offline-friendly text mode for patchy connections.
+  Android and iPhone too, so voice carries over (most learners are on phones). Add Marathi and
+  Bengali samples (Hindi, English, Tamil and Telugu ship today), and an offline-friendly text mode
+  for patchy connections.
 - **Distribution:** partner with coaching institutes, ed-tech channels and fintech education
   creators who already have the audience and the jargon-heavy content.
 - **Model:** free for learners; paid for institutes (class dashboards of the "where students get

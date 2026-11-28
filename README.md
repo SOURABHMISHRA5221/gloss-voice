@@ -39,11 +39,11 @@ question box and the recheck box are built as dictation targets. The header show
 you switch. Wispr Flow's Hinglish mode handles mixed Hindi and English in one question, and its
 hold-to-talk key means background noise never triggers a question.
 
-**Wispr Flow API (built, waiting on access).** Gloss also has a direct Wispr Flow API integration:
-the key stays on the server, the browser gets short-lived client tokens and streams mic audio to
-Wispr, and the passage's hard terms ("repo rate", "expense ratio") are sent as dictation context.
-It is built and tested against Wispr's documented protocol, but we didn't get API access in time,
-so it is offered only when `WISPR_API_KEY` is set. See `docs/wispr.md`.
+**Wispr Flow API (built, waiting on access).** Gloss also has a direct Wispr Flow API integration,
+designed so the key stays on the server, the browser gets short-lived client tokens and streams mic
+audio to Wispr, and the passage's hard terms ("repo rate", "expense ratio") go along as dictation
+context. It is built and tested against Wispr's documented protocol but hasn't run live, because we
+didn't get API access in time, so it is offered only when `WISPR_API_KEY` is set. See `docs/wispr.md`.
 
 ## Run it
 
@@ -106,7 +106,7 @@ placeholder (or empty) is treated as not set.
 |---|---|---|
 | `GEMINI_API_KEY` | Answers and rechecks (Google Gemini). **The only key the demo needs.** | UI and voice work; the answer area shows "Key not set: GEMINI_API_KEY" |
 | `GEMINI_MODEL` | Which Gemini model to use | Default from `.env.example` |
-| `GEMINI_DAILY_CAP` | Most Gemini calls (questions plus rechecks) the server makes per day. Past it, people see "Gloss is busy right now, please try again later." | Default 2000 |
+| `GEMINI_DAILY_CAP` | Most Gemini calls (questions plus rechecks) the server makes per day. Past it, people see a friendly message starting "Gloss is busy right now" (reading and notes keep working) | Default 2000 |
 | `RATE_LIMIT_PER_MINUTE` | Questions and rechecks allowed per minute from one client IP address. Past it, people see the same friendly busy message | Default 20 |
 | `WISPR_API_KEY` | Optional. Turns on the Wispr Flow API engine | The normal case: voice is the Wispr Flow app or the browser |
 | `WISPR_API_BASE`, `WISPR_TOKEN_SECONDS` | Wispr API endpoint and client-token lifetime | Sensible defaults |
@@ -129,7 +129,7 @@ Answers are always shown as text as well as spoken.
 
 ## Sample content
 
-Three passages, written for this project and free to share:
+Four passages, written for this project and free to share:
 
 - **Hindi (Hinglish-friendly) exam-prep lecture:** repo rate and inflation.
 - **English business-news article:** mutual funds and the expense ratio.
@@ -184,7 +184,7 @@ signed in. No Wispr API key is needed. The header should say **"Voice: Wispr Flo
 - **"Key not set: GEMINI_API_KEY" in the answer area:** expected with no Gemini key. The API answers
   HTTP 503 with `{"error": "...", "code": "key_not_set"}` and the UI shows the message instead of
   crashing. Add the key to `.env` and restart with `docker compose up --build`.
-- **"Gloss is busy right now, please try again later.":** either too many questions came from your
+- **"Gloss is busy right now…":** either too many questions came from your
   IP address in a minute (`RATE_LIMIT_PER_MINUTE`, default 20; wait a moment), or the server reached
   its daily Gemini cap (`GEMINI_DAILY_CAP`, default 2000; it resets each day). On your own copy,
   raise either one in `.env`.
@@ -219,7 +219,8 @@ One Docker service: Python 3.12 + FastAPI serves the API and a plain HTML/CSS/JS
 
 - Gloss never records audio and never sends it to our server. With the Wispr Flow app, your voice
   goes from the app to Wispr for transcription under
-  [Wispr's own terms](https://wisprflow.ai/pricing) (you can opt out of model training there). In
+  Wispr's own terms; its [pricing page](https://wisprflow.ai/pricing) says you can opt out of model
+  training at any time. In
   browser mode Chrome handles it. With the API engine it streams from your browser straight to Wispr.
 - Only the recognised text of a question reaches our server, which passes it to Gemini to answer.
 - The server doesn't log what people say, and there are no user ids.
@@ -240,6 +241,7 @@ Node 22 or newer:
 
 ```bash
 node --test tests/js/*.test.mjs
+node --test tests/web/*.test.mjs
 ```
 
 ## Third-party dependencies, cost and risk

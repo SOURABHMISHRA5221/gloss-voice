@@ -71,6 +71,14 @@ Status: **READY FOR INTEGRATION** (backend, Docker, prompts, tests, live smoke p
 ## Cost so far
 About 30 small Gemini calls (smoke runs and model benchmarking): a few US cents at most.
 
+## FIX: per-part general knowledge (contract dbb3b76)
+- `/api/explain` answers now carry `general_knowledge_parts` (subset of `meaning`, `why_here`,
+  `example`, in that order, no repeats, never an empty part) and `general_knowledge` = any of them.
+- The model labels the parts; the server also clears `meaning` when the quoted sentence names the
+  term next to a defining phrase ("is called", "कहते हैं", "यानी", "என்பது", "म्हणजे", "মানে", ...).
+- Live check on samples/hi-finance-repo.json, "ruko, repo rate kya hai?": before the fix the model
+  returned `["meaning","example"]` although the sentence defines repo rate; now `["example"]`.
+- `choose` and `not_in_content` return `[]` and `false`. 81 tests pass.
+
 ## Known limits
-- `general_knowledge` is one bool for the whole answer (the example is usually general knowledge).
 - Rate limit is global per process (60 model calls/minute), fine for a local single-user app.

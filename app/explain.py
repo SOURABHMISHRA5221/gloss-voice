@@ -7,11 +7,24 @@ from app.anchor import Anchor, Candidate, anchor, present_in
 from app.errors import ApiError, key_not_set
 from app.llm import LLM
 from app.models import ExplainRequest, ExplainResponse
-from app.prompts import ExplainOut, explain_prompt
+from app.prompts import ANSWER_PARTS, ExplainOut, explain_prompt
 from app.text import topic_for
 
 MAX_SPOKEN_WORDS = 60
 MAX_CHOICES = 3
+
+# Phrases that mark a sentence as defining a term, in the supported languages. If the quoted
+# sentence holds the term and one of these, the meaning comes from the content.
+DEFINITION_CUES = re.compile(
+    r"\b(is called|are called|is known as|known as|refers to|means|meaning|that is|i\.e\.)\b"
+    r"|कहते हैं|कहा जाता है|कहलाता|यानी|मतलब|अर्थात|म्हणजे|म्हणतात|என்பது|என்று அழைக்கப்படுகிறது"
+    r"|অর্থাৎ|মানে|বলা হয়|yaani|matlab|kehte hain",
+    re.IGNORECASE,
+)
+
+
+def defines(sentence: str, term: str) -> bool:
+    return bool(term) and present_in(sentence, term) and bool(DEFINITION_CUES.search(sentence))
 
 
 def topic_label(topic: str) -> str:
@@ -96,6 +109,10 @@ def shape_answer(out: ExplainOut, found: Anchor, req: ExplainRequest, context: l
         index = out.quote_n
     else:
         index = _quote_index_for(term, context, found.candidates, len(context) - 1)
+    texts = {"meaning": meaning, "why_here": why_here, "example": example}
+    gk_parts = [p for p in ANSWER_PARTS if p in out.general_knowledge_parts and texts[p]]
+    if defines(context[index], term) or defines(context[index], english_term):
+        gk_parts = [p for p in gk_parts if p != "meaning"]
     known_topic = topic_for(english_term) if english_term else "general"
     if known_topic == "general":
         known_topic = topic_for(term)
@@ -108,7 +125,8 @@ def shape_answer(out: ExplainOut, found: Anchor, req: ExplainRequest, context: l
         example=example,
         english_term=english_term,
         quoted_sentence=context[index],
-        general_knowledge=out.general_knowledge,
+        general_knowledge=bool(gk_parts),
+        general_knowledge_parts=gk_parts,
         speak=" ".join(p for p in (meaning, why_here, example) if p),
         topic=topic_label(topic),
     )

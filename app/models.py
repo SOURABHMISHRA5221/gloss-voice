@@ -44,6 +44,7 @@ class ExplainResponse(BaseModel):
     english_term: str = ""
     quoted_sentence: str = ""
     general_knowledge: bool = False
+    general_knowledge_parts: list[str] = Field(default_factory=list)  # of meaning|why_here|example
     speak: str = ""
     topic: str = "general"
 

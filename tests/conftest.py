@@ -49,7 +49,7 @@ def answer(**overrides: Any) -> dict:
         "why_here": "यहाँ RBI ने यह दर नहीं बदली।",
         "example": "जैसे दुकानदार थोक में सस्ता माल ले तो आपको भी सस्ता देता है।",
         "quote_n": 1,
-        "general_knowledge": True,
+        "general_knowledge_parts": ["example"],
         "topic": "monetary-policy",
     }
     return {**base, **overrides}

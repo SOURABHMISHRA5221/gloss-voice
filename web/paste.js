@@ -8,6 +8,7 @@ const SENTENCE_RE = /[^.!?।॥\n]+(?:[.!?।॥]+["'”’)\]]*|$)/g;
 
 function detectLanguage(text, thinkLang) {
   if (/[஀-௿]/.test(text)) return "ta";
+  if (/[ఀ-౿]/.test(text)) return "te";
   if (/[ঀ-৿]/.test(text)) return "bn";
   if (/[ऀ-ॿ]/.test(text)) return thinkLang === "mr" ? "mr" : "hi";
   return "en";

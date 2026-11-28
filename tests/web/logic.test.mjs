@@ -38,6 +38,48 @@ test("engine languages are whitelisted before reaching the API", async () => {
     [null, "auto"], [undefined, "auto"], ["auto", "auto"], ["xx-YY", "auto"],
   ]) assert.equal(apiLang(input), want, String(input));
 });
+test("voice mode: Wispr Flow app by default, API engine only when the server has a key", async () => {
+  const { chooseMode, offeredModes, DEFAULT_MODE } = await import(`${root}/speech/pick.js`);
+  assert.equal(DEFAULT_MODE, "wispr-app");
+  assert.deepEqual(offeredModes({ wisprApi: false }), ["wispr-app", "browser"]);
+  assert.deepEqual(offeredModes({ wisprApi: true }), ["wispr-app", "browser", "wispr"]);
+  assert.equal(chooseMode({ stored: null, wisprApi: true }), "wispr-app"); // default stays app mode
+  assert.equal(chooseMode({ stored: "browser", wisprApi: false }), "browser"); // remembered
+  assert.equal(chooseMode({ stored: "wispr", wisprApi: true }), "wispr");
+  assert.equal(chooseMode({ stored: "wispr", wisprApi: false }), "wispr-app"); // key gone
+  assert.equal(chooseMode({ stored: "text", wisprApi: false }), "wispr-app");
+  assert.equal(chooseMode({ stored: "nonsense", wisprApi: false }), "wispr-app");
+});
+test("Telugu: language mapping", async () => {
+  const { apiLang, baseLang, langTag, langName, noVoiceLine, THINK_LANGS } = await import(`${root}/i18n.js`);
+  for (const v of ["te", "te-IN", "te_IN", "TE", "telugu", "Telugu"]) assert.equal(apiLang(v), "te", v);
+  assert.equal(baseLang("te"), "te");
+  assert.equal(langTag("te"), "te-IN");
+  assert.equal(langName("te"), "Telugu");
+  assert.equal(noVoiceLine("te"), "No Telugu voice on this device");
+  assert.equal(noVoiceLine("ta"), "No Tamil voice on this device");
+  assert.ok(THINK_LANGS.some((l) => l.code === "te" && l.label === "తెలుగు"));
+});
+test("Telugu: resume, simpler and skip words", () => {
+  for (const t of ["sare", "సరే", "ardhamaindi", "అర్థమైంది", "konasaginchu", "కొనసాగించు", "sare, ardhamaindi", "సరే అర్థమైంది"]) {
+    assert.ok(isResume(t), t);
+  }
+  for (const t of ["inka simple ga", "ఇంకా సింపుల్‌గా", "ఇంకా సింపుల్గా"]) assert.ok(isSimpler(t), t); // with and without ZWNJ
+  for (const t of ["vaddu", "వద్దు"]) assert.ok(isSkip(t), t);
+  assert.ok(!isResume("repo rate ante enti?"));
+  assert.ok(!isResume("సరే, repo rate ante enti ani cheppandi"));
+  assert.ok(!isSkip("tarvata emi jarugutundi"));
+});
+test("Telugu: pasted text is detected", () => {
+  assert.equal(parsePasted("రెపో రేటు అంటే ఏమిటి? ఇది RBI నిర్ణయిస్తుంది.", "en").language, "te");
+});
+test("voices: no Telugu voice is detected, a te_IN voice is found", async () => {
+  const { findVoice } = await import(`${root}/speech/say.js`);
+  const list = [{ lang: "en-IN", name: "Google English" }, { lang: "hi-IN", name: "Google हिन्दी" }];
+  assert.equal(findVoice(list, "te-IN"), null);
+  assert.equal(findVoice([...list, { lang: "te_IN", name: "Telugu" }], "te-IN").name, "Telugu");
+  assert.equal(findVoice(list, "hi-IN").name, "Google हिन्दी");
+});
 test("noise", () => {
   assert.ok(isNoise(""));
   assert.ok(isNoise("umm"));

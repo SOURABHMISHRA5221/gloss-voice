@@ -3,7 +3,7 @@
 
 import { api, missingKeyName } from "./api.js";
 import { findHint } from "./hints.js";
-import { apiLang, baseLang, chooseLine, explainLang, hintLine, MESSAGES, recheckLine, retryLine, sayHint, voiceLang } from "./i18n.js";
+import { apiLang, baseLang, chooseLine, explainLang, hintLine, MESSAGES, noVoiceLine, recheckLine, retryLine, sayHint, voiceLang } from "./i18n.js";
 import { isNoise, isResume, isSimpler, isSkip } from "./intents.js";
 import * as panelView from "./panel.js";
 import { flatten, markCurrent, markNotes, renderNotes, renderPassage, renderStuck } from "./reader.js";
@@ -13,6 +13,7 @@ import { addNote, bumpStuck, loadNotes, loadStuck, stuckTerms, topStuckTopics } 
 const LOW_CONFIDENCE = 0.45;
 const MIN_RECHECK_SENTENCES = 3;
 const RETRY_CODES = new Set(["empty_question", "empty_said"]);
+const BUSY_CODES = new Set(["rate_limited", "daily_cap"]);
 
 export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
   let s = null;
@@ -68,6 +69,10 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
       setStatus("This browser can't read aloud; the highlighted sentence still shows where you are.");
       return;
     }
+    if (!say.hasVoice(s.sample.language)) {
+      setStatus(`${noVoiceLine(s.sample.language)}, so read aloud is off. The highlight still shows where you are.`);
+      return;
+    }
     pause();
     if (s.mode !== "read") backToReading({ autoplay: false });
     set({ playing: true, wasPlaying: false });
@@ -112,7 +117,13 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
   }
 
   // ---------- asking ----------
+  // Speaks in the explanation language; with no voice for it, a small note says so (text is on screen).
   function speakLine(text) {
+    if (!text) return;
+    if (say.canSpeak() && !say.hasVoice(vl())) {
+      panelView.noteNoVoice(el.panel, noVoiceLine(vl()));
+      return;
+    }
     say.speak(text, vl());
   }
 
@@ -220,12 +231,16 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
       panelView.showKeyNotSet(el.panel, missingKeyName(err), onBack);
       return;
     }
+    // Rate limit and daily cap (public deploy) are a calm "busy", not an error; reading and notes carry on.
+    if (BUSY_CODES.has(err.code)) {
+      panelView.showMessage(el.panel, MESSAGES.busy, { kind: "busy", buttons: [textButton("Back to reading", onBack)] });
+      return;
+    }
     const text =
       err.code === "offline" ? MESSAGES.offline
       : err.code === "server_down" ? MESSAGES.serverDown
-      : err.code === "rate_limited" ? "Too many questions at once. Wait a few seconds and try again."
       : err.code === "model_error" ? "The answer service had a problem. Try asking again."
-      : `Something went wrong: ${err.message}`;
+      : "Couldn't get an answer just now. Try again in a moment.";
     panelView.showMessage(el.panel, text, { kind: "error", buttons: [textButton("Back to reading", onBack)] });
   }
 
@@ -475,5 +490,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
       };
     },
     isActive: () => Boolean(s),
+    /** The open recheck box, if a recheck is waiting for an answer; else null (use the question box). */
+    dictationBox: () => (s && s.mode === "recheck" ? el.panel.querySelector("#recheck-input") : null),
   };
 }

@@ -1,4 +1,5 @@
-// Push-to-talk: hold the mic button or the Space bar to talk, release to send. A quick tap (or
+// In Wispr Flow app mode the mic button and Space only focus the dictation box (onAppFocus).
+// Otherwise push-to-talk: hold the mic button or the Space bar to talk, release to send. A quick tap (or
 // Enter on the focused button) starts hands-free listening instead; tap again to send. Escape
 // cancels. Background noise never triggers anything because nothing listens until pressed.
 
@@ -19,10 +20,11 @@ function isTypingTarget(el) {
  * @param {(r: {text: string, lang: string|null, confidence: number|null}) => void} o.onResult
  * @param {(err: Error, engineName: string) => void} o.onError
  * @param {() => void} o.onTextOnly      pressed while there is no voice engine
+ * @param {() => void} o.onAppFocus      pressed in Wispr Flow app mode: focus the dictation box
  * @param {() => void} o.onCancel        Escape while listening
  * @param {() => boolean} [o.isEnabled]  Space only works while this is true (the reader is open)
  */
-export function bindPushToTalk({ button, getEngine, startOptions, onStart, onResult, onError, onTextOnly, onCancel, isEnabled = () => true }) {
+export function bindPushToTalk({ button, getEngine, startOptions, onStart, onResult, onError, onTextOnly, onAppFocus, onCancel, isEnabled = () => true }) {
   let state = "idle"; // idle | listening | stopping
   let pressedAt = 0;
   let handsFree = false;
@@ -42,6 +44,12 @@ export function bindPushToTalk({ button, getEngine, startOptions, onStart, onRes
       return;
     }
     const engine = getEngine();
+    // Wispr Flow app mode: nothing to record here; focus the box the app will dictate into.
+    // Space reaches this from a keydown whose default was prevented, so no space is typed.
+    if (engine.name === "wispr-app") {
+      onAppFocus();
+      return;
+    }
     if (engine.name === "text") {
       onTextOnly();
       return;

@@ -10,6 +10,8 @@ const RESUME = [
   "ठीक है", "ठीक", "समझ गया", "समझ गई", "समझ गयी", "समझ आ गया", "आगे चलो", "आगे बढ़ो", "चलो", "अच्छा", "ओके",
   "சரி", "புரிஞ்சுது", "புரிந்தது", "புரிஞ்சிது", "தொடருங்கள்", "தொடரு", "ஓகே",
   "sari", "seri", "purinjidhu", "purinjithu", "purinjuthu",
+  // Telugu (native check pending)
+  "sare", "సరే", "ardhamaindi", "అర్థమైంది", "konasaginchu", "కొనసాగించు", "konasagandi", "కొనసాగండి",
   "ठीक आहे", "समजलं", "समजले", "पुढे चला", "चला",
   "ঠিক আছে", "বুঝেছি", "বুঝলাম", "এগিয়ে চলো", "চলো", "ওকে",
 ];
@@ -20,6 +22,8 @@ const SIMPLER = [
   "aur simple", "aur aasaan", "aasaan karo", "simple mein", "simple me batao", "simple bolo",
   "और सिंपल", "और आसान", "और सरल", "सिंपल में बताओ", "आसान भाषा में", "आसान करो",
   "இன்னும் எளிமையா", "எளிமையாக", "எளிமையா சொல்லுங்க", "சிம்பிளா", "innum simple",
+  // Telugu (native check pending)
+  "inka simple ga", "inka simple", "inka sulabhanga", "ఇంకా సింపుల్‌గా", "ఇంకా సింపుల్", "ఇంకా సులభంగా", "సులభంగా చెప్పండి",
   "अजून सोपे", "सोप्या भाषेत",
   "আরও সহজ", "সহজ করে বলো",
 ];
@@ -29,6 +33,8 @@ const SKIP = [
   "chhodo", "rehne do", "baad mein", "nahi", "छोड़ो", "रहने दो", "बाद में", "नहीं", "स्किप",
   "விடு", "வேண்டாம்", "அப்புறம்", "ஸ்கிப்", "vendam", "venam",
   "वगळा", "नको", "नंतर",
+  // Telugu (native check pending)
+  "vaddu", "వద్దు", "vadileyi", "వదిలేయ్", "skip cheyyi", "స్కిప్",
   "বাদ দাও", "পরে", "না", "স্কিপ",
 ];
 
@@ -38,6 +44,8 @@ const MAX_EXTRA_WORDS = 2;
 export function normalize(text) {
   return (text || "")
     .normalize("NFC")
+    // Zero-width (non-)joiners are optional in Indic spelling ("సింపుల్‌గా" vs "సింపుల్గా"): drop them.
+    .replace(/[‌‍]/g, "")
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ")
     .replace(/\s+/g, " ")

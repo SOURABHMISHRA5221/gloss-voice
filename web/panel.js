@@ -21,9 +21,16 @@ function button(label, onclick, kind = "ghost") {
 }
 
 export function showIdle(panel) {
-  setState(panel, "idle", 
+  const appMode = document.body.classList.contains("voice-app");
+  setState(panel, "idle",
     h("p", { class: "panel-kicker" }, "Stuck on something?"),
-    h("p", { class: "idle-text" }, "Hold the mic (or Space) and ask the way you talk."),
+    h(
+      "p",
+      { class: "idle-text" },
+      appMode
+        ? "Press the mic (or Space), hold your Wispr Flow key and ask the way you talk."
+        : "Hold the mic (or Space) and ask the way you talk.",
+    ),
     h("ul", { class: "examples", "aria-label": "Things you can say" }, [
       h("li", { lang: "hi-Latn" }, "“ruko, ye repo rate kya hai?”"),
       h("li", { lang: "ta" }, "“இது என்ன, expense ratio?”"),
@@ -119,7 +126,9 @@ export function showRecheck(panel, { prompt, lang, onSubmit, onSkip }) {
     id: "recheck-input",
     rows: "3",
     maxlength: "1500",
-    placeholder: "Hold the mic and say it, or type / dictate here",
+    placeholder: document.body.classList.contains("voice-app")
+      ? "Hold your Wispr Flow key and ask in any language"
+      : "Hold the mic and say it, or type / dictate here",
     "aria-label": "What you understood",
   });
   const form = h(
@@ -141,6 +150,12 @@ export function showRecheck(panel, { prompt, lang, onSubmit, onSkip }) {
     form,
   );
   return input;
+}
+
+/** Small note under whatever the panel shows, e.g. "No Telugu voice on this device". Never twice. */
+export function noteNoVoice(panel, text) {
+  if (panel.querySelector(".no-voice-note")) return;
+  panel.append(h("p", { class: "no-voice-note", role: "note" }, h("span", { "aria-hidden": "true" }, "🔇 "), text));
 }
 
 /** Live transcript while the reader holds the mic during a recheck (kept out of the typing box). */

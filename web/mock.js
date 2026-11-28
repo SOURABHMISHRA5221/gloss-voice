@@ -1,6 +1,7 @@
 // Fake backend for front-end work before the API is merged. Loaded only with ?mock=1.
 // Extra flags: &nokey=1 (answers fail with key_not_set), &wispr=1 (health says Wispr is on),
-// &slow=1 (2.5 s answers). Sample text here is written for the mock and is not the real content.
+// &slow=1 (2.5 s answers), &busy=1 (429 rate_limited), &cap=1 (503 daily_cap). Sample text here is
+// written for the mock and is not the real content.
 
 import { ApiError } from "./errors.js";
 
@@ -137,6 +138,8 @@ export async function handle(path, body, params) {
     return sample;
   }
   if (params.has("nokey")) throw new ApiError("key_not_set", "Key not set: GEMINI_API_KEY", 503);
+  if (params.has("busy")) throw new ApiError("rate_limited", "Too many requests, please slow down", 429);
+  if (params.has("cap")) throw new ApiError("daily_cap", "Gloss is busy right now, please try again later", 503);
   if (path === "/api/explain") return explain(body);
   if (path === "/api/recheck") return recheck(body);
   throw new ApiError("not_found", `Mock has no ${path}`, 404);

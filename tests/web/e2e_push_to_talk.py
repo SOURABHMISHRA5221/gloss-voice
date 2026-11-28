@@ -35,7 +35,8 @@ class FakeSR {
 }
 window.SpeechRecognition = FakeSR;
 window.webkitSpeechRecognition = FakeSR;
-window.__recheckCalls = 0;
+// This test drives browser speech, so pick that voice mode (the default is the Wispr Flow app).
+localStorage.setItem("gloss.voice.v1", JSON.stringify("browser"));
 """
 
 

@@ -170,6 +170,13 @@ docker compose run --rm app pytest
 
 (Or locally with Python 3.12: install the requirements, then run `pytest`.)
 
+The front-end JavaScript tests run on the host, not in the container, and need
+Node 22 or newer:
+
+```bash
+node --test tests/js/*.test.mjs
+```
+
 ## Third-party dependencies, cost and risk
 
 | Dependency | Used for | Cost | Availability risk | If it fails |

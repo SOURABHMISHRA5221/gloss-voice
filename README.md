@@ -58,7 +58,7 @@ Your `.env` then looks like this, with your own keys in place of the placeholder
 
 ```bash
 # GEMINI_API_KEY: see .env.example
-GEMINI_MODEL=gemini-flash-latest
+GEMINI_MODEL=gemini-3.5-flash-lite
 # WISPR_API_KEY: see .env.example
 ```
 
@@ -182,7 +182,7 @@ node --test tests/js/*.test.mjs
 | Dependency | Used for | Cost | Availability risk | If it fails |
 |---|---|---|---|---|
 | **Wispr Flow API** | Speech recognition (primary) | Usage-billed through the Wispr developer platform; no public per-minute API price at the time of writing | New API; terms, pricing or limits may change; needs network | Browser speech recognition, labelled as the fallback; Wispr Flow desktop app as Plan B |
-| **Google Gemini API** (AI Studio key) | Explanations and rechecks | Free tier for testing. On paid rates, a Flash-class model costs roughly a tenth of a US cent per answer (about 2,000 tokens in, 300 out) | Rate limits on the free tier; model names get retired, so the model is a setting, not code | The UI and mic keep working; answers show "Key not set" or a clear error |
+| **Google Gemini API** (AI Studio key) | Explanations and rechecks | Free tier for testing. The default is a Flash-Lite model, chosen because it answered in about a second in our tests; on paid rates it costs well under a tenth of a US cent per answer (about 2,000 tokens in, 300 out) | Rate limits on the free tier (we saw 429s on the larger Flash models); model names get retired, so the model is a setting, not code | The UI and mic keep working; answers show "Key not set" or a clear error |
 | **Chrome Web Speech API** | Fallback speech recognition | Free | Chrome only; Chrome sends the audio to Google's servers; quality for Tamil and code-mixed speech is weaker | Text box with the same flow |
 | **Browser `speechSynthesis`** | Reading aloud | Free | Voices vary by OS; some machines have no Tamil or Hindi voice | Text is always shown |
 | **Python packages** (FastAPI, Uvicorn, google-genai) | Server | Free, open source | Low | Pinned in the requirements |

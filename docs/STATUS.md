@@ -10,6 +10,13 @@ including in headless Chrome; Space keeps native behaviour on reader buttons in 
 Done: history rewritten (full-history scan clean), deployed to Cloud Run and checked live (see
 Deployments). Nothing is pushed; Sourabh pushes.
 
+## Brand restyle (Sourabh, 29 Nov; visual pass only)
+- brand/ committed (a9702f3): BRAND.md, mascot, OFL fonts; served at /brand/ (CONTRACT.md).
+- v-web restyles web/ to BRAND.md on a fresh branch from the rewritten main; v-core serves /brand/.
+- ux-reviewer agent (.claude/agents/ux-reviewer.md): 390/768/1440, light and dark, every state;
+  contrast, focus, targets, overflow, brand match; runs until no P0/P1. A baseline run on the old
+  look captures the "before" screenshots. Then redeploy and send before/after.
+
 ## What works (on main, checked by the integrator)
 - No keys, clean `git archive` checkout: `docker compose up --build` starts; `/` serves the home
   screen; `/api/health` gives gemini:false and wispr:false; explain, recheck and the Wispr token route

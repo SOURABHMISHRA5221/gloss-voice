@@ -4,18 +4,19 @@ Deadline: working build, README, demo script and deck text ready by **29 Nov, 4 
 
 ## Where things stand
 All four streams (v-core, v-web, v-wispr, v-docs; see `CONTRACT.md` and `briefs/`) are merged on
-`main`. The final review returned FIX: three front-end bugs in the default Wispr Flow app flow,
-plus small doc fixes. They're with their owners; after they merge, the reviewer runs again until SHIP.
+`main`, and the reviewer returned **SHIP** (29 Nov). The re-review verified every earlier FIX item,
+including in headless Chrome; Space keeps native behaviour on reader buttons in app mode.
 
-After SHIP, in this order: the history rewrite (below), a full-history scan, then the Cloud Run
-deploy and a live check. Nothing is pushed; Sourabh pushes.
+Next, in this order: the history rewrite (below), a full-history scan, then the Cloud Run deploy
+and a live check. Nothing is pushed; Sourabh pushes.
 
 ## What works (on main, checked by the integrator)
 - No keys, clean `git archive` checkout: `docker compose up --build` starts; `/` serves the home
   screen; `/api/health` gives gemini:false and wispr:false; explain, recheck and the Wispr token route
   return 503 `{"error":"Key not set: <NAME>","code":"key_not_set"}`.
 - Four samples: Hindi (repo rate), English (mutual funds), Tamil and Telugu (savings and interest).
-- Tests: pytest 118 in the image; `node --test tests/js/*.test.mjs tests/web/*.test.mjs` 62.
+- Tests: pytest 119 in the image; `node --test tests/js/*.test.mjs tests/web/*.test.mjs` 62;
+  e2e in headless Chrome: Wispr app mode 41, push-to-talk 8, busy 10, Telugu 7.
 - Limits: the server listens on `$PORT` (default 8000); 20 requests/min per IP on explain and recheck
   (checked: the 21st gets 429); daily Gemini cap `GEMINI_DAILY_CAP` (default 2000, then 503 daily_cap).
   Both show a friendly busy message.

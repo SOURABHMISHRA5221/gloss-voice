@@ -128,6 +128,7 @@ function recheck(body) {
 }
 
 export async function handle(path, body, params) {
+  globalThis.__glossMockLast = { path, body }; // lets browser tests check what was sent
   await delay(params.has("slow") ? 2500 : 600);
   if (path === "/api/health") return { ok: true, gemini: !params.has("nokey"), wispr: params.has("wispr") };
   if (path === "/api/samples") return SAMPLES.map(({ id, title, language, kind }) => ({ id, title, language, kind }));

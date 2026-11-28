@@ -154,6 +154,10 @@ el.askForm.addEventListener("submit", (e) => {
   submitTyped(el.askInput.value);
 });
 el.askInput.addEventListener("focus", () => session.holdPlayback());
+// Text landing in the box (Wispr Flow pastes it while reading may still be playing) pauses reading.
+el.askInput.addEventListener("input", () => {
+  if (el.askInput.value.trim()) session.holdPlayback();
+});
 bindAutoSend?.(el.askInput, { send: submitTyped });
 
 // ---------- reader controls ----------

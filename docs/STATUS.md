@@ -26,8 +26,9 @@ FIX items back to the owning stream, until SHIP.
   .gcloudignore that doesn't exclude .env and the worktrees.
 - v-core's limits are merged (c5d8ecb): $PORT (checked on 8000 and 8080), RATE_LIMIT_PER_MINUTE=20
   per IP (checked: 20 then 429), GEMINI_DAILY_CAP=2000 (503 daily_cap). pytest 99.
-- Before deploying, still needed: v-web (Wispr Flow app mode, busy messages, Telugu), v-core
-  (named-term fix), then a reviewer SHIP.
+- Before deploying, still needed: v-docs README fix (key lines), then a reviewer SHIP, then the
+  history rewrite.
+- On main (ee1815f): pytest 118 in the image, node 62, all 25 web files serve, 4 samples.
 - After deploying: check /api/health, the home page and one Hindi explain on the live URL.
 - Sourabh to add `"Bash(tools/deploy.sh)"` to the allow list in .claude/settings.json himself if he
   wants no prompt; the integrator doesn't widen its own permissions.
@@ -43,14 +44,17 @@ FIX items back to the owning stream, until SHIP.
   Wispr's language guide doesn't list Telugu, so the README says Telugu readers use "Voice: browser"
   (Chrome te-IN) or type.
 - v-core done (a1111b3): "te" accepted and coerced, Telugu prompts and fixed phrases, lexicon, tests
-  (pytest 109). Live: Telugu explain in 1.6 s, recheck in 1.1 s. Waiting on v-web.
-- FIX sent to v-core (pre-existing, all languages): a longer term the reader names loses to a
-  shorter one nearby ("reverse repo rate kya hai" answered as "repo rate").
+  (pytest 109). Live: Telugu explain in 1.6 s, recheck in 1.1 s.
+- v-core named-term fix merged (012b9c4): the longest named term wins; wrong-script guard.
+- v-web merged (ee1815f): Wispr Flow app mode (default), "Voice: browser" toggle, busy messages,
+  Telugu chip and words, "No <language> voice on this device". Explanation row stays relative
+  (My language / English / A mix), so it has no separate Telugu chip.
 
 ## History rewrite (Sourabh's answers, 29 Nov; after the last stream merge; no push)
 - Author and committer on every commit become his GitHub noreply address, keeping dates (already set
   as this repo's user.email). Old file contents are scrubbed: flight time, other project names, home
-  paths. Then a full-history scan must show zero matches.
+  paths. Then a full-history scan must show zero matches; placeholder lines in .env.example are the
+  only allowed secret-pattern matches (ee42af0). Dry run on a clone: zero on every term, dates kept.
 - The other-project deny rules moved to the git-ignored .claude/settings.local.json (1452d7d).
 
 ## Risks to clear before recording

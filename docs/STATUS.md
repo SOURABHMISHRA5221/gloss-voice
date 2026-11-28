@@ -1,24 +1,40 @@
 # Status
 
-Deadline for the working build and docs: **29 Nov, 4 pm IST**.
+Deadline: working build, README, demo script and deck text **SHIP by 29 Nov, 4 pm IST**.
 
-## Plan
-1. Backend (FastAPI): passage parsing (sentences, sections, hard terms), anchoring, intent words
-   (resume / simpler / skip / noise), Gemini answer + recheck with JSON output, hint cap, Wispr
-   client-token minting, config endpoint reporting which keys are set.
-2. Front end (plain HTML/CSS/JS): home (sample or paste, think language, explanation language),
-   reader with highlighted sentence and read-aloud, push-to-talk (button + Space), answer card,
-   notes, recheck, hint chip, Plan B auto-send text boxes.
-3. Speech: `SpeechEngine` interface with Wispr Flow (WebSocket, client token) and browser
-   fallback (Web Speech API).
-4. Docker Compose, `.env.example`, pytest with a fake model.
-5. README, demo-video script, deck text. Reviewer agent until SHIP.
+## Plan: parallel streams
+Four streams in their own worktrees, merged by the integrator on `main` (see `CONTRACT.md`,
+`briefs/`). Merge order: v-core → v-docs → v-web → v-wispr. Then: no-`.env` check, reviewer agent,
+FIX items back to the owning stream, until SHIP.
+
+| Stream  | Target | State |
+|---------|--------|-------|
+| v-core  | 10 am  | not started |
+| v-docs  | noon   | not started |
+| v-web   | 1 pm   | not started |
+| v-wispr | 1 pm   | not started |
+
+## Handoff notes (read before starting)
+- **v-core:** `app/` is an early start written before `CONTRACT.md` existed. It does **not** match
+  the contract yet: routes are `/api/ask`, `/api/config` and `/api/passage` instead of
+  `/api/explain` and `/api/health`; errors aren't `{"error","code"}`; samples are inline Python in
+  `app/samples.py` instead of `samples/*.json`; and `app/main.py` mounts a `static/` folder that is
+  not committed, so **the app won't import until it serves `web/` instead**. Reusable pieces:
+  sentence and term parsing across Indian scripts (`app/text.py`, `app/lexicon.py`), anchoring
+  "ye/woh/this" to the latest hard term with choices on low confidence (`app/anchor.py`), the
+  resume/simpler/skip words (`app/intents.py`), and injection-safe prompts with the model faked
+  behind an interface (`app/prompts.py`, `app/llm.py`, `app/service.py`). Adapt or drop freely.
+- **v-core / v-wispr:** `app/wispr.py` exists from that start, but the contract gives it to
+  **v-wispr**. v-core: leave it alone and don't mount its route; v-wispr owns it, plus the route.
+- **v-wispr:** an earlier read of the Wispr docs left these open questions: 1 s chunks (docs prose)
+  vs 50 ms (docs sample); whether each base64 packet needs a WAV header; what `access_token` goes in
+  the `auth` message on `client_ws` when the token is already in the URL; how a multi-language list
+  like `["hi","en"]` behaves (one code forces that language); the error message shape. The docs
+  give `context.dictionary_context` (a list of strings) for hard terms. Confirm all of this yourself
+  in `docs/wispr.md`.
 
 ## What works
-- (in progress)
-
-## What doesn't / open questions
-- (in progress)
+- Nothing merged yet.
 
 ## Cost so far
 - No paid API calls yet.

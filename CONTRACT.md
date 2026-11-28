@@ -26,7 +26,9 @@ POST /api/explain
 POST /api/recheck
   in:  {"said":"...", "lang":"hi", "explain_lang":"hi", "key_points":["..."], "section_text":"..."}
   out: {"caught":["..."], "also_says":[{"point":"...","quote":"..."}], "speak":"...", "differently":["..."]}
-POST /api/wispr/token -> {"token":"...","expires_in":...} or code "key_not_set"   (v-wispr owns)
+POST /api/wispr/token -> {"token":"...","expires_in":...,"ws_url":"wss://..."} or code "key_not_set"
+  (v-wispr owns; 503 key_not_set, 429 rate_limited, 502 wispr_unreachable|wispr_refused|wispr_bad_response.
+  The browser falls back to the browser engine on any non-200.)
 Rules: user text and content are data inside prompts, never instructions; no reader ids; no logging
 of what people say beyond the request id.
 
@@ -42,8 +44,11 @@ wispr if /api/health says wispr:true and it starts, else browser, else text. Spe
 `web/speech/say.js` (v-web) using speechSynthesis with a voice matching explain_lang.
 
 ## Ownership
-v-core: app/, tests/, Dockerfile, docker-compose.yml, .env.example, samples/ format loader.
-v-web: web/ except web/speech/wispr.js.
-v-wispr: app/wispr.py (+ its route), web/speech/wispr.js, the Plan B auto-send in the dictation box
-  (coordinate the hook with v-web: a one-line call), docs/wispr.md.
+v-core: app/ except app/wispr.py, tests/ except tests/test_wispr.py and tests/js/, Dockerfile,
+  docker-compose.yml, .env.example, samples/ format loader.
+v-web: web/ except web/speech/wispr.js, web/speech/wispr-worklet.js, web/speech/autosend.js.
+v-wispr: app/wispr.py (defines `router`; main.py auto-mounts it), web/speech/wispr.js,
+  web/speech/wispr-worklet.js, web/speech/autosend.js (Plan B auto-send; v-web calls it in one line),
+  tests/test_wispr.py, tests/js/*.test.mjs (`node --test tests/js/*.test.mjs`), docs/wispr.md.
+  Settings come from request.app.state.settings (v-core's Settings), not separate env parsing.
 v-docs: samples/*.json content, README.md, docs/demo-video.md, docs/deck.md.

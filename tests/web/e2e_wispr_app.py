@@ -166,6 +166,27 @@ with sync_playwright() as p:
     page.wait_for_selector('#answer-panel[data-state="idle"]', timeout=4000)
     check("dictated 'skip' closes the recheck", True)
 
+    # Other buttons keep their native Space (keyboard accessibility): Next, a choice, Simpler
+    page.click('.sentence[data-index="0"]')
+    page.focus("#next-btn")
+    page.keyboard.press("Space")
+    page.wait_for_timeout(100)
+    check("Space on Next moves to the next sentence", page.get_attribute(".sentence.current", "data-index") == "1")
+    check("Space on Next keeps focus on Next", active_id(page) == "next-btn")
+    page.click('.sentence[data-index="3"]')
+    page.click("#mic-btn")
+    page.keyboard.insert_text("ye kya hai")
+    page.wait_for_selector('#answer-panel[data-state="choices"]', timeout=5000)
+    page.locator(".btn.choice").first.focus()
+    page.keyboard.press("Space")
+    page.wait_for_selector('#answer-panel[data-state="answer"]', timeout=5000)
+    check("Space on a choice button picks it", True)
+    page.locator("#answer-panel .btn", has_text="Simpler").focus()
+    page.keyboard.press("Space")
+    page.wait_for_selector(".panel-kicker:text('Said more simply')", timeout=5000)
+    check("Space on Simpler re-answers more simply", True)
+    check("question box untouched by those presses", page.input_value("#ask-input") == "")
+
     # Toggle to browser speech; remembered across reload
     page.select_option("#voice-mode", "browser")
     page.wait_for_selector('#voice-badge[data-engine="browser"], #voice-badge[data-engine="text"]')

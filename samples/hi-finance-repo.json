@@ -1,0 +1,78 @@
+{
+  "id": "hi-finance-repo",
+  "title": "Repo rate और महंगाई: परीक्षा की तैयारी",
+  "language": "hi",
+  "kind": "lecture",
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "महंगाई क्या है और इसे कैसे मापते हैं",
+      "sentences": [
+        {"id": "s1-1", "text": "आज हम समझेंगे कि RBI महंगाई को काबू में रखने के लिए क्या करता है, और यह सवाल लगभग हर बैंकिंग और UPSC परीक्षा में आता है।"},
+        {"id": "s1-2", "text": "जब समय के साथ चीज़ों और सेवाओं के दाम लगातार बढ़ते हैं, तो उसे inflation यानी महंगाई कहते हैं।"},
+        {"id": "s1-3", "text": "मान लीजिए आज सब्ज़ी, दूध और किराए का एक तय थैला ₹100 का है और अगले साल वही थैला ₹106 का हो जाता है, तो महंगाई की दर 6% हुई।"},
+        {"id": "s1-4", "text": "भारत में महंगाई मुख्य रूप से CPI यानी Consumer Price Index से मापी जाती है, जो आम परिवारों की रोज़ की खरीदारी के दामों पर नज़र रखता है।"},
+        {"id": "s1-5", "text": "सरकार ने RBI को लक्ष्य दिया है कि CPI महंगाई 4% के आसपास रहे और 2% से 6% के दायरे से बाहर न जाए।"},
+        {"id": "s1-6", "text": "इस तरीके को inflation targeting कहते हैं।"}
+      ],
+      "key_points": [
+        "inflation यानी समय के साथ दामों का लगातार बढ़ना; ₹100 का थैला अगले साल ₹106 का हो जाए तो महंगाई 6% है",
+        "भारत में महंगाई मुख्य रूप से CPI (Consumer Price Index) से मापी जाती है",
+        "RBI का लक्ष्य CPI महंगाई को 4% के आसपास और 2% से 6% के दायरे में रखना है, जिसे inflation targeting कहते हैं"
+      ],
+      "hard_terms": ["inflation", "CPI", "Consumer Price Index", "inflation targeting"]
+    },
+    {
+      "id": "s2",
+      "heading": "repo rate: RBI का सबसे बड़ा औज़ार",
+      "sentences": [
+        {"id": "s2-1", "text": "banks को भी कभी-कभी कुछ दिनों के लिए पैसे की ज़रूरत पड़ती है, और तब वे RBI से उधार लेते हैं।"},
+        {"id": "s2-2", "text": "RBI जिस ब्याज दर पर banks को यह short-term loan देता है, उसे repo rate कहते हैं।"},
+        {"id": "s2-3", "text": "इस उधार के बदले banks सरकारी bonds जैसी securities गिरवी रखते हैं और बाद में उन्हें वापस खरीदने का वादा करते हैं; repo शब्द repurchase agreement से ही बना है।"},
+        {"id": "s2-4", "text": "repo rate तय करने का काम Monetary Policy Committee यानी MPC करती है, जिसमें छह सदस्य होते हैं और जिसकी बैठक आमतौर पर साल में छह बार होती है।"},
+        {"id": "s2-5", "text": "MPC की बैठक के बाद अख़बारों में जो \"RBI ने दरें बढ़ाईं या घटाईं\" वाली ख़बर आती है, वह ज़्यादातर repo rate के बारे में ही होती है।"}
+      ],
+      "key_points": [
+        "repo rate वह ब्याज दर है जिस पर RBI banks को short-term loan देता है",
+        "banks इसके बदले सरकारी securities गिरवी रखते हैं; repo शब्द repurchase agreement से बना है",
+        "repo rate छह सदस्यों वाली Monetary Policy Committee (MPC) तय करती है"
+      ],
+      "hard_terms": ["repo rate", "short-term loan", "securities", "repurchase agreement", "Monetary Policy Committee", "MPC"]
+    },
+    {
+      "id": "s3",
+      "heading": "repo rate बढ़ने से महंगाई कैसे घटती है",
+      "sentences": [
+        {"id": "s3-1", "text": "जब महंगाई बहुत तेज़ी से बढ़ती है, तो MPC repo rate बढ़ा सकती है।"},
+        {"id": "s3-2", "text": "repo rate बढ़ने पर banks के लिए RBI से पैसा लेना महंगा हो जाता है, इसलिए banks भी home loan, car loan और business loan की ब्याज दरें बढ़ा देते हैं।"},
+        {"id": "s3-3", "text": "loan महंगे हों तो लोग EMI वाली बड़ी खरीदारी टालते हैं और कंपनियाँ नया निवेश कम करती हैं, जिससे बाज़ार में माँग घटती है।"},
+        {"id": "s3-4", "text": "माँग घटने से दामों पर दबाव कम होता है और धीरे-धीरे महंगाई नीचे आती है।"},
+        {"id": "s3-5", "text": "उल्टा, जब अर्थव्यवस्था सुस्त हो और महंगाई काबू में हो, तो MPC repo rate घटाकर loan सस्ते करती है ताकि खर्च और निवेश बढ़ें।"},
+        {"id": "s3-6", "text": "इस पूरी प्रक्रिया को monetary policy transmission कहते हैं, और इसका असर दिखने में अक्सर कई महीने लगते हैं।"}
+      ],
+      "key_points": [
+        "repo rate बढ़ने पर banks के home loan और business loan महंगे हो जाते हैं",
+        "महंगे loan से खर्च और निवेश घटते हैं, माँग घटती है और महंगाई नीचे आती है",
+        "इस असर को monetary policy transmission कहते हैं और इसमें कई महीने लगते हैं"
+      ],
+      "hard_terms": ["repo rate", "home loan", "EMI", "monetary policy transmission"]
+    },
+    {
+      "id": "s4",
+      "heading": "परीक्षा के लिए याद रखें",
+      "sentences": [
+        {"id": "s4-1", "text": "repo rate के साथ अक्सर reverse repo rate भी पूछा जाता है, यानी वह दर जिस पर banks अपना अतिरिक्त पैसा RBI के पास रखते हैं।"},
+        {"id": "s4-2", "text": "2022 से इस भूमिका में Standing Deposit Facility यानी SDF ज़्यादा अहम हो गई है, इसलिए नए सवालों में SDF भी देखें।"},
+        {"id": "s4-3", "text": "repo rate को policy rate भी कहते हैं, क्योंकि बाकी ब्याज दरें इसी के आसपास चलती हैं।"},
+        {"id": "s4-4", "text": "याद रखने का आसान क्रम है: repo rate ऊपर, loan महंगे, माँग नीचे, महंगाई नीचे।"},
+        {"id": "s4-5", "text": "अगले lecture में हम CRR और SLR पढ़ेंगे, जो banks के पास रखे पैसे पर सीधा असर डालते हैं।"}
+      ],
+      "key_points": [
+        "reverse repo rate वह दर है जिस पर banks अपना अतिरिक्त पैसा RBI के पास रखते हैं; 2022 से SDF ज़्यादा अहम है",
+        "repo rate को policy rate भी कहते हैं",
+        "याद रखने का क्रम: repo rate ऊपर, loan महंगे, माँग नीचे, महंगाई नीचे"
+      ],
+      "hard_terms": ["reverse repo rate", "Standing Deposit Facility", "SDF", "policy rate", "CRR", "SLR"]
+    }
+  ]
+}

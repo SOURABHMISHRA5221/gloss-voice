@@ -1,0 +1,77 @@
+{
+  "id": "en-news-mutual-funds",
+  "title": "Why a 1% fee can cost you lakhs: reading the expense ratio",
+  "language": "en",
+  "kind": "article",
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "The rush into mutual funds",
+      "sentences": [
+        {"id": "s1-1", "text": "More young Indians are putting their savings into mutual funds, often through a monthly SIP set up in a few taps on a phone app."},
+        {"id": "s1-2", "text": "A mutual fund pools money from many investors, and a professional fund manager invests it in shares, bonds or both."},
+        {"id": "s1-3", "text": "Each investor owns units of the fund, and the price of one unit is called the NAV, or net asset value."},
+        {"id": "s1-4", "text": "The NAV is published at the end of every trading day, so the value of your units moves with the market."},
+        {"id": "s1-5", "text": "What many first-time investors never look at is the fee the fund charges for managing their money."}
+      ],
+      "key_points": [
+        "A mutual fund pools many investors' money and a fund manager invests it in shares, bonds or both",
+        "Investors own units; the price of one unit is the NAV (net asset value), published every trading day",
+        "Many first-time investors never look at the fee the fund charges"
+      ],
+      "hard_terms": ["mutual fund", "SIP", "fund manager", "units", "NAV", "net asset value"]
+    },
+    {
+      "id": "s2",
+      "heading": "What the expense ratio is",
+      "sentences": [
+        {"id": "s2-1", "text": "That fee is the expense ratio: the share of your investment the fund keeps each year to pay for management, administration and distribution."},
+        {"id": "s2-2", "text": "It is quoted as a yearly percentage, so an expense ratio of 1% means about ₹1,000 a year on an investment of ₹1 lakh."},
+        {"id": "s2-3", "text": "You never see a bill for it, because the fee is taken out of the fund's assets before the NAV is calculated."},
+        {"id": "s2-4", "text": "That is why the returns a fund reports are already after its expenses, and why the cost is so easy to miss."},
+        {"id": "s2-5", "text": "In India the market regulator, SEBI, caps how much a fund can charge, and every fund house must publish its current expense ratios."}
+      ],
+      "key_points": [
+        "The expense ratio is the yearly percentage of your investment that the fund keeps for its costs",
+        "1% means about ₹1,000 a year on ₹1 lakh, taken out before the NAV is calculated, so you never see a bill",
+        "SEBI caps the expense ratio and fund houses must publish it"
+      ],
+      "hard_terms": ["expense ratio", "distribution", "assets", "SEBI"]
+    },
+    {
+      "id": "s3",
+      "heading": "Small percentages, big rupees",
+      "sentences": [
+        {"id": "s3-1", "text": "The fee looks tiny, but it is charged every year on your whole balance, including all your past gains."},
+        {"id": "s3-2", "text": "Take ₹1 lakh invested for 20 years in a fund whose investments earn 12% a year before fees."},
+        {"id": "s3-3", "text": "With an expense ratio of 1%, the money grows to about ₹8.06 lakh."},
+        {"id": "s3-4", "text": "With an expense ratio of 0.2%, the same money grows to about ₹9.31 lakh, roughly ₹1.25 lakh more, only because the fee was lower."},
+        {"id": "s3-5", "text": "This is compounding working against you: the fee also removes the future growth that money would have earned."},
+        {"id": "s3-6", "text": "These figures are an illustration; real returns go up and down and are never guaranteed."}
+      ],
+      "key_points": [
+        "The fee is charged every year on the whole balance, including past gains",
+        "On ₹1 lakh for 20 years at 12%, a 1% fee leaves about ₹8.06 lakh and a 0.2% fee about ₹9.31 lakh",
+        "Compounding means the fee also costs future growth; the numbers are an illustration, not a promise"
+      ],
+      "hard_terms": ["expense ratio", "balance", "compounding"]
+    },
+    {
+      "id": "s4",
+      "heading": "How to pay less",
+      "sentences": [
+        {"id": "s4-1", "text": "Most funds come in a direct plan and a regular plan, which hold exactly the same investments."},
+        {"id": "s4-2", "text": "The regular plan pays a commission to the distributor who sold it, so its expense ratio is higher."},
+        {"id": "s4-3", "text": "Buying the direct plan, from the fund house itself or a direct investing app, avoids that commission."},
+        {"id": "s4-4", "text": "Low-cost index funds, which simply copy a market index like the Nifty 50 instead of picking stocks, usually charge less than actively managed funds."},
+        {"id": "s4-5", "text": "Before starting a SIP, compare the expense ratio along with the fund's long-term record, and check it again every year."}
+      ],
+      "key_points": [
+        "Direct and regular plans hold the same investments, but the regular plan pays the distributor a commission and costs more",
+        "Index funds that copy an index like the Nifty 50 usually charge less than actively managed funds",
+        "Compare the expense ratio before starting a SIP and check it again every year"
+      ],
+      "hard_terms": ["direct plan", "regular plan", "commission", "distributor", "index funds", "Nifty 50", "actively managed funds"]
+    }
+  ]
+}

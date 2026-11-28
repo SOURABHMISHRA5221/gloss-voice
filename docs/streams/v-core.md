@@ -162,4 +162,18 @@ About 30 small Gemini calls (smoke runs and model benchmarking): a few US cents 
   the model's judgement.
 - 118 tests pass.
 
+## Brand assets at /brand/ (contract 6d8d0ac, branch worktree-v-core-brand)
+- `brand/` is mounted read-only at `/brand/`, ahead of `web/`. Content types are registered in
+  code, not taken from the container: `.woff2` is `font/woff2`, `.svg` is `image/svg+xml`, and
+  `OFL.txt` is `text/plain; charset=utf-8`. Fonts get `Cache-Control: public, max-age=31536000,
+  immutable` (their names carry a version); other brand files get an hour. Directories are never
+  listed.
+- Path traversal: StaticFiles refuses paths that resolve outside `brand/`. Tests try six spellings
+  (`..`, `%2e%2e`, `..%2f`, nested) against a temporary folder with a sentinel file beside it, and
+  the real app gets a status-only check for `/brand/../.env`, so a failure could never print a
+  secret. In the built container, raw `--path-as-is` probes for `.env` and `app/main.py` returned 404.
+- Docker: `.dockerignore` doesn't exclude `brand/`. In the image the files are 644 and the folders
+  755, and the non-root `gloss` user reads them. CSP is unchanged (`font-src 'self'` covers it).
+- 11 new tests (`tests/test_brand.py`); 130 pass.
+
 ## Known limits

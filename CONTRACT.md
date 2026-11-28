@@ -66,3 +66,7 @@ v-wispr: app/wispr.py (defines `router`; main.py auto-mounts it), web/speech/wis
   tests/test_wispr.py, tests/js/*.test.mjs (`node --test tests/js/*.test.mjs`), docs/wispr.md.
   Settings come from request.app.state.settings (v-core's Settings), not separate env parsing.
 v-docs: samples/*.json content, README.md, docs/demo-video.md, docs/deck.md.
+Integrator: brand/ (Gloss brand guide BRAND.md, gloss-mascot.svg, fonts/*.woff2 + OFL.txt; read-only for
+  streams), tools/deploy.sh, .gcloudignore, .claude/agents/.
+Brand assets are served read-only at /brand/ (v-core mounts brand/; e.g. /brand/fonts/<file>.woff2,
+  /brand/gloss-mascot.svg, /brand/fonts/OFL.txt). v-web styles web/ to brand/BRAND.md.

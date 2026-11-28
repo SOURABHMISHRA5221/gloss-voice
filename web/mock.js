@@ -83,6 +83,7 @@ function explain(body) {
       meaning: "That isn't in this passage, so here is a general answer.",
       why_here: "", example: "", english_term: "", quoted_sentence: "",
       general_knowledge: true,
+      general_knowledge_parts: ["meaning"],
       speak: "That isn't in this passage, so here is a general answer.",
       topic: "general",
     };
@@ -107,7 +108,8 @@ function explain(body) {
     example,
     english_term: term,
     quoted_sentence: quoted,
-    general_knowledge: false,
+    general_knowledge: true,
+    general_knowledge_parts: ["example"], // the kirana example is not in the passage
     speak: `${meaning} ${whyHere} ${example}`,
     topic: "monetary policy",
   };

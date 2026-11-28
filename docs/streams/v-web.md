@@ -81,9 +81,11 @@ Screenshots: `docs/streams/v-web-shots/` (01 home, 02 reader, 03 answer, 04 choi
 
 ## For the integrator
 - Fonts load from Google Fonts; `main.py`'s CSP already allows them. Offline, system fonts.
-- For v-core: on the Hindi sample, "repo rate kya hai" came back with `general_knowledge: true`
-  although the term and quote are in the text (probably because the example is general). The
-  card now says "Includes general knowledge" so it isn't misleading, but worth a look.
+- General knowledge is labelled per part ("General knowledge · not from the text" on each of
+  meaning / why here / example listed in `general_knowledge_parts`). With an older backend that
+  sends only the bool, only the example is labelled.
+- Only one sentence is ever `.current`; the highlighter now animates in but snaps off, so a
+  screenshot mid-move no longer shows two partly highlighted sentences.
 - Tamil/Bengali/Marathi read-aloud depends on the machine having those voices; text always shows.
 - The browser fallback recognises one language (from "I think in"); code-mixed speech is Wispr's job.
 

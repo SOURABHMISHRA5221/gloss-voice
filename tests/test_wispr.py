@@ -1,6 +1,7 @@
 """POST /api/wispr/token with Wispr faked by an httpx MockTransport (no network, no real key)."""
 
 import json
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -64,6 +65,48 @@ def test_is_configured_follows_environment(monkeypatch):
     assert wispr.is_configured() is False
     monkeypatch.setenv("WISPR_API_KEY", FAKE_KEY)
     assert wispr.is_configured() is True
+
+
+def _app_with_settings(settings, fake: FakeWispr) -> TestClient:
+    app = FastAPI()
+    app.state.settings = settings
+    app.include_router(wispr.router)
+
+    async def http_client():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(fake)) as client:
+            yield client
+
+    app.dependency_overrides[wispr.get_rate_limiter] = lambda: wispr.RateLimiter(100)
+    app.dependency_overrides[wispr.get_http_client] = http_client
+    return TestClient(app)
+
+
+def test_key_is_read_from_app_state_settings(monkeypatch):
+    monkeypatch.delenv("WISPR_API_KEY", raising=False)
+    fake = FakeWispr()
+    res = _app_with_settings(SimpleNamespace(wispr_api_key=FAKE_KEY), fake).post("/api/wispr/token")
+    assert res.status_code == 200
+    assert fake.requests[0].headers["authorization"] == f"Bearer {FAKE_KEY}"
+
+
+def test_empty_key_in_app_state_settings_wins_over_environment(monkeypatch):
+    monkeypatch.setenv("WISPR_API_KEY", FAKE_KEY)
+    res = _app_with_settings(SimpleNamespace(wispr_api_key=""), FakeWispr()).post("/api/wispr/token")
+    assert res.json()["code"] == "key_not_set"
+
+
+def test_without_app_state_settings_the_environment_is_used(monkeypatch):
+    monkeypatch.setenv("WISPR_API_KEY", FAKE_KEY)
+    fake = FakeWispr()
+    app = FastAPI()
+    app.include_router(wispr.router)
+
+    async def http_client():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(fake)) as client:
+            yield client
+
+    app.dependency_overrides[wispr.get_http_client] = http_client
+    assert TestClient(app).post("/api/wispr/token").status_code == 200
 
 
 def test_success_returns_token_and_sends_documented_request():

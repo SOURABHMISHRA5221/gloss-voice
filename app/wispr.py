@@ -3,8 +3,8 @@
 The org API key (WISPR_API_KEY) stays on the server. The browser gets a short-lived client JWT
 and streams mic audio straight to Wispr's `client_ws` WebSocket (see docs/wispr.md).
 
-Wire-up in app/main.py (one line):  app.include_router(wispr.router)
-Health flag for /api/health:         wispr.is_configured()
+Wire-up: app/main.py mounts `router` (v-core does this automatically when it exists).
+The key comes from app.state.settings.wispr_api_key when v-core sets it, else WISPR_API_KEY.
 """
 
 import logging
@@ -14,7 +14,7 @@ from collections import deque
 from collections.abc import AsyncIterator, Callable, Mapping
 
 import httpx
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
 log = logging.getLogger("gloss.wispr")
@@ -108,7 +108,11 @@ async def mint_client_token(api_key: str, client: httpx.AsyncClient) -> dict:
 _limiter = RateLimiter(MAX_TOKENS_PER_MINUTE)
 
 
-def get_api_key() -> str:
+def get_api_key(request: Request) -> str:
+    """v-core's app.state.settings.wispr_api_key when present, else the environment."""
+    settings = getattr(request.app.state, "settings", None)
+    if settings is not None and hasattr(settings, "wispr_api_key"):
+        return read_api_key({KEY_NAME: settings.wispr_api_key or ""})
     return read_api_key()
 
 

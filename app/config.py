@@ -3,18 +3,19 @@
 import os
 from dataclasses import dataclass
 
-DEFAULT_GEMINI_MODEL = "gemini-flash-latest"
+# Fast, cheap and available on the free tier; full Flash models were overloaded in testing.
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_WISPR_API_BASE = "https://platform-api.wisprflow.ai/api/v1/dash"
 DEFAULT_WISPR_TOKEN_SECONDS = 300
 
 
 @dataclass(frozen=True)
 class Settings:
-    gemini_api_key: str
-    gemini_model: str
-    wispr_api_key: str
-    wispr_api_base: str
-    wispr_token_seconds: int
+    gemini_api_key: str = ""
+    gemini_model: str = DEFAULT_GEMINI_MODEL
+    wispr_api_key: str = ""
+    wispr_api_base: str = DEFAULT_WISPR_API_BASE
+    wispr_token_seconds: int = DEFAULT_WISPR_TOKEN_SECONDS
 
     @property
     def has_gemini(self) -> bool:

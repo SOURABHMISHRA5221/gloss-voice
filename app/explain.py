@@ -1,0 +1,149 @@
+"""POST /api/explain: anchor the question, ask the model, shape a safe answer."""
+
+import re
+
+from app import messages
+from app.anchor import Anchor, Candidate, anchor, present_in
+from app.errors import ApiError, key_not_set
+from app.llm import LLM
+from app.models import ExplainRequest, ExplainResponse
+from app.prompts import ExplainOut, explain_prompt
+from app.text import topic_for
+
+MAX_SPOKEN_WORDS = 60
+MAX_CHOICES = 3
+
+
+def topic_label(topic: str) -> str:
+    return topic.replace("-", " ")
+
+
+def first_sentence(text: str) -> str:
+    match = re.match(r"(.+?[.!?।])(\s|$)", text.strip())
+    return match.group(1) if match else text.strip()
+
+
+def word_count(*parts: str) -> int:
+    return sum(len(p.split()) for p in parts)
+
+
+def fit_spoken(parts: list[str], limit: int = MAX_SPOKEN_WORDS) -> list[str]:
+    """Keep the spoken answer short: first sentences only if too long, then a hard word cap."""
+    parts = [p.strip() for p in parts]
+    if word_count(*parts) > limit:
+        parts = [first_sentence(p) for p in parts]
+    if word_count(*parts) > limit:
+        kept, left = [], limit
+        for p in parts:
+            words = p.split()
+            if left <= 0:
+                kept.append("")
+                continue
+            kept.append(" ".join(words[:left]) + ("…" if len(words) > left else ""))
+            left -= len(words)
+        parts = kept
+    return parts
+
+
+def _quote_index_for(term: str, context: list[str], cands: tuple[Candidate, ...], default: int) -> int:
+    for c in reversed(cands):
+        if c.term.lower() == term.lower():
+            return c.index
+    for i in range(len(context) - 1, -1, -1):
+        if term and present_in(context[i], term):
+            return i
+    return default
+
+
+def choose_response(choices: list[str], req: ExplainRequest, context: list[str], cands: tuple[Candidate, ...]) -> ExplainResponse:
+    prompt = messages.say(messages.CHOOSE, req.explain_lang, req.question_lang)
+    index = _quote_index_for(choices[0], context, cands, len(context) - 1) if choices else len(context) - 1
+    return ExplainResponse(
+        status="choose",
+        choices=choices,
+        quoted_sentence=context[index],
+        speak=f"{prompt} {', '.join(choices)}",
+    )
+
+
+def not_in_content(req: ExplainRequest) -> ExplainResponse:
+    return ExplainResponse(status="not_in_content", speak=messages.say(messages.NOT_IN_CONTENT, req.explain_lang, req.question_lang))
+
+
+def valid_choices(proposed: list[str], found: Anchor, context: list[str]) -> list[str]:
+    """Choices must be terms really in view: model picks that appear in the context, topped up
+    with the most recent candidates."""
+    joined = " ".join(context)
+    picked: list[str] = []
+    for term in [*proposed, *found.choices]:
+        term = term.strip()
+        if term and term.lower() not in (p.lower() for p in picked) and present_in(joined, term):
+            picked.append(term)
+    return picked[:MAX_CHOICES]
+
+
+def shape_answer(out: ExplainOut, found: Anchor, req: ExplainRequest, context: list[str]) -> ExplainResponse:
+    term = found.term or out.term.strip() or out.english_term.strip()
+    english_term = out.english_term.strip() or term
+    meaning, why_here, example = fit_spoken([out.meaning, out.why_here, out.example])
+    if not meaning:
+        raise ApiError("model_error", "The explainer gave an empty answer. Please try again.", 502)
+    if english_term and english_term.lower() not in meaning.lower():
+        meaning = f"{english_term}: {meaning}"
+    if found.kind == "term":
+        index = found.quote_index
+    elif 0 <= out.quote_n < len(context):
+        index = out.quote_n
+    else:
+        index = _quote_index_for(term, context, found.candidates, len(context) - 1)
+    known_topic = topic_for(english_term) if english_term else "general"
+    if known_topic == "general":
+        known_topic = topic_for(term)
+    topic = known_topic if known_topic != "general" else out.topic
+    return ExplainResponse(
+        status="answer",
+        term=term,
+        meaning=meaning,
+        why_here=why_here,
+        example=example,
+        english_term=english_term,
+        quoted_sentence=context[index],
+        general_knowledge=out.general_knowledge,
+        speak=" ".join(p for p in (meaning, why_here, example) if p),
+        topic=topic_label(topic),
+    )
+
+
+async def explain(req: ExplainRequest, llm: LLM | None) -> ExplainResponse:
+    context = [s for s in req.context if s][-3:]
+    if not context:
+        raise ApiError("no_context", "No content sentence was sent with the question.", 422)
+    if not req.question:
+        raise ApiError("empty_question", "Didn't catch that. Try again, or type it.", 422)
+
+    found = anchor(req.question, context, list(req.hard_terms))
+    if found.kind == "choose":  # ambiguous "this": no model needed
+        return choose_response(list(found.choices), req, context, found.candidates)
+    if llm is None:
+        raise key_not_set("GEMINI_API_KEY")
+
+    system, prompt = explain_prompt(
+        question=req.question,
+        question_lang=req.question_lang,
+        explain_lang=req.explain_lang,
+        context=context,
+        hard_terms=list(req.hard_terms),
+        stuck_topics=list(req.stuck_topics),
+        candidates=list(found.choices),
+        term=found.term,
+        term_index=found.quote_index,
+        simpler=req.simpler,
+    )
+    out = await llm.generate(system, prompt, ExplainOut)
+
+    if out.status == "not_in_content":
+        return not_in_content(req)
+    if out.status == "choose":
+        choices = valid_choices([found.term, *out.choices] if found.term else out.choices, found, context)
+        return choose_response(choices, req, context, found.candidates) if choices else not_in_content(req)
+    return shape_answer(out, found, req, context)

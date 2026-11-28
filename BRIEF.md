@@ -74,7 +74,7 @@ under ~20 s with an Indian example and the English term; see the note pinned at 
 "theek hai" and reading resumes; complete one spoken recheck. Then the same once in English and
 once in Tamil (ta-IN). `docker compose up` on a clean machine with no .env shows the home screen.
 
-## Also deliver (in this repo, by the morning of 30 Nov)
+## Also deliver (in this repo, by 29 Nov, 4 pm IST)
 - `README.md`: what it is, the theme, `docker compose up`, `.env.example`, how to get a Gemini key,
   browser support (Chrome), the voice checklist, and third-party dependencies with cost and risk.
 - `docs/demo-video.md`: a 3-minute shot list and script for the YouTube demo (live voice shown).

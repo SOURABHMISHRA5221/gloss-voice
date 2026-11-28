@@ -25,7 +25,13 @@
       "Bash(git diff*)",
       "Bash(git log*)",
       "Bash(git add *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Bash(git merge --no-ff worktree-*)",
+      "Bash(git merge main)",
+      "Bash(tools/launch.sh)"
     ]
+  },
+  "worktree": {
+    "baseRef": "head"
   }
 }

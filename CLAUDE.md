@@ -1,8 +1,9 @@
 # Gloss Voice (Wispr "Build for Bharat", Round 2)
 
 Voice-first prototype for India, theme **Inclusive education**. Deadline for the whole submission:
-**30 Nov 2026, 11:59 pm IST** (everything must be ready by the morning
-of 30 Nov). One core flow that works end to end, not a full product. Product brief: `BRIEF.md`.
+**30 Nov 2026, 11:59 pm IST**, but **the working build,
+README, demo script and deck text must be ready by 29 Nov, 4 pm IST** (he records and submits that
+evening). Build the core flow first; cut polish, never the flow. One core flow that works end to end, not a full product. Product brief: `BRIEF.md`.
 
 ## Hard rules from the organisers (a submission that breaks one fails)
 - **Written during the hackathon.** Write every file fresh in this repo. Never copy code, prompts or
@@ -42,6 +43,11 @@ of 30 Nov). One core flow that works end to end, not a full product. Product bri
 - Storage: notes and "where I get stuck" counts in the browser's localStorage. No accounts.
   Audio is never recorded to disk or sent to the server; only the recognised text is.
 - Tests: pytest for the API (with the model call faked); a quick manual voice checklist in the README.
+
+## Parallel streams
+Four streams build in their own git worktrees (v-core, v-web, v-wispr, v-docs) and an integrator
+merges them; see `CONTRACT.md` (API, file ownership) and `briefs/`. Stay inside your files; ask the
+integrator for any contract change. `.env` is copied into each worktree; never print or commit it.
 
 ## Working agreement
 - Plan first (`plan-reviewer`-style self check is fine), build the core flow end to end before any

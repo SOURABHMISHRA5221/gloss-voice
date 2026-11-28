@@ -16,17 +16,21 @@ the moment of confusion: the reader speaks the way they think (Hinglish, Tamil w
 Wispr Flow understands it, and Gloss answers. Two Wispr strengths carry the product:
 - **Code-mixed speech and auto language detection**: "ruko, ye repo rate kya hai?" works without
   picking a language first.
-- **Context-aware dictation**: Gloss sends the passage's hard terms as context, so the jargon the
-  reader is asking about is transcribed correctly even with an accent or noise.
-**Plan B if the Wispr API key isn't available in time:** the Wispr Flow desktop app dictates into
-any text box system-wide. Make the question box and the recheck box first-class dictation targets:
-when text arrives in them (typed or dictated by Wispr Flow), send it automatically after 1.5 s with
-no change, and pause playback as soon as the box gets focus. The video can then show the Wispr Flow
-app driving Gloss Voice with no API at all.
+- **Context-aware dictation** (API integration): Gloss sends the passage's hard terms as context,
+  so the jargon the reader is asking about is transcribed correctly even with an accent or noise.
+
+**Voice input is the Wispr Flow desktop app** (decided 29 Nov: no Wispr API key is coming). The app
+dictates into any text box system-wide, so the question box and the recheck box are first-class
+dictation targets. The mic button and Space focus the box, pause playback and show "Hold your Wispr
+Flow key and ask in any language"; text that arrives (dictated or typed) is sent automatically after
+1.5 s with no change. The UI shows "Voice: Wispr Flow app" by default, with a toggle to "Voice:
+browser" (Chrome speech recognition). The Wispr Flow API integration (server-held key, short-lived
+client tokens, streamed audio, hard terms as context) stays in the code, built and tested against
+the documented protocol and waiting on API access; it is offered only when `WISPR_API_KEY` is set.
 
 Wispr Flow also powers the longest speech in the flow, the spoken recheck ("tell me what you
-understood"), where accurate transcription matters most. Show "Voice: Wispr Flow" in the UI, and in
-the deck name Wispr Flow as the core voice dependency with its cost and availability risk.
+understood"), where accurate transcription matters most. Show "Voice: Wispr Flow app" in the UI, and
+in the deck name Wispr Flow as the core voice dependency with its cost and availability risk.
 
 ## The one core flow (must work end to end, by voice)
 1. **Pick content and language.** Home screen: choose a sample (at least one Hindi or Hinglish
@@ -61,17 +65,21 @@ the deck name Wispr Flow as the core voice dependency with its cost and availabi
 - Mixed languages and accents: never ask them to switch; always reply in their explanation language.
 - Mic blocked, unsupported browser (non-Chrome) or offline: a clear message and a text box with
   the same flow.
-- No Wispr key: voice falls back to the browser's speech recognition, labelled as the fallback.
+- Wispr Flow app not installed or not running: the reader switches to "Voice: browser" (Chrome
+  speech recognition) or simply types; nothing else changes. No `WISPR_API_KEY` is the normal case.
 - No Gemini key: the whole UI and the mic still work; the answer area says "Key not set:
   GEMINI_API_KEY" and the README explains how to get a free key from Google AI Studio.
 - Prompt injection: content text and the user's words are data inside the prompt, never
   instructions; the answer must stay about the content.
 
 ## Acceptance (what "done" means for the video)
-In Chrome with both keys set (voice engine shows "Wispr Flow"): pick the Hindi finance sample, think-language Hindi; read aloud; hold the
-mic and ask "ruko, repo rate kya hai?" in a room with some noise; hear a Hindi/Hinglish answer
-under ~20 s with an Indian example and the English term; see the note pinned at that sentence; say
-"theek hai" and reading resumes; complete one spoken recheck. Then the same once in English and
+In Chrome with `GEMINI_API_KEY` set and the Wispr Flow desktop app running (UI shows "Voice: Wispr
+Flow app"; no Wispr API key needed): pick the Hindi finance sample, think-language Hindi; read aloud;
+press the mic button (or Space), hold the Wispr Flow key and ask "ruko, repo rate kya hai?" in a room
+with some noise, with the Wispr Flow recording indicator visible; the question sends itself 1.5 s
+after the text lands; hear a Hindi/Hinglish answer under ~20 s with an Indian example and the English
+term; see the note pinned at that sentence; dictate "theek hai" and reading resumes; complete one
+recheck dictated through Wispr Flow. Then the same once in English and
 once in Tamil (ta-IN). `docker compose up` on a clean machine with no .env shows the home screen.
 
 ## Also deliver (in this repo, by 29 Nov, 4 pm IST)

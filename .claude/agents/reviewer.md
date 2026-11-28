@@ -18,14 +18,19 @@ Check, with evidence for each:
    language choice, anchoring to the current sentence, ambiguous-term choices, the three-part answer
    with the English term and the quoted sentence, the note, resume words, "Simpler", the recheck
    with no score or right/wrong wording, the hint cap. Read the front-end code for the voice parts
-   (push-to-talk, pause on talk, lang per choice, speechSynthesis voice match, text fallbacks).
+   (Wispr Flow app mode: mic button and Space focus the box, pause playback, show the hold-the-key
+   hint, auto-send after 1.5 s for questions and the recheck; browser toggle: push-to-talk, lang per
+   choice; speechSynthesis voice match; text fallbacks).
 3. **Failure handling** from BRIEF.md: noise, mixed languages, mic blocked, non-Chrome, offline,
    no key, prompt injection in content and in speech.
 4. **Deliverables:** README sections, docs/demo-video.md under 3 minutes, docs/deck.md covers the
    four required topics including dependencies with cost and availability risks.
-5. **Wispr Flow:** with `WISPR_API_KEY` set the voice engine is Wispr Flow (key only on the server,
-   short-lived client tokens to the browser, passage terms sent as context as its docs allow); with
-   no key the browser fallback works and is labelled; the dictation box auto-sends for Plan B.
+5. **Wispr Flow:** the default mode is "Voice: Wispr Flow app" (the desktop app dictates into the
+   boxes; no key needed) and "Voice: browser" is a working toggle. The Wispr API engine is offered
+   only when `WISPR_API_KEY` is set, and then keeps the key only on the server, gives short-lived
+   client tokens to the browser and sends passage terms as context as its docs allow. The acceptance
+   run does NOT need a Wispr API key. README, demo script and deck describe the app as the voice
+   layer and the API as "built and tested against the documented protocol, waiting on API access".
 6. **Privacy:** no audio stored or sent; only recognised text reaches the server; nothing logged
    that identifies a person.
 Return SHIP or FIX with a numbered list, each item with the file and the exact problem.

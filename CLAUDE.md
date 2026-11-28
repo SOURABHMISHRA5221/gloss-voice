@@ -22,7 +22,10 @@ ready by 29 Nov, 4 pm IST** (the demo is recorded and submitted that evening). B
 ## Stack (keep it small)
 - One Docker Compose service: Python 3.12 + FastAPI serving the API and a plain HTML/CSS/JS front
   end (no frontend build step). Port 8000.
-- **Speech in: Wispr Flow is the primary voice engine** (this is Wispr's hackathon). Use the Wispr
+- **Speech in: the Wispr Flow desktop app is the primary voice input** (decided 29 Nov: no Wispr API
+  key is coming). It dictates into the question and recheck boxes, which auto-send after 1.5 s. The
+  UI shows "Voice: Wispr Flow app" by default and offers "Voice: browser" as a toggle.
+- **Wispr Flow API (built, waiting on access; offered only when `WISPR_API_KEY` is set).** It uses the Wispr
   Flow API (docs: https://api-docs.wisprflow.ai/llms.txt; read the Quickstart, WebSocket, client-side
   auth and Request Schema pages before coding). The key stays on the server (`WISPR_API_KEY`); the
   browser gets short-lived client tokens from our backend and streams mic audio to Wispr's WebSocket.
@@ -30,9 +33,9 @@ ready by 29 Nov, 4 pm IST** (the demo is recorded and submitted that evening). B
   context or dictionary the Request Schema allows, so jargon like "repo rate" or "expense ratio" is
   recognised inside Hindi or Tamil speech. Wispr's automatic language detection and mid-sentence
   switching are the point: don't force one language.
-- **Fallback with no Wispr key:** the browser's Web Speech API (`SpeechRecognition`, Chrome) with
-  `lang` from the user's choice (hi-IN, ta-IN, mr-IN, bn-IN, en-IN), so `docker compose up` works with
-  no keys. The UI shows which engine is live ("Voice: Wispr Flow" or "Voice: browser fallback").
+- **Browser speech (toggle):** the browser's Web Speech API (`SpeechRecognition`, Chrome) with
+  `lang` from the user's choice (hi-IN, ta-IN, mr-IN, bn-IN, en-IN), labelled "Voice: browser". With no
+  keys at all, `docker compose up` still works: Wispr Flow app mode and typing need no key.
 - If any Wispr detail can't be confirmed from its docs (audio format, auth, context fields), write
   the open question in docs/STATUS.md, build behind a clean `SpeechEngine` interface, and keep the
   fallback working; never guess an endpoint silently.

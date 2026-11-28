@@ -14,10 +14,15 @@ FIX items back to the owning stream, until SHIP.
 | v-web   | 1 pm   | **merged** (a95c65e → ab7ac0d). FIX sent: per-part general-knowledge label |
 | v-wispr | 1 pm   | **merged** (9697a52 → 341b068) |
 
+## Voice decision (29 Nov): Wispr Flow desktop app is the primary voice input
+- No Wispr API key is coming. Default mode "Voice: Wispr Flow app" (the app dictates into the
+  question and recheck boxes, which auto-send after 1.5 s); "Voice: browser" toggle; the Wispr API
+  engine is offered only when WISPR_API_KEY is set. BRIEF.md acceptance, CLAUDE.md, CONTRACT.md and
+  the reviewer are updated. v-web (modes) and v-docs (README, video, deck) are implementing it.
+
 ## Risks to clear before recording
-- **Wispr Flow has never been called live:** there's no key here yet. The acceptance run needs "Voice: Wispr Flow",
-  so the first run with a real key must follow "First live run" at the top of docs/wispr.md (7 steps,
-  about 5 minutes). The browser fallback covers the demo if Wispr fails.
+- The Wispr Flow app must be installed and signed in on the recording machine, with its recording
+  indicator visible in the video.
 - The token route has no Origin check. That's acceptable for a localhost prototype; it's in docs/wispr.md.
 
 ## What works (on main, checked by the integrator)
@@ -39,7 +44,7 @@ FIX items back to the owning stream, until SHIP.
 - `static/` deleted (Sourabh's call). CLAUDE.md made generic; settings.json uses home-relative paths.
 
 ## Next
-- Reviewer round 2 on main.
+- Reviewer round 3 on main after the voice-mode change lands (round 2 was stopped as stale).
 - Public-repo prep (Sourabh's request, not pushed): rewrite author and committer on every commit to
   his GitHub noreply address, keeping dates, after the last stream merge. Waiting on: the real noreply
   address, and whether old file contents (flight time, other project names, home paths) are also

@@ -36,13 +36,16 @@ of what people say beyond the request id.
 
 ## Front-end speech interface (`web/speech/engine.js`)
 export interface SpeechEngine {
-  name: "wispr" | "browser" | "text";
+  name: "wispr-app" | "wispr" | "browser" | "text";
   start({lang, contextTerms}): void;      // push-to-talk pressed
   stop(): Promise<{text, lang, confidence}>; // released; confidence 0..1 or null
   available(): Promise<boolean>;
 }
-`web/speech/browser.js` (v-web), `web/speech/wispr.js` (v-wispr), `web/speech/pick.js` chooses
-wispr if /api/health says wispr:true and it starts, else browser, else text. Speech out:
+`web/speech/browser.js` (v-web), `web/speech/wispr.js` (v-wispr), `web/speech/pick.js` (v-web).
+Modes (decided 29 Nov, no Wispr API key): default "wispr-app" ("Voice: Wispr Flow app": mic and Space
+focus the question or recheck box, pause playback, show "Hold your Wispr Flow key and ask in any
+language"; autosend.js sends 1.5 s after text stops changing). Toggle "browser" ("Voice: browser").
+"wispr" (API engine) is offered only when /api/health says wispr:true. The choice is per-browser. Speech out:
 `web/speech/say.js` (v-web) using speechSynthesis with a voice matching explain_lang.
 
 ## Ownership

@@ -160,6 +160,14 @@ def test_only_last_three_context_sentences_are_used():
     assert "old one" not in llm.calls[0][1]
 
 
+def test_long_context_is_trimmed_not_rejected():
+    llm = FakeLLM(answer())
+    r = post(llm, context=[f"old sentence {i}." for i in range(20)] + CONTEXT)
+    assert r.status_code == 200
+    assert r.json()["quoted_sentence"] == CONTEXT[1]
+    assert "old sentence" not in llm.calls[0][1]
+
+
 def test_empty_question_and_context():
     client = make_client(FakeLLM())
     r = client.post("/api/explain", json=body(question="   "))

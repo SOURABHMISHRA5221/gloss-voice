@@ -5,6 +5,8 @@ answer about *that* sentence in under 20 seconds.**
 
 Built for Wispr's *Build for Bharat* hackathon, Round 2. Theme: **Inclusive education**.
 
+**Live demo:** link coming.
+
 ## What it is
 
 Millions of students in India learn from content that isn't in the language they think in, or that
@@ -54,6 +56,10 @@ Open **http://localhost:8000** in **desktop Chrome**. The home screen loads with
 keys**. Without keys, everything that needs one says so in the UI ("Key not set: GEMINI_API_KEY")
 instead of failing.
 
+The public live demo runs the same container on Google Cloud Run; the maintainer deploys it with
+`tools/deploy.sh`. Because it uses our Gemini key, it has the usage limits listed under
+[Keys](#keys).
+
 ## Set up Wispr Flow (the voice layer)
 
 1. Download Wispr Flow from [wisprflow.ai](https://wisprflow.ai) and install it. It runs on macOS 12
@@ -101,6 +107,8 @@ Leave a line as the placeholder (or empty) and the app treats that key as not se
 |---|---|---|
 | `GEMINI_API_KEY` | Answers and rechecks (Google Gemini). **The only key the demo needs.** | UI and voice work; the answer area shows "Key not set: GEMINI_API_KEY" |
 | `GEMINI_MODEL` | Which Gemini model to use | Default from `.env.example` |
+| `GEMINI_DAILY_CAP` | Most Gemini calls (questions plus rechecks) the server makes per day. Past it, people see a friendly "Gloss is busy right now, please try again later" | Default 2000 |
+| (built in, not a setting) | Questions and rechecks are limited to 20 a minute per client IP address; past that, a friendly busy message asks you to wait a moment | Always on |
 | `WISPR_API_KEY` | Optional. Turns on the Wispr Flow API engine | The normal case: voice is the Wispr Flow app or the browser |
 | `WISPR_API_BASE`, `WISPR_TOKEN_SECONDS` | Wispr API endpoint and client-token lifetime | Sensible defaults |
 
@@ -172,6 +180,9 @@ signed in. No Wispr API key is needed. The header should say **"Voice: Wispr Flo
 - **"Key not set: GEMINI_API_KEY" in the answer area:** expected with no Gemini key. The API answers
   HTTP 503 with `{"error": "...", "code": "key_not_set"}` and the UI shows the message instead of
   crashing. Add the key to `.env` and restart with `docker compose up --build`.
+- **"Gloss is busy right now":** either more than 20 questions a minute came from your IP address
+  (wait a moment), or the server reached its daily Gemini cap (`GEMINI_DAILY_CAP`, default 2000;
+  it resets each day). On your own copy, raise the cap in `.env`.
 - **Nothing appears when you hold the Wispr Flow key:** check the Wispr Flow app is running and
   signed in, has the microphone and other permissions it asked for during setup, and that the Gloss question box
   has focus (press the mic button or Space first). Wispr Flow needs an internet connection.

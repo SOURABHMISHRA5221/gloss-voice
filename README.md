@@ -96,15 +96,10 @@ cp .env.example .env    # then fill in the values; .env is git-ignored, never co
 docker compose up --build
 ```
 
-Your `.env` then looks like this, with your own keys in place of the placeholders:
-
-```bash
-# GEMINI_API_KEY: see .env.example
-GEMINI_MODEL=gemini-3.5-flash-lite
-# WISPR_API_KEY: see .env.example
-```
-
-Leave a line as the placeholder (or empty) and the app treats that key as not set.
+In your `.env`, replace the placeholder on the `GEMINI_API_KEY` line with your own Gemini key.
+That's the only key the demo needs. Leave the `WISPR_API_KEY` line as it is unless you have Wispr
+API access, and leave `GEMINI_MODEL` at its default (`gemini-3.5-flash-lite`). A line left as the
+placeholder (or empty) is treated as not set.
 `.env.example` is the source of truth for variable names.
 
 | Variable | What it does | Without it |

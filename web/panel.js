@@ -1,0 +1,166 @@
+// The answer panel's states: idle, listening, thinking, message, key not set, choices, answer,
+// recheck, recheck reply; plus the one-per-section hint chip. Text always goes in as text nodes.
+
+import { clear, h } from "./dom.js";
+
+// Replaces the panel's content. Empty slots (null/false) are dropped: native append() would
+// otherwise print them as the text "null".
+function setState(panel, state, ...children) {
+  clear(panel).dataset.state = state;
+  document.body.classList.toggle("sheet-open", state !== "idle");
+  panel.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
+  return panel;
+}
+
+function actions(...buttons) {
+  return h("div", { class: "actions" }, buttons.filter(Boolean));
+}
+
+function button(label, onclick, kind = "ghost") {
+  return h("button", { type: "button", class: `btn ${kind}`, onclick }, label);
+}
+
+export function showIdle(panel) {
+  setState(panel, "idle", 
+    h("p", { class: "panel-kicker" }, "Stuck on something?"),
+    h("p", { class: "idle-text" }, "Hold the mic (or Space) and ask the way you talk."),
+    h("ul", { class: "examples", "aria-label": "Things you can say" }, [
+      h("li", { lang: "hi-Latn" }, "“ruko, ye repo rate kya hai?”"),
+      h("li", { lang: "ta" }, "“இது என்ன, expense ratio?”"),
+      h("li", {}, "“Wait, what does this mean?”"),
+    ]),
+  );
+}
+
+export function showListening(panel, interim = "") {
+  setState(panel, "listening", 
+    h("p", { class: "panel-kicker" }, "Listening"),
+    h("p", { class: "live-text" }, h("span", { class: "wave", "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("i")), interim || "Go ahead, I'm listening…"),
+  );
+}
+
+export function updateListening(panel, interim) {
+  const el = panel.querySelector(".live-text");
+  if (el && interim) el.lastChild.textContent = interim;
+}
+
+export function showThinking(panel, heard) {
+  setState(panel, "thinking", 
+    heard ? h("p", { class: "heard" }, h("span", { class: "heard-label" }, "You asked"), h("span", {}, `“${heard}”`)) : null,
+    h("p", { class: "thinking" }, h("span", { class: "dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")), "Thinking…"),
+  );
+}
+
+export function showMessage(panel, text, { kind = "info", lang, buttons = [] } = {}) {
+  setState(panel, kind, h("p", { class: kind === "error" ? "error-text" : "message", lang }, text), actions(...buttons));
+}
+
+export function showKeyNotSet(panel, keyName, onBack) {
+  setState(panel, "error", 
+    h("p", { class: "panel-kicker" }, "Answers are off"),
+    h("p", { class: "key-missing" }, `Key not set: ${keyName}`),
+    h("p", { class: "message" }, "Reading, voice and notes still work. Add the key to .env and restart; the README shows how to get a free key from Google AI Studio."),
+    actions(button("Back to reading", onBack)),
+  );
+}
+
+export function showChoices(panel, { prompt, lang, heard, choices, onPick, onCancel }) {
+  setState(panel, "choices", 
+    heard ? h("p", { class: "heard" }, h("span", { class: "heard-label" }, "You asked"), h("span", {}, `“${heard}”`)) : null,
+    h("p", { class: "choose-prompt", lang }, prompt),
+    h("div", { class: "choice-row", role: "group", "aria-label": prompt }, choices.map((c) => button(c, () => onPick(c), "choice"))),
+    actions(button("None of these", onCancel)),
+  );
+}
+
+function part(label, text, cls, lang) {
+  if (!text) return null;
+  return h("div", { class: `part ${cls}` }, h("p", { class: "part-label" }, label), h("p", { class: "part-text", lang }, text));
+}
+
+export function showAnswer(panel, answer, { lang, contentLang, simpler, sayHint, onResume, onSimpler, onReplay }) {
+  const english = answer.english_term && answer.english_term.toLowerCase() !== (answer.term || "").toLowerCase() ? answer.english_term : null;
+  setState(panel, "answer", 
+    h(
+      "header",
+      { class: "answer-head" },
+      h("p", { class: "panel-kicker" }, simpler ? "Said more simply" : answer.status === "not_in_content" ? "Not in this text" : "You asked about"),
+      h("h2", { class: "answer-term", lang }, answer.term || answer.english_term || "Answer", english ? h("span", { class: "english-term", lang: "en" }, english) : null),
+      answer.general_knowledge
+        ? h("p", { class: "gk", title: "Not from the text you're reading" }, "General knowledge · not from the text")
+        : null,
+    ),
+    part("What it means", answer.meaning, "part-meaning", lang),
+    part("Why it matters here", answer.why_here, "part-why", lang),
+    part("An example from home", answer.example, "part-example", lang),
+    answer.quoted_sentence
+      ? h("figure", { class: "quote" }, h("figcaption", {}, "From the text"), h("blockquote", { lang: contentLang }, answer.quoted_sentence))
+      : null,
+    actions(button("Got it, continue", onResume, "primary"), button("Simpler", onSimpler), button("Hear again", onReplay, "quiet")),
+    h("p", { class: "say-hint", lang }, sayHint),
+  );
+}
+
+export function showRecheck(panel, { prompt, lang, onSubmit, onSkip }) {
+  const input = h("textarea", {
+    id: "recheck-input",
+    rows: "3",
+    maxlength: "1500",
+    placeholder: "Hold the mic and say it, or type / dictate here",
+    "aria-label": "What you understood",
+  });
+  const form = h(
+    "form",
+    {
+      class: "recheck-form",
+      onsubmit: (e) => {
+        e.preventDefault();
+        onSubmit(input.value);
+      },
+    },
+    input,
+    actions(h("button", { type: "submit", class: "btn primary" }, "Send"), button("Skip", onSkip)),
+  );
+  setState(panel, "recheck", 
+    h("p", { class: "panel-kicker" }, "Quick recheck · no score"),
+    h("h2", { class: "recheck-prompt", lang }, prompt),
+    form,
+  );
+  return input;
+}
+
+export function showRecheckReply(panel, reply, { lang, contentLang, onContinue }) {
+  const caught = reply.caught || [];
+  const also = reply.also_says || [];
+  const differently = reply.differently || [];
+  setState(panel, "recheck-reply", 
+    h("p", { class: "panel-kicker" }, "What you took away"),
+    caught.length
+      ? h("div", { class: "part part-caught" }, h("p", { class: "part-label" }, "You got"), h("ul", { lang }, caught.map((c) => h("li", {}, c))))
+      : null,
+    ...also.map((a) =>
+      h(
+        "figure",
+        { class: "quote" },
+        h("figcaption", {}, "The text also says"),
+        h("p", { class: "also-point", lang }, a.point),
+        a.quote ? h("blockquote", { lang: contentLang }, a.quote) : null,
+      ),
+    ),
+    differently.length
+      ? h("div", { class: "part part-diff" }, h("p", { class: "part-label" }, "You put it a little differently"), h("ul", { lang }, differently.map((d) => h("li", {}, d))))
+      : null,
+    !caught.length && !also.length && reply.speak ? h("p", { class: "message", lang }, reply.speak) : null,
+    actions(button("Continue reading", onContinue, "primary")),
+  );
+}
+
+export function renderHint(slot, { text, lang, onYes, onDismiss } = {}) {
+  clear(slot);
+  slot.hidden = !text;
+  if (!text) return;
+  slot.append(
+    h("button", { type: "button", class: "hint-yes", lang, onclick: onYes }, h("span", { class: "hint-spark", "aria-hidden": "true" }, "✦"), text),
+    h("button", { type: "button", class: "hint-x", "aria-label": "Dismiss hint", onclick: onDismiss }, "×"),
+  );
+}

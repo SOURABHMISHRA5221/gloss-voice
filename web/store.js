@@ -1,0 +1,79 @@
+// Notes, "where I get stuck" counts and preferences live only in this browser (localStorage).
+// Every access is guarded: private windows or blocked storage must not break the app.
+
+const KEYS = { notes: "gloss.notes.v1", stuck: "gloss.stuck.v1", prefs: "gloss.prefs.v1" };
+const MAX_NOTES = 300;
+const SUMMARY_CHARS = 160;
+
+function read(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function write(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage full or blocked: the session still works, it just won't persist.
+  }
+  return value;
+}
+
+export function loadPrefs() {
+  const p = read(KEYS.prefs, {});
+  return { thinkLang: p.thinkLang || "hi", explainMode: p.explainMode || "native", sampleId: p.sampleId || null };
+}
+
+export function savePrefs(prefs) {
+  return write(KEYS.prefs, prefs);
+}
+
+export function loadNotes(passageId) {
+  return read(KEYS.notes, []).filter((n) => n.passageId === passageId);
+}
+
+function summarize(text) {
+  const t = text || "";
+  return t.length > SUMMARY_CHARS ? `${t.slice(0, SUMMARY_CHARS - 1)}…` : t;
+}
+
+export function addNote({ passageId, sentenceIndex, sentenceId, term, meaning }) {
+  const note = { passageId, sentenceIndex, sentenceId, term, summary: summarize(meaning), at: Date.now() };
+  const others = read(KEYS.notes, []).filter(
+    (n) => !(n.passageId === passageId && n.sentenceIndex === sentenceIndex && n.term === term),
+  );
+  write(KEYS.notes, [...others, note].slice(-MAX_NOTES));
+  return loadNotes(passageId);
+}
+
+// Shape: { topics: {topic: count}, terms: {term: {count, topic}} }
+export function loadStuck() {
+  const s = read(KEYS.stuck, {});
+  return { topics: s.topics || {}, terms: s.terms || {} };
+}
+
+export function bumpStuck(topic, term) {
+  const s = loadStuck();
+  const key = (term || "").toLowerCase().trim();
+  const t = (topic || term || "other").trim();
+  const prev = s.terms[key] || { count: 0, topic: t };
+  return write(KEYS.stuck, {
+    topics: { ...s.topics, [t]: (s.topics[t] || 0) + 1 },
+    terms: key ? { ...s.terms, [key]: { count: prev.count + 1, topic: t } } : s.terms,
+  });
+}
+
+export function topStuckTopics(stuck, n = 5) {
+  return Object.entries(stuck.topics)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+    .map(([topic]) => topic);
+}
+
+export function stuckTerms(stuck) {
+  return Object.keys(stuck.terms);
+}

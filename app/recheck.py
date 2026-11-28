@@ -15,7 +15,8 @@ MAX_SPOKEN_WORDS = 70
 JUDGEMENT = re.compile(
     r"\b(scor(e|es|ed|ing)|marks?|grades?|graded|percent(age)?|wrong|incorrect|correct(ly)?|right answer)\b"
     r"|\d+\s*(/|out of)\s*\d+|गलत|ग़लत|सही|अंक|नंबर|प्रतिशत|galat|sahi"
-    r"|தவறு|சரியான|மதிப்பெண்|चूक|बरोबर|गुण|ভুল|সঠিক|নম্বর",
+    r"|தவறு|சரியான|மதிப்பெண்|चूक|बरोबर|गुण|ভুল|সঠিক|নম্বর"
+    r"|మార్కు|తప్పు|సరైన|సరిగ్గా|శాతం|స్కోర్",
     re.IGNORECASE,
 )
 

@@ -6,7 +6,8 @@ from functools import lru_cache
 
 from app.lexicon import LEXICON, Term
 
-# Letters of Indian scripts (Devanagari through Malayalam) plus word characters.
+# Letters of Indian scripts plus word characters. U+0900-U+0DFF runs from Devanagari to Sinhala,
+# so it covers Bengali, Tamil, Telugu (U+0C00-U+0C7F), Kannada and Malayalam too.
 _WORD_CHARS = r"\wऀ-෿"
 _INDIC = re.compile(r"[ऀ-෿]")
 _SENTENCE_END = re.compile(r"(?<=[.!?।॥])\s+")

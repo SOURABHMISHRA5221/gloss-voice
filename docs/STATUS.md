@@ -84,3 +84,6 @@ Deployments). Nothing is pushed; Sourabh pushes.
   https://gloss-voice-ken6podolq-el.a.run.app). Live check: health ok with gemini:true, home page,
   4 samples, security headers, and one Hindi explain ("ruko, repo rate kya hai?") answered in Hindi
   with the English term, a why-here line and an everyday example.
+- 29 Nov 12:33 IST, commit e7cadbf: https://gloss-voice-1039654112969.asia-south1.run.app
+  Brand restyle and the English lecture sample. Live check: health ok (gemini:true), 5 samples with
+  the lecture first, mascot and Gloss fonts loaded, white paper, no old navy or mustard styles.

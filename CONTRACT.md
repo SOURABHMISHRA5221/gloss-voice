@@ -95,12 +95,23 @@ is marked if it's a server gap and not marked "Knew this", or if marked "This is
 "<name>'s map" panel shows domain dot clusters (known / gap / moved this session). Hints use the
 persona's gaps plus past questions. The answer card follows BRAND.md's note card ("Analogy · cricket").
 
+## Landing page (29 Nov)
+Routes (v-core): GET "/" serves web/landing.html (the landing); GET "/app" serves web/index.html (the
+current home/setup and reader, every behaviour unchanged, including ?mock=1); "/app/" redirects to
+"/app". If web/landing.html is missing, "/" serves web/index.html as before. Static files keep their
+paths (/styles.css, /app.js, /landing/...); the app's relative URLs resolve from "/app".
+Files: web/landing.html, web/landing.css, web/landing.js and web/landing/ (images) belong to v-wispr.
+web/index.html and the app's files stay v-web's. Copy: docs/landing-copy.md (v-docs).
+Truth rule: every claim on the landing matches what the app does today, or what Wispr's own docs say
+about Wispr Flow (cited in docs/landing-copy.md). No Wispr logo; name in text only. Screenshots are
+real captures of /app (Playwright), never mock-ups.
+
 ## Ownership
 v-core: app/ except app/wispr.py, tests/ except tests/test_wispr.py and tests/js/, Dockerfile,
   docker-compose.yml, .env.example, samples/ format loader.
 v-web: web/ except web/speech/wispr.js, web/speech/wispr-worklet.js, web/speech/autosend.js;
   tests/web/ (`node --test tests/web/`).
-v-wispr: app/wispr.py (defines `router`; main.py auto-mounts it), web/speech/wispr.js,
+v-wispr: web/landing.html, web/landing.css, web/landing.js, web/landing/; app/wispr.py (defines `router`; main.py auto-mounts it), web/speech/wispr.js,
   web/speech/wispr-worklet.js, web/speech/autosend.js (Plan B auto-send; v-web calls it in one line),
   tests/test_wispr.py, tests/js/*.test.mjs (`node --test tests/js/*.test.mjs`), docs/wispr.md.
   Settings come from request.app.state.settings (v-core's Settings), not separate env parsing.

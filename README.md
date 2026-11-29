@@ -53,9 +53,11 @@ You need Docker. Nothing else.
 docker compose up --build
 ```
 
-Open **http://localhost:8000** in **desktop Chrome**. The home screen loads with **no `.env` and no
-keys**. Without keys, everything that needs one says so in the UI ("Key not set: GEMINI_API_KEY")
-instead of failing.
+Open **http://localhost:8000** in **desktop Chrome** for the landing page, and
+**http://localhost:8000/app** for the app itself (the home screen, the reader, the "Voice: Wispr Flow
+app" label). Both load with **no `.env` and no keys**. Without keys, everything that needs one says
+so in the app ("Key not set: GEMINI_API_KEY") instead of failing. On the live demo, the app is at
+the same `/app` path.
 
 The public live demo runs the same container on Google Cloud Run; the maintainer deploys it with
 `tools/deploy.sh`. Because it uses our Gemini key, it has the usage limits listed under
@@ -148,8 +150,8 @@ the **View as** control (on the home screen and in the reader) switches between 
 
 - **Asha · commerce student** (thinks in Hindi; examples as cricket analogies) knows the textbook
   RBI terms but not how loans reset.
-- **Ravi · software engineer** (Telugu; software analogies) knows funds and how his home loan
-  follows the repo rate, but not how the RBI sets it.
+- **Ravi · software engineer** (Telugu; software analogies) knows funds, home loans, EMIs and the
+  repo rate itself, but not how the RBI sets it or how a change reaches his loan.
 - **Meena · first-time investor** (Tamil; running-a-household analogies) knows deposits and EMIs
   but is new to funds, home loans and policy rates.
 
@@ -162,7 +164,8 @@ samples.
 ## Manual voice checklist
 
 Run this in Chrome before a demo, with `GEMINI_API_KEY` set and the Wispr Flow app running and
-signed in. No Wispr API key is needed. The header should say **"Voice: Wispr Flow app"**.
+signed in. No Wispr API key is needed. Open **http://localhost:8000/app**; the header should say
+**"Voice: Wispr Flow app"**.
 
 1. Home: pick the Hindi sample, think-language Hindi, explanations in Hindi. The passage shows.
 2. In Wispr Flow, choose **Hinglish**.

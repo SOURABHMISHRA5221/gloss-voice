@@ -111,6 +111,9 @@ hasn't caught up."
 - Browser: plain HTML/JS, no build step.
 - Server: FastAPI in one Docker container. Sends the question, the current sentence plus two before
   it, and the section's hard terms to Gemini, which returns a structured three-part answer.
+- Only what you'd miss: a map of 48 finance concepts and three sample readers ("View as" Asha, Ravi
+  or Meena) decide which terms get marked, so the same passage looks different for each reader, and
+  examples come as analogies from the reader's world (cricket, software, running a household).
 - Speech out: the browser's own voices. Notes stay in the browser. No accounts.
 - Privacy: audio is never stored and never touches our server; only the recognised words do. Passage
   text and user speech are data in the prompt, never instructions.

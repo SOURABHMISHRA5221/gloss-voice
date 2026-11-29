@@ -23,7 +23,24 @@ function sentenceNodes(text, terms) {
   const usable = terms.filter((t) => t && t.length > 1).sort((a, b) => b.length - a.length);
   if (!usable.length) return [text];
   const re = new RegExp(`(${usable.map(escapeRe).join("|")})`, "giu");
-  return text.split(re).map((part, i) => (i % 2 === 1 ? h("span", { class: "term" }, part) : part));
+  // Every hard term is wrapped; applyMarks() decides which ones carry the visible mark.
+  const canonical = new Map(usable.map((t) => [t.toLowerCase(), t]));
+  return text
+    .split(re)
+    .map((part, i) => (i % 2 === 1 ? h("span", { class: "hard term", dataset: { term: canonical.get(part.toLowerCase()) || part } }, part) : part));
+}
+
+/** Marks only the terms `isMarked(term)` says are gaps (teal underline + dot). */
+export function applyMarks(container, isMarked) {
+  for (const el of container.querySelectorAll(".hard")) el.classList.toggle("term", Boolean(isMarked(el.dataset.term)));
+}
+
+/** The term the open note is about gets a soft accent-wash; null clears it. */
+export function setActiveTerm(container, term) {
+  const t = term ? term.toLowerCase() : null;
+  for (const el of container.querySelectorAll(".hard")) {
+    el.classList.toggle("term-active", Boolean(t) && el.dataset.term.toLowerCase() === t);
+  }
 }
 
 export function renderPassage(container, sample, flat, onSelect) {

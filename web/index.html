@@ -46,6 +46,7 @@
       </div>
 
       <div class="home-steps">
+        <div id="view-as-home" class="view-as" hidden></div>
         <fieldset class="step">
           <legend><span class="num" aria-hidden="true">1</span>Pick something to read</legend>
           <div id="sample-list" class="samples"></div>
@@ -78,6 +79,7 @@
       <div class="reader-grid">
         <article class="passage">
           <button id="back-btn" class="link-btn" type="button"><span aria-hidden="true">←</span> Choose another</button>
+          <div id="view-as-reader" class="view-as" hidden></div>
           <h1 id="passage-title" tabindex="-1"></h1>
           <p class="passage-help">The highlighted sentence is where you are. Tap any sentence to move there.</p>
           <div id="passage-body"></div>
@@ -89,6 +91,7 @@
             <h2 id="notes-heading" class="panel-title">Notes</h2>
             <ol id="notes-list" class="notes-list"></ol>
           </section>
+          <section id="map-panel" class="panel map-panel" aria-label="Knowledge map" hidden></section>
           <section class="panel" aria-labelledby="stuck-heading">
             <h2 id="stuck-heading" class="panel-title">Where you get stuck</h2>
             <ul id="stuck-list" class="stuck-list"></ul>

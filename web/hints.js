@@ -23,18 +23,21 @@ function related(term, askedTerms) {
  * @param {string[]} o.hardTerms     the current section's hard terms
  * @param {string[]} o.askedTerms    lower-case terms asked about before (any passage)
  * @param {string[]} o.notedHere     lower-case terms already answered in this passage
+ * @param {string[]} [o.gapTerms]    terms that are gaps for the chosen persona (marked in the text)
  * @returns {{term: string, index: number} | null}
  */
-export function findHint({ flat, current, hardTerms, askedTerms, notedHere }) {
-  if (!askedTerms.length || !hardTerms.length) return null;
+export function findHint({ flat, current, hardTerms, askedTerms, notedHere, gapTerms = [] }) {
+  if ((!askedTerms.length && !gapTerms.length) || !hardTerms.length) return null;
+  const gaps = gapTerms.map((g) => g.toLowerCase());
   const section = flat[current]?.sectionIndex;
   const upcoming = flat.filter((s) => s.sectionIndex === section && s.index >= current && s.index <= current + LOOKAHEAD);
-  for (const sentence of upcoming) {
-    const text = sentence.text.toLowerCase();
-    const term = hardTerms.find(
-      (t) => text.includes(t.toLowerCase()) && !notedHere.includes(t.toLowerCase()) && related(t, askedTerms),
-    );
-    if (term) return { term, index: sentence.index };
+  const inSentence = (sentence) => hardTerms.filter((t) => sentence.text.toLowerCase().includes(t.toLowerCase()) && !notedHere.includes(t.toLowerCase()));
+  // Past questions first (a related term), then the persona's gaps.
+  for (const test of [(t) => askedTerms.length && related(t, askedTerms), (t) => gaps.includes(t.toLowerCase())]) {
+    for (const sentence of upcoming) {
+      const term = inSentence(sentence).find(test);
+      if (term) return { term, index: sentence.index };
+    }
   }
   return null;
 }

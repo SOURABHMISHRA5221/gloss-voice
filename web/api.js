@@ -39,7 +39,10 @@ export function missingKeyName(error, fallback = "GEMINI_API_KEY") {
 export const api = {
   health: () => request("/api/health"),
   samples: () => request("/api/samples"),
-  sample: (id) => request(`/api/samples/${encodeURIComponent(id)}`),
+  sample: (id, persona) =>
+    request(`/api/samples/${encodeURIComponent(id)}${persona ? `?persona=${encodeURIComponent(persona)}` : ""}`),
+  personas: () => request("/api/personas"),
+  graph: () => request("/api/graph"),
   explain: (body) => request("/api/explain", body),
   recheck: (body) => request("/api/recheck", body),
 };

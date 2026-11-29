@@ -151,3 +151,6 @@ Deployments). Nothing is pushed; Sourabh pushes.
   web/landing.html was saved with mode 600, so the non-root container user couldn't read it (the
   server sent Content-Length 24574 and no body). Git doesn't track the mode, so the clean-tree check
   missed it. Fixed: files chmod a+r; deploy.sh now refuses unreadable app/web/brand/data/samples files.
+- 29 Nov 15:11 IST, commit be06fbb: https://gloss-voice-1039654112969.asia-south1.run.app
+  Landing fixed: "/" and "/landing.html" 200 with all 24574 bytes on both addresses; footer names
+  India Runs on Voice, a Scaler × Wispr Flow hackathon.

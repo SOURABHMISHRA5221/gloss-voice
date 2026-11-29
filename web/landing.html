@@ -22,10 +22,10 @@
         <span class="wordmark">gloss <span class="wordmark-soft">voice</span></span>
       </a>
       <nav class="nav" aria-label="Main">
-        <a class="nav-link" href="#how">How it works</a>
+        <a class="nav-link nav-keep" href="#how">How it works</a>
         <a class="nav-link" href="#wispr">Wispr Flow</a>
         <a class="nav-link" href="#trust">Privacy</a>
-        <a class="btn btn-solid btn-sm" href="/app">Try it now</a>
+        <a class="btn btn-solid btn-sm nav-cta" href="/app">Try it now</a>
         <button class="icon-btn" id="theme-btn" type="button" aria-pressed="false" aria-label="Dark theme">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         </button>
@@ -33,15 +33,15 @@
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <!-- 1. Hero -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
+        <h1 id="hero-title" class="display">
+          <span class="line">Talk to your content,</span>
+          <span class="line underlined">in the language you think in.</span>
+        </h1>
         <div class="hero-copy">
-          <h1 id="hero-title" class="display">
-            Talk to your content,<br>
-            <span class="underlined">in the language you think in.</span>
-          </h1>
           <p class="lead">
             Stuck on “repo rate” halfway through a lecture? Ask out loud, the way you'd ask a friend, and
             Gloss explains that exact sentence in your language, without taking you off the page.
@@ -215,7 +215,7 @@
           <li><strong>Hindi and Hinglish.</strong> Choose Hinglish in Wispr Flow and it writes Hindi in Latin letters and formats English normally, so “ruko, repo rate kya hai?” comes out the way you said it. Tamil and 100+ other languages are a click away in Wispr Flow's language list.</li>
           <li><strong>Speak softly.</strong> Wispr says Flow “can handle speech as quiet as a whisper”: useful in a hostel room or a library.</li>
           <li><strong>Change your mind mid-sentence.</strong> Say “actually” or “scratch that” and Wispr Flow's Backtrack keeps only what you meant: “the repo rate is 6, actually 5.5” comes out as “the repo rate is 5.5”.</li>
-          <li><strong>A dictionary pack for finance words.</strong> We made a list of 120 finance terms from Gloss's concept map: repo rate, CRR, expense ratio, SIP and more. In Wispr Flow, open <strong>Dictionary</strong>, click <strong>Import</strong> and choose <a class="text-link" href="/wispr-dictionary.csv" download>wispr-dictionary.csv</a>, or add words one at a time with <strong>Add new</strong>.</li>
+          <li><strong>A dictionary pack for finance words.</strong> We made a list of 120 finance terms from Gloss's concept map: repo rate, CRR, expense ratio, SIP and more. <a class="text-link" href="/wispr-dictionary.csv" download="gloss-voice-wispr-dictionary.csv">Download it</a>, then in Wispr Flow open <strong>Dictionary</strong>, click <strong>Import</strong> and choose <span class="nowrap">gloss-voice-wispr-dictionary.csv</span>, or add words one at a time with <strong>Add new</strong>.</li>
         </ul>
       </div>
     </section>

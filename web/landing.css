@@ -45,7 +45,7 @@
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --track: -0.018em;
 
-  --text-display: clamp(2.4rem, 1.1rem + 4.6vw, 4.1rem);
+  --text-display: clamp(2.4rem, 0.9rem + 4.4vw, 4.4rem);
   --text-heading: clamp(2rem, 1.2rem + 3vw, 3.4rem);
   --text-lead: clamp(1.125rem, 1.02rem + 0.4vw, 1.3rem);
   --space-section: clamp(4rem, 2.5rem + 6vw, 8rem);
@@ -153,14 +153,19 @@ a { color: inherit; }
 }
 .heading { font: 900 var(--text-heading)/1.04 var(--sans); letter-spacing: -0.03em; }
 .lead { font: 400 var(--text-lead)/1.6 var(--serif); color: var(--ink-soft); max-width: 36em; margin-top: 20px; }
+.hero-copy .lead { margin-top: 0; }
 .body { font: 400 1.05rem/1.65 var(--serif); color: var(--ink-soft); margin-top: 16px; max-width: 36em; }
 .fine { font-size: 0.875rem; color: var(--muted); margin-top: 14px; }
 
 /* ---------- hero ---------- */
 .hero { padding: clamp(48px, 7vw, 104px) 0 var(--space-section); }
-.hero-grid { display: grid; gap: 56px; align-items: start; }
+.hero-grid { display: grid; gap: 40px 64px; align-items: start; }
+.hero-grid .display { grid-column: 1 / -1; }
+.display .line { display: block; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.hero-demo { position: relative; padding-top: 40px; }
+.hero-demo { position: relative; padding-top: 24px; }
+.nowrap { white-space: nowrap; }
+main:focus { outline: none; }
 
 /* the demo card and note card (BRAND.md "The note card") */
 .demo-card {
@@ -190,7 +195,7 @@ a { color: inherit; }
   background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
 }
-.margo-peek { position: absolute; right: 8px; top: -78px; width: 92px; height: auto; pointer-events: none; }
+.margo-peek { position: absolute; right: -22px; top: -60px; width: 92px; height: auto; pointer-events: none; z-index: 1; }
 .note-domain { color: var(--accent-ink); font-size: 0.82rem; font-weight: 600; }
 .note-term { font: 800 1.45rem/1.2 var(--sans); letter-spacing: var(--track); margin-top: 2px; }
 .note-progress { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
@@ -236,15 +241,15 @@ a { color: inherit; }
   position: absolute; left: 0; bottom: -24px; width: clamp(130px, 22%, 240px);
   background: var(--frame); border-radius: 30px; padding: 9px; box-shadow: 0 24px 60px rgb(0 0 0 / 0.18);
 }
-.phone-screen { border-radius: 22px; overflow: hidden; aspect-ratio: 390 / 760; }
+.phone-screen { border-radius: 22px; overflow: hidden; aspect-ratio: 390 / 844; }
 .phone-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .captions-2 { display: grid; gap: 20px; margin-top: 56px; color: var(--ink-soft); }
 .captions-2 p, .shot p { font-size: 0.98rem; line-height: 1.6; }
 .captions-2 strong, .shot strong { color: var(--ink); }
-.shots { display: grid; gap: 28px; margin-top: 56px; }
+.shots { display: grid; gap: 28px; margin-top: 56px; align-items: start; }
 .shot img {
   border: 1px solid var(--hairline); border-radius: 12px; background: #ffffff; padding: 12px;
-  aspect-ratio: 4 / 3; object-fit: contain; object-position: top center; width: 100%; box-shadow: var(--shadow);
+  width: 100%; box-shadow: var(--shadow);
 }
 .shot p { margin-top: 14px; color: var(--ink-soft); }
 
@@ -261,7 +266,7 @@ a { color: inherit; }
 /* Only what you'd miss */
 .readers { display: grid; gap: 12px; margin-top: 16px; max-width: 36em; }
 .readers li { font-size: 0.98rem; line-height: 1.55; color: var(--ink-soft); padding-left: 16px; position: relative; }
-.readers li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.readers li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
 .readers strong { color: var(--ink); }
 .view-as { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
 .view-as-label { color: var(--ink-soft); font-size: 0.95rem; }
@@ -277,7 +282,7 @@ a { color: inherit; }
 /* Wispr Flow and Trust: rows with a thin teal left rule */
 .ruled { display: grid; gap: 20px; }
 .ruled li {
-  border-left: 2px solid var(--accent-line); padding: 2px 0 2px 18px;
+  border-left: 2px solid var(--ink); padding: 2px 0 2px 18px;
   font: 400 1.08rem/1.65 var(--serif); color: var(--ink-soft); max-width: 40em;
 }
 .ruled strong { font-family: var(--sans); font-weight: 700; color: var(--ink); }
@@ -286,7 +291,7 @@ a { color: inherit; }
 .recheck-said { font: italic 400 1.1rem/1.6 var(--serif); color: var(--ink); margin-top: 10px; }
 .recheck-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 20px; }
 .recheck-point { font: 400 1rem/1.6 var(--serif); color: var(--ink-soft); margin-top: 6px; padding-left: 14px; border-left: 2px solid var(--accent); }
-.recheck-quote { font: 400 1rem/1.6 var(--serif); color: var(--ink-soft); margin-top: 6px; padding: 12px 14px; background: var(--wash); border-radius: 8px; }
+.recheck-quote { font: 400 1rem/1.6 var(--serif); color: var(--ink-soft); margin-top: 6px; padding: 12px 14px; background: var(--wash); border: 1px solid var(--hairline); border-radius: 8px; }
 
 /* Final CTA */
 .final-row { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 40px; }
@@ -301,8 +306,10 @@ a { color: inherit; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 719px) {
-  .nav-link { display: none; }
-  .phone { position: relative; left: auto; bottom: auto; width: 62%; margin: -40px auto 0; }
+  .nav-link:not(.nav-keep), .nav-cta { display: none; }
+  .phone { position: relative; left: auto; bottom: auto; width: 62%; margin: 28px auto 0; }
+  .hero-demo { padding-top: 0; }
+  .margo-peek { right: -6px; }
   .laptop-base { margin: 0 -6px; }
   .margo-peek { width: 76px; top: -64px; }
 }
@@ -311,7 +318,8 @@ a { color: inherit; }
   .shots { grid-template-columns: repeat(3, 1fr); }
 }
 @media (min-width: 1024px) {
-  .hero-grid { grid-template-columns: 1.12fr 1fr; gap: 64px; }
+  .hero-grid { grid-template-columns: 1fr 1.05fr; }
+  .display .line { white-space: nowrap; }
   .split { grid-template-columns: 0.9fr 1.1fr; gap: 72px; }
   .devices { padding-bottom: 32px; }
 }

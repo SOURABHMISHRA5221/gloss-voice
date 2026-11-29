@@ -39,6 +39,11 @@ Deployments). Nothing is pushed; Sourabh pushes.
   this / This is new per persona, <name>'s map, persona hints. ux review running on /app.
 - Data fix in progress (v-docs): hi-finance-repo (Ravi = Meena) and ta-savings-interest (Asha = Ravi)
   had identical gap sets; every sample's three sets must differ. v-core tightens the real-data test.
+- Fixed and merged: every sample's three gap sets differ (min 2 terms); landing captures from the real
+  app; explain grounded in the graph's checked definition (faa8ab6). pytest 167, node 62.
+- Final review (faa8ab6): FIX, text only. Landing recheck example misquotes the sample; Ravi's
+  description contradicts his data (fix the wording, keep the data); README and demo script still
+  say the app is at "/" (it's /app); demo script predates personas. Optional: persona prompt wording.
 
 ## Landing page (Sourabh, 12:44; with everything else by 3 pm)
 - "/" becomes the landing (web/landing.*), the app moves to "/app" (contract 1e5d689). v-wispr builds

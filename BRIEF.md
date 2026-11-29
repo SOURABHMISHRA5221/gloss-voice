@@ -83,6 +83,16 @@ term; see the note pinned at that sentence; dictate "theek hai" and reading resu
 recheck dictated through Wispr Flow. Then the same once in English and
 once in Tamil (ta-IN). `docker compose up` on a clean machine with no .env shows the home screen.
 
+## Personas and the knowledge graph (added 29 Nov)
+Gloss Voice carries Gloss's own idea: notes only on what *you'd* miss. A pre-seeded knowledge graph
+(about 40 finance and economics concepts with prerequisites) and three personas (Asha · commerce
+student, Hindi, cricket; Ravi · software engineer, Telugu, software; Meena · first-time investor,
+Tamil, running a household) decide which terms are marked. "View as" switches persona on home and in
+the reader; only that persona's gaps are marked; the answer card is Gloss's note card with "Analogy ·
+<frame>"; "Knew this" / "This is new" update the marks; "<name>'s map" shows domain dot clusters.
+Acceptance: the same passage marks different terms for each persona, and an answer for Asha uses a
+cricket analogy, for Ravi a software one, for Meena a household one.
+
 ## Also deliver (in this repo, by 29 Nov, 4 pm IST)
 - `README.md`: what it is, the theme, `docker compose up`, `.env.example`, how to get a Gemini key,
   browser support (Chrome), the voice checklist, and third-party dependencies with cost and risk.

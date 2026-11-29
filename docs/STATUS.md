@@ -25,6 +25,13 @@ Deployments). Nothing is pushed; Sourabh pushes.
   actions start below the sheet's fold (they scroll into view on focus).
 - New sample: en-lecture-repo-emi (English lecture, repo rate and your EMI; worked numbers checked).
 
+## Personas and knowledge graph (Sourabh, 12:40; target live by 3 pm)
+- Contract 58d28e1. v-docs: data/graph.json (~40 concepts covering all 55 sample hard terms) and
+  data/personas.json (Asha hi/cricket, Ravi te/software, Meena ta/household), due 1:30. v-core: persona
+  and graph API, persona frame in explain, due 2:00. v-web: "View as", gap-only marks, Gloss note card,
+  Knew this / This is new, <name>'s map, due 2:20. Then reviewer SHIP and deploy.
+- brand/reference/ screenshots stay local (git-ignored): they contain third-party content.
+
 ## What works (on main, checked by the integrator)
 - No keys, clean `git archive` checkout: `docker compose up --build` starts; `/` serves the home
   screen; `/api/health` gives gemini:false and wispr:false; explain, recheck and the Wispr token route

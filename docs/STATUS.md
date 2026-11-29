@@ -32,6 +32,12 @@ Deployments). Nothing is pushed; Sourabh pushes.
   Knew this / This is new, <name>'s map, due 2:20. Then reviewer SHIP and deploy.
 - brand/reference/ screenshots stay local (git-ignored): they contain third-party content.
 
+## Landing page (Sourabh, 12:44; with everything else by 3 pm)
+- "/" becomes the landing (web/landing.*), the app moves to "/app" (contract 1e5d689). v-wispr builds
+  the landing (v-web is on the persona UI), v-docs writes docs/landing-copy.md with Wispr claims cited
+  and a real dictionary pack (data/wispr-dictionary.txt), v-core adds the routes. Screenshots are real
+  /app captures. The ux-reviewer runs on the landing too.
+
 ## What works (on main, checked by the integrator)
 - No keys, clean `git archive` checkout: `docker compose up --build` starts; `/` serves the home
   screen; `/api/health` gives gemini:false and wispr:false; explain, recheck and the Wispr token route

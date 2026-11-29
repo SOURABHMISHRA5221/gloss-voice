@@ -130,6 +130,12 @@ def shape_answer(out: ExplainOut, found: Anchor, req: ExplainRequest, context: l
     )
 
 
+def reference_definition(knowledge: Knowledge | None, term: str) -> str | None:
+    """Our checked definition for a term known before the model call (named, or 'this')."""
+    concept = knowledge.concept_for(term) if knowledge is not None and term else None
+    return concept.definition.strip() or None if concept else None
+
+
 def with_persona(resp: ExplainResponse, knowledge: Knowledge | None, persona: Persona | None) -> ExplainResponse:
     """Add the persona's frame, and the graph concept of an answered term."""
     concept = None
@@ -171,6 +177,7 @@ async def _explain(req: ExplainRequest, llm: LLM | None, knowledge: Knowledge | 
         simpler=req.simpler,
         frame=persona.frame if persona else None,
         known=knowledge.known_labels(persona) if knowledge is not None and persona else None,
+        reference=reference_definition(knowledge, found.term),
     )
     out = await llm.generate(system, prompt, ExplainOut)
     script = target_script(req.explain_lang, req.question_lang)

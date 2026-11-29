@@ -6,7 +6,9 @@ import { findHint } from "./hints.js";
 import { apiLang, baseLang, chooseLine, explainLang, hintLine, MESSAGES, noVoiceLine, recheckLine, retryLine, sayHint, voiceLang } from "./i18n.js";
 import { isNoise, isResume, isSimpler, isSkip } from "./intents.js";
 import * as panelView from "./panel.js";
-import { flatten, markCurrent, markNotes, renderNotes, renderPassage, renderStuck } from "./reader.js";
+import { createKnowledge } from "./knowledge.js";
+import { renderMap } from "./persona.js";
+import { applyMarks, flatten, markCurrent, markNotes, renderNotes, renderPassage, renderStuck, setActiveTerm } from "./reader.js";
 import * as say from "./speech/say.js";
 import { addNote, bumpStuck, loadNotes, loadStuck, stuckTerms, topStuckTopics } from "./store.js";
 
@@ -15,7 +17,7 @@ const MIN_RECHECK_SENTENCES = 3;
 const RETRY_CODES = new Set(["empty_question", "empty_said"]);
 const BUSY_CODES = new Set(["rate_limited", "daily_cap"]);
 
-export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
+export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = () => {} }) {
   let s = null;
   let requestSeq = 0;
   let playGen = 0;
@@ -172,6 +174,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
         hard_terms: hardTermsFor(anchor),
         stuck_topics: topStuckTopics(loadStuck()),
         simpler,
+        ...(s.kn.persona ? { persona: s.kn.persona.id } : {}),
       });
       if (req === requestSeq) showExplain(res, { simpler, anchor, heard });
     } catch (err) {
@@ -198,7 +201,23 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
       return;
     }
     set({ mode: "answer", lastAnswer: res });
+    const termText = res.english_term || res.term || "";
+    const concept = res.concept || s.kn.conceptFor(termText) || s.kn.conceptFor(res.term);
+    const choose = (value) => () => {
+      onMark(concept, value);
+      panelView.setNoteMark(el.panel, value);
+    };
+    setActiveTerm(el.body, termText);
     panelView.showAnswer(el.panel, res, {
+      note: {
+        domain: concept ? s.kn.domainLabel(concept, "") : "",
+        isGap: s.kn.isGap(termText),
+        frame: s.kn.persona?.frame || null,
+        canMark: Boolean(concept && s.kn.hasPersona),
+        mark: concept ? s.kn.markOf(concept) : null,
+        onKnew: choose("known"),
+        onNew: choose("new"),
+      },
       lang: vl(),
       contentLang: s.sample.language,
       simpler,
@@ -257,6 +276,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
     unbindRecheckBox();
     const resumePlay = autoplay && s.wasPlaying;
     set({ mode: "read", wasPlaying: false });
+    setActiveTerm(el.body, null);
     panelView.showIdle(el.panel);
     checkHint();
     if (resumePlay) play();
@@ -353,6 +373,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
       hardTerms: section(sectionIndex).hard_terms || [],
       askedTerms: stuckTerms(loadStuck()),
       notedHere: s.notes.map((n) => n.term.toLowerCase()),
+      gapTerms: s.kn.hasPersona ? (section(sectionIndex).hard_terms || []).filter((t) => s.kn.isGap(t)) : [],
     });
     if (!hint) return;
     set({ hinted: [...s.hinted, sectionIndex] });
@@ -415,6 +436,14 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
     renderNotes(el.notes, s.notes, jumpTo);
     markNotes(el.body, s.notes);
     renderStuck(el.stuck, loadStuck());
+    if (el.map) renderMap(el.map, { name: s.kn.persona?.name || "", domains: s.kn.hasPersona ? s.kn.mapData() : [] });
+  }
+
+  /** New marks or persona: re-mark the text and redraw the map, keeping the reader's place. */
+  function setKnowledge(knowledge) {
+    set({ kn: knowledge });
+    applyMarks(el.body, (t) => s.kn.isGap(t));
+    renderSide();
   }
 
   function jumpTo(index) {
@@ -426,9 +455,10 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
   }
 
   // ---------- lifecycle ----------
-  function open(sample, prefs) {
+  function open(sample, prefs, { knowledge = null, at = 0 } = {}) {
     const flat = flatten(sample);
     s = {
+      kn: knowledge || createKnowledge({ persona: null, graph: null, sample }),
       sample, prefs, flat, current: 0, mode: "read", playing: false, wasPlaying: false,
       notes: loadNotes(sample.id), rechecked: [], hinted: [], recheckSection: null,
       lastQuestion: null, lastAnchor: 0, lastQuestionLang: "auto", lastAnswer: null,
@@ -436,11 +466,12 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
     el.title.textContent = sample.title;
     el.title.lang = sample.language;
     renderPassage(el.body, sample, flat, jumpTo);
+    applyMarks(el.body, (t) => s.kn.isGap(t));
     renderSide();
     panelView.showIdle(el.panel);
     panelView.renderHint(el.hint);
     updatePlayButton();
-    setCurrent(0, { scroll: false });
+    setCurrent(Math.min(at, flat.length - 1), { scroll: at > 0 });
   }
 
   function close() {
@@ -499,6 +530,8 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk }) {
       };
     },
     isActive: () => Boolean(s),
+    setKnowledge: (k) => s && setKnowledge(k),
+    currentIndex: () => (s ? s.current : 0),
     /** The open recheck box, if a recheck is waiting for an answer; else null (use the question box). */
     dictationBox: () => (s && s.mode === "recheck" ? el.panel.querySelector("#recheck-input") : null),
   };

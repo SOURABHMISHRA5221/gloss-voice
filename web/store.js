@@ -4,7 +4,32 @@
 const KEYS = {
   notes: "gloss.notes.v1", stuck: "gloss.stuck.v1", prefs: "gloss.prefs.v1", voice: "gloss.voice.v1",
   theme: "gloss.theme.v1", // read early by theme-init.js too
+  persona: "gloss.persona.v1",
+  marks: "gloss.marks.v1",
 };
+
+/** The "View as" persona chosen in this browser, or null. */
+export function loadPersonaId() {
+  const id = read(KEYS.persona, null);
+  return typeof id === "string" ? id : null;
+}
+
+export function savePersonaId(id) {
+  return write(KEYS.persona, id);
+}
+
+/** Per-persona "Knew this" / "This is new" choices: { conceptId: "known" | "new" }. */
+export function loadMarks(personaId) {
+  const all = read(KEYS.marks, {});
+  return (all && typeof all === "object" && all[personaId]) || {};
+}
+
+export function saveMark(personaId, conceptId, value) {
+  const all = read(KEYS.marks, {}) || {};
+  const mine = { ...(all[personaId] || {}), [conceptId]: value };
+  write(KEYS.marks, { ...all, [personaId]: mine });
+  return mine;
+}
 const MAX_NOTES = 300;
 const SUMMARY_CHARS = 160;
 

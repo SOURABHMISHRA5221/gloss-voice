@@ -128,6 +128,34 @@ All in the Gloss brand.
   contrast failures, 0 targets under 44px at 390, 0 overflow, focus ring on every element, brand
   fonts loaded. `tests/web/e2e_theme.py`: 9/9.
 
+## Personas and the knowledge graph (CONTRACT.md "Knowledge graph and personas")
+- **View as** segmented control on home and in the reader (from `/api/personas`; hidden if the
+  call fails), remembered in `gloss.persona.v1`. Picking a persona on home also sets the
+  think-language (Asha hi, Ravi te, Meena ta); switching in the reader refetches the sample with
+  `?persona=` and keeps the reader's place. Default: the first persona.
+- **Only gap terms are marked**: every hard term is wrapped, `web/knowledge.js` decides
+  (server `terms[...].gap`, overridden by the persona's "Knew this" / "This is new"); marked terms
+  get a teal 1px underline and a tiny teal dot, and the term of the open note gets accent-wash.
+  Without a persona or with an older server, every hard term is marked as before.
+- **Note card** (BRAND.md): teal domain label (from `/api/graph`), bold term, dash row with "New to
+  you, so this note starts from zero" (or a refresher line for known terms), a Background panel on
+  accent-wash with "Analogy · <frame>", "What the speaker is saying" (why_here) in serif italic,
+  the quote, Got it / Simpler / Hear again, and a footer with "Knew this" / "This is new" and
+  "Explanation — not the speaker's words". Margo: idle in the empty panel, thinking while waiting,
+  happy (hero) on the card. `persona` is sent with /api/explain; `frame` and `concept` are used.
+- **Knew this / This is new** saved per persona in `gloss.marks.v1`; marks and the map update at
+  once.
+- **"<name>'s map"** panel: per-domain dot clusters (filled = known, hollow = new to you, ringed =
+  moved this session) with a legend and a count.
+- **Hints**: a term related to a past question first, otherwise the persona's next gap term (still
+  at most one per section).
+- Mock in the contract shapes (`web/mock-graph.js`): 3 personas, 12 concepts in 5 domains,
+  `?persona=` samples with `terms` and `gaps`, `frame` and `concept` in answers.
+- Real backend check (main cd13c8a, `/app`, no keys): 3 personas, 48 concepts on the map, English
+  lecture gaps Asha 4 / Ravi 5 / Meena 7 (matches the data). Note for v-docs: on
+  `hi-finance-repo`, Ravi and Meena get the same 15 gaps (that's the data, not the UI).
+- `tests/web/e2e_personas.py`: 25/25. App URLs are relative and work at `/app` (`?mock=1` too).
+
 ## For the integrator
 - Labels match the README exactly: "Voice: Wispr Flow app", "Voice: browser", "Hold your Wispr
   Flow key and ask in any language". Two more exist: "Voice: type" (browser mode with no

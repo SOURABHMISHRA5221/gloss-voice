@@ -37,7 +37,7 @@ function button(label, onclick, kind = "ghost") {
 export function showIdle(panel) {
   const appMode = document.body.classList.contains("voice-app");
   setState(panel, "idle",
-    h("p", { class: "panel-kicker" }, "Stuck on something?"),
+    h("p", { class: "panel-kicker idle-kicker" }, margo("idle", { size: 32 }), "Stuck on something?"),
     h(
       "p",
       { class: "idle-text" },
@@ -68,7 +68,7 @@ export function updateListening(panel, interim) {
 export function showThinking(panel, heard) {
   setState(panel, "thinking", 
     heard ? h("p", { class: "heard" }, h("span", { class: "heard-label" }, "You asked"), h("span", {}, `“${heard}”`)) : null,
-    h("p", { class: "thinking" }, h("span", { class: "dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")), "Thinking…"),
+    h("p", { class: "thinking" }, margo("think", { size: 44 }), h("span", { class: "dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")), "Thinking…"),
   );
 }
 
@@ -114,25 +114,87 @@ function part(label, text, cls, lang, isGeneral) {
   );
 }
 
-export function showAnswer(panel, answer, { lang, contentLang, simpler, sayHint, onResume, onSimpler, onReplay }) {
+/** Margo, the Gloss mascot, in a mood: idle | think | happy (brand files, never redrawn). */
+export function margo(mood, { hero = false, size = 40 } = {}) {
+  const file = hero ? `margo-hero-${mood}.svg` : `margo-${mood}.svg`;
+  return h("img", { class: `margo margo-${mood}${hero ? " margo-hero" : ""}`, src: `/brand/${file}`, alt: "", width: String(size), height: String(size) });
+}
+
+function familiarity(isGap) {
+  return h(
+    "p",
+    { class: "note-familiarity" },
+    h("span", { class: `dashes${isGap ? "" : " dashes-known"}`, "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("i"), h("i")),
+    isGap ? "New to you, so this note starts from zero" : "You may know this, so here's a quick refresher",
+  );
+}
+
+function markButton(label, active, onclick) {
+  return h("button", { type: "button", class: "note-mark", "aria-pressed": String(Boolean(active)), onclick }, label);
+}
+
+/**
+ * The answer as BRAND.md's note card. `note` carries the persona view:
+ * {domain, isGap, frame, canMark, mark: "known"|"new"|null, onKnew, onNew}.
+ */
+export function showAnswer(panel, answer, { lang, contentLang, simpler, sayHint, onResume, onSimpler, onReplay, note = {} }) {
   const english = answer.english_term && answer.english_term.toLowerCase() !== (answer.term || "").toLowerCase() ? answer.english_term : null;
   const general = generalKnowledgeParts(answer);
+  const frame = answer.frame || note.frame || null;
+  const kicker = simpler ? "Said more simply" : answer.status === "not_in_content" ? "Not in this text" : null;
   setState(panel, "answer",
+    margo("happy", { hero: true, size: 56 }),
     h(
       "header",
       { class: "answer-head" },
-      h("p", { class: "panel-kicker" }, simpler ? "Said more simply" : answer.status === "not_in_content" ? "Not in this text" : "You asked about"),
+      h("p", { class: "note-domain" }, note.domain || (answer.topic ? capitalize(answer.topic) : "Your note")),
+      kicker ? h("p", { class: "panel-kicker" }, kicker) : null,
       h("h2", { class: "answer-term", lang }, answer.term || answer.english_term || "Answer", english ? h("span", { class: "english-term", lang: "en" }, english) : null),
+      familiarity(note.isGap !== false),
     ),
-    part("What it means", answer.meaning, "part-meaning", lang, general.includes("meaning")),
-    part("Why it matters here", answer.why_here, "part-why", lang, general.includes("why_here")),
-    part("An example from home", answer.example, "part-example", lang, general.includes("example")),
+    h(
+      "div",
+      { class: "note-background" },
+      h(
+        "div",
+        { class: "note-bg-head" },
+        h("span", { class: "note-bg-label" }, "Background"),
+        frame ? h("span", { class: "analogy-pill" }, `Analogy · ${frame}`) : null,
+      ),
+      part("What it means", answer.meaning, "part-meaning", lang, general.includes("meaning")),
+      part(frame ? "In your world" : "An example from home", answer.example, "part-example", lang, general.includes("example")),
+    ),
+    part("What the speaker is saying", answer.why_here, "part-why note-speaker", lang, general.includes("why_here")),
     answer.quoted_sentence
       ? h("figure", { class: "quote" }, h("figcaption", {}, "From the text"), h("blockquote", { lang: contentLang }, answer.quoted_sentence))
       : null,
     actions(button("Got it, continue", onResume, "primary"), button("Simpler", onSimpler), button("Hear again", onReplay, "quiet")),
+    h(
+      "footer",
+      { class: "note-foot" },
+      note.canMark
+        ? h(
+            "span",
+            { class: "note-marks", role: "group", "aria-label": "Is this new to you?" },
+            markButton("Knew this", note.mark === "known", note.onKnew),
+            markButton("This is new", note.mark === "new", note.onNew),
+          )
+        : null,
+      h("span", { class: "note-disclaimer" }, "Explanation — not the speaker's words"),
+    ),
     h("p", { class: "say-hint", lang }, sayHint),
   );
+}
+
+function capitalize(s) {
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+
+/** Updates the Knew this / This is new buttons in place after a choice. */
+export function setNoteMark(panel, mark) {
+  const [knew, isNew] = panel.querySelectorAll(".note-mark");
+  if (knew) knew.setAttribute("aria-pressed", String(mark === "known"));
+  if (isNew) isNew.setAttribute("aria-pressed", String(mark === "new"));
 }
 
 export function showRecheck(panel, { prompt, lang, onSubmit, onSkip }) {

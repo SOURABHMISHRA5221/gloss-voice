@@ -8,7 +8,9 @@ import { syncSheetInert } from "./panel.js";
 import { createSession } from "./session.js";
 import { createAppEngine, createTextEngine } from "./speech/engine.js";
 import { chooseMode, engineFor, offeredModes } from "./speech/pick.js";
-import { loadPrefs, loadTheme, loadVoiceMode, savePrefs, saveTheme, saveVoiceMode } from "./store.js";
+import { createKnowledge } from "./knowledge.js";
+import { renderPersonaControl } from "./persona.js";
+import { loadMarks, loadPersonaId, loadPrefs, loadTheme, loadVoiceMode, saveMark, savePersonaId, savePrefs, saveTheme, saveVoiceMode } from "./store.js";
 import { bindPushToTalk } from "./voice.js";
 
 const $ = (id) => document.getElementById(id);
@@ -20,6 +22,7 @@ const el = {
   notes: $("notes-list"), stuck: $("stuck-list"), hint: $("hint-slot"), play: $("play-btn"),
   prev: $("prev-btn"), next: $("next-btn"), mic: $("mic-btn"), askForm: $("ask-form"), askInput: $("ask-input"),
   offline: $("offline-banner"), voiceMode: $("voice-mode"), themeBtn: $("theme-btn"),
+  viewAsHome: $("view-as-home"), viewAsReader: $("view-as-reader"), map: $("map-panel"),
 };
 
 // Wispr Flow desktop app dictation: v-wispr's autosend.js sends a box's text 1.5 s after it
@@ -115,7 +118,69 @@ function focusAsk(force) {
   if (force || !matchMedia("(pointer: coarse)").matches) el.askInput.focus();
 }
 
-const session = createSession({ el, bindAutoSend, setStatus, focusAsk });
+// ---------- personas ("View as") and what each one knows ----------
+let personas = [];
+let graph = null;
+let personaId = null;
+let currentSample = null;
+const movedThisSession = new Map(); // personaId -> Set(conceptId)
+
+const currentPersona = () => personas.find((p) => p.id === personaId) || null;
+const movedFor = (id) => movedThisSession.get(id) || movedThisSession.set(id, new Set()).get(id);
+
+function buildKnowledge(sample) {
+  const persona = currentPersona();
+  return createKnowledge({
+    persona, graph, sample,
+    marks: persona ? loadMarks(persona.id) : {},
+    moved: persona ? movedFor(persona.id) : new Set(),
+  });
+}
+
+function onMark(conceptId, value) {
+  const persona = currentPersona();
+  if (!persona || !conceptId) return;
+  saveMark(persona.id, conceptId, value);
+  movedFor(persona.id).add(conceptId);
+  session.setKnowledge(buildKnowledge(currentSample));
+}
+
+function renderPersonaControls() {
+  renderPersonaControl(el.viewAsHome, personas, personaId, (id) => pickPersona(id, { fromHome: true }));
+  renderPersonaControl(el.viewAsReader, personas, personaId, (id) => pickPersona(id, { fromHome: false }));
+}
+
+async function fetchSample(id) {
+  if (!personaId) return api.sample(id);
+  try {
+    return await api.sample(id, personaId);
+  } catch (err) {
+    if (err.code === "unknown_persona" || err.status === 404 || err.status === 422) return api.sample(id);
+    throw err;
+  }
+}
+
+async function pickPersona(id, { fromHome }) {
+  personaId = id;
+  savePersonaId(id);
+  const persona = currentPersona();
+  // On home, a persona also sets the think-language default (the reader can still change it).
+  if (fromHome && persona?.think_lang) {
+    updatePrefs({ thinkLang: persona.think_lang });
+    renderLanguageChoices(el, prefs, updatePrefs);
+  }
+  renderPersonaControls();
+  if (!session.isActive() || !currentSample) return;
+  const at = session.currentIndex();
+  try {
+    currentSample = isPaste(selectedSample) ? currentSample : await fetchSample(currentSample.id);
+  } catch {
+    // keep the current sample; marks still follow the persona's known list
+  }
+  session.open(currentSample, prefs, { knowledge: buildKnowledge(currentSample), at });
+}
+
+const session = createSession({ el, bindAutoSend, setStatus, focusAsk, onMark });
 
 // ---------- voice ----------
 async function onVoiceError(err, engineName) {
@@ -228,7 +293,7 @@ async function start() {
   } else {
     el.start.disabled = true;
     try {
-      sample = await api.sample(selectedSample);
+      sample = await fetchSample(selectedSample);
     } catch (err) {
       el.homeError.textContent = `Couldn't open that sample: ${err.message}`;
       return;
@@ -239,7 +304,8 @@ async function start() {
   el.home.hidden = true;
   el.reader.hidden = false;
   document.body.dataset.view = "reader";
-  session.open(sample, prefs);
+  currentSample = sample;
+  session.open(sample, prefs, { knowledge: buildKnowledge(sample) });
   window.scrollTo(0, 0);
   el.title.focus({ preventScroll: true });
 }
@@ -298,6 +364,13 @@ async function boot() {
   el.aiBadge.textContent = health.gemini ? "Answers: Gemini" : "Key not set: GEMINI_API_KEY";
   el.aiBadge.dataset.ok = String(Boolean(health.gemini));
   if (isMock) el.aiBadge.textContent += " · mock";
+  await Promise.all([
+    api.personas().then((list) => { personas = Array.isArray(list) ? list : []; }).catch(() => { personas = []; }),
+    api.graph().then((g) => { graph = g && Array.isArray(g.concepts) ? g : null; }).catch(() => { graph = null; }),
+  ]);
+  const stored = loadPersonaId();
+  personaId = personas.some((p) => p.id === stored) ? stored : personas[0]?.id || null;
+  renderPersonaControls();
   await loadSamples();
   el.start.disabled = false;
   wisprApi = Boolean(health.wispr);

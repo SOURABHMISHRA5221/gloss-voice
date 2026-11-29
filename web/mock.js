@@ -4,6 +4,7 @@
 // written for the mock and is not the real content.
 
 import { ApiError } from "./errors.js";
+import { GRAPH, PERSONAS, conceptForTerm, withPersona } from "./mock-graph.js";
 
 const SAMPLES = [
   {
@@ -97,9 +98,19 @@ function explain(body) {
   const whyHere = hindi
     ? "यहाँ इसका ज़िक्र इसलिए है क्योंकि महंगाई रोकने के लिए RBI इसे बढ़ाता है।"
     : "It comes up here because raising it is how the RBI cools inflation.";
-  const example = hindi
-    ? "जैसे दुकानदार थोक में महंगा माल खरीदे, तो आपको भी महंगा बेचता है।"
-    : "Like a kirana shop paying more at the wholesale market and charging you more.";
+  const persona = PERSONAS.find((p) => p.id === body.persona) || null;
+  const frame = persona ? persona.frame : null;
+  const ANALOGY = {
+    cricket: "Like a captain setting a tougher field so the other side scores more slowly.",
+    software: "Like raising an API's rate limit cost so clients make fewer calls.",
+    "running a household": "Like a grocer raising the price of rice, so the family buys a little less.",
+  };
+  const example = frame
+    ? ANALOGY[frame]
+    : hindi
+      ? "जैसे दुकानदार थोक में महंगा माल खरीदे, तो आपको भी महंगा बेचता है।"
+      : "Like a kirana shop paying more at the wholesale market and charging you more.";
+  const concept = conceptForTerm(term);
   const quoted = body.context.find((s) => s.toLowerCase().includes(term.toLowerCase())) || body.context.at(-1);
   return {
     status: "answer",
@@ -113,6 +124,8 @@ function explain(body) {
     general_knowledge_parts: ["example"], // the kirana example is not in the passage
     speak: `${meaning} ${whyHere} ${example}`,
     topic: "monetary policy",
+    frame,
+    concept: concept ? concept.id : null,
   };
 }
 
@@ -132,11 +145,18 @@ export async function handle(path, body, params) {
   await delay(params.has("slow") ? 2500 : 600);
   if (path === "/api/health") return { ok: true, gemini: !params.has("nokey"), wispr: params.has("wispr") };
   if (path === "/api/samples") return SAMPLES.map(({ id, title, language, kind }) => ({ id, title, language, kind }));
+  if (path === "/api/personas") return PERSONAS;
+  if (path === "/api/graph") return GRAPH;
   if (path.startsWith("/api/samples/")) {
-    const id = decodeURIComponent(path.split("/").pop());
+    const url = new URL(path, "http://mock");
+    const id = decodeURIComponent(url.pathname.split("/").pop());
     const sample = SAMPLES.find((s) => s.id === id);
     if (!sample) throw new ApiError("not_found", "No such sample", 404);
-    return sample;
+    const persona = url.searchParams.get("persona");
+    if (!persona) return sample;
+    const shaped = withPersona(sample, persona);
+    if (!shaped) throw new ApiError("unknown_persona", "Unknown persona", 404);
+    return shaped;
   }
   if (params.has("nokey")) throw new ApiError("key_not_set", "Key not set: GEMINI_API_KEY", 503);
   if (params.has("busy")) throw new ApiError("rate_limited", "Too many requests, please slow down", 429);

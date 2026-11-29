@@ -28,6 +28,11 @@ grep -qx '\.claude/' .gcloudignore || die "refusing: .gcloudignore does not excl
 git diff --quiet HEAD -- || die "refusing: uncommitted changes to tracked files. Commit first."
 commit="$(git rev-parse --short HEAD)"
 
+# The container runs as a non-root user and the upload keeps local file modes, so every file the
+# app serves or loads must be world-readable (git doesn't track this, so the check above can't see it).
+unreadable="$(git ls-files -z -- app web brand data samples | xargs -0 find 2>/dev/null ! -perm -o=r -print)"
+[ -z "$unreadable" ] || die "refusing: not world-readable (fix with chmod a+r): $unreadable"
+
 gcloud run deploy "$SERVICE" \
   --project "$PROJECT" \
   --source . \

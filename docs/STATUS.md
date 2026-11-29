@@ -146,3 +146,8 @@ Deployments). Nothing is pushed; Sourabh pushes.
   Landing polish (mark dot nowrap, phone headline spacing, proof link, map focus after Knew this).
 - 29 Nov 14:21 IST, commit 23eb479: https://gloss-voice-1039654112969.asia-south1.run.app
   Landing footer links the GitHub repo.
+- 29 Nov 15:02 IST, commit 2d2751d: https://gloss-voice-1039654112969.asia-south1.run.app
+  BROKEN landing: "/" and "/landing.html" gave 502 (also since the 14:21 deploy). Cause:
+  web/landing.html was saved with mode 600, so the non-root container user couldn't read it (the
+  server sent Content-Length 24574 and no body). Git doesn't track the mode, so the clean-tree check
+  missed it. Fixed: files chmod a+r; deploy.sh now refuses unreadable app/web/brand/data/samples files.

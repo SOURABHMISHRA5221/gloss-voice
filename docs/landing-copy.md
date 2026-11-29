@@ -64,7 +64,54 @@ the reading carries on from where you stopped.
 
 ---
 
+## 3b. What happens when you ask *[6-step flow]*
+
+**1. You ask aloud.**
+Press Space, hold your Wispr Flow key and speak. Wispr Flow types your words into the question box,
+and Gloss sends them 1.5 seconds after the text stops changing.
+
+**2. Gloss finds "this".**
+It looks at the sentence you're on and the two before it. A term you name wins; "this" or "ye"
+means the latest hard word there. If two terms are equally likely, you get choices instead of a
+guess.
+
+**3. Your map shapes it.**
+The answer comes in the language you chose, the example becomes an analogy from your world
+(cricket, software, running a household), and it can lean on concepts your map says you already
+know.
+
+**4. Gemini writes the answer.**
+Three short parts: what it means, why it matters here, and the analogy. The English term stays
+beside your language, and the whole answer is written to be heard in under 20 seconds.
+
+**5. Kept honest.**
+The answer quotes the sentence it's about. Gloss gives Gemini its own definition from the map and
+asks the meaning to agree with it, and any part that isn't from the text is labelled general
+knowledge, part by part.
+
+**6. It remembers.**
+A note is pinned at that sentence. Tap "Knew this" or "This is new" and your map updates, and the
+marks in the passage change straight away.
+
+*[Checked against the code: 1 web/speech/autosend.js (AUTO_SEND_MS = 1500); 2 web/session.js
+contextFor (current + 2 before) and app/anchor.py (named term wins, "this" = most recent hard term,
+several in one sentence = choices); 3 app/prompts.py language rule, PERSONA_RULE (<reader_world>
+analogy, <reader_knows> as background) and app/explain.py with_persona; 4 app/prompts.py (meaning,
+why_here, example, english_term, word cap "spoken in under 20 seconds"); 5 quoted_sentence,
+REFERENCE_RULE with the concept's definition from data/graph.json (app/explain.py
+reference_definition), general_knowledge_parts shown per part in web/panel.js; 6 the map moves only
+on Knew this / This is new (web/app.js onMark); asking alone pins a note and doesn't move the map.]*
+
+---
+
 ## 4. Only what you'd miss
+
+**Map caption** *[verbatim]*: Gloss keeps a map of what you know. It marks only your gaps, and
+explains them through your world.
+
+*[True with a persona selected, which is the app's default (Asha): only the persona's gaps are
+underlined (web/knowledge.js isGap), and the example is an analogy from the persona's frame. With
+no persona, every hard term is marked.]*
 
 Gloss doesn't underline every hard word. It marks the ones you're likely to miss, so the same
 passage looks different for different readers.

@@ -220,8 +220,29 @@ def create_app(
     else:
         log.warning("brand/ not found; /brand/ assets are unavailable")
 
+    _install_downloads(app, data_dir)
     _install_pages(app, web_dir)
     return app
+
+
+def _install_downloads(app: FastAPI, data_dir: Path) -> None:
+    """The Wispr dictionary for the landing page. Exactly these two files are served from data/;
+    everything else there (graph.json, personas.json) stays behind the API."""
+
+    def data_file(name: str) -> Path:
+        path = data_dir / name
+        if not path.is_file():
+            raise ApiError("not_found", "That file isn't available.", 404)
+        return path
+
+    @app.api_route("/wispr-dictionary.csv", methods=["GET", "HEAD"], include_in_schema=False)
+    async def dictionary_csv() -> FileResponse:
+        return FileResponse(data_file("wispr-dictionary.csv"), media_type="text/csv; charset=utf-8",
+                            filename="gloss-voice-wispr-dictionary.csv")
+
+    @app.api_route("/wispr-dictionary.txt", methods=["GET", "HEAD"], include_in_schema=False)
+    async def dictionary_txt() -> FileResponse:
+        return FileResponse(data_file("wispr-dictionary.txt"), media_type="text/plain; charset=utf-8")
 
 
 def _install_pages(app: FastAPI, web_dir: Path) -> None:
@@ -233,22 +254,22 @@ def _install_pages(app: FastAPI, web_dir: Path) -> None:
     if not web_dir.is_dir():
         log.warning("web/ not found; serving a placeholder page at /")
 
-        @app.get("/", include_in_schema=False)
+        @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
         async def placeholder() -> HTMLResponse:
             return HTMLResponse(PLACEHOLDER_PAGE)
 
         return
 
-    @app.get("/", include_in_schema=False)
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
     async def landing() -> FileResponse:
         page = web_dir / "landing.html"
         return FileResponse(page if page.is_file() else web_dir / "index.html")
 
-    @app.get("/app", include_in_schema=False)
+    @app.api_route("/app", methods=["GET", "HEAD"], include_in_schema=False)
     async def app_page() -> FileResponse:
         return FileResponse(web_dir / "index.html")
 
-    @app.get("/app/", include_in_schema=False)
+    @app.api_route("/app/", methods=["GET", "HEAD"], include_in_schema=False)
     async def app_slash(request: Request) -> RedirectResponse:
         query = request.url.query
         return RedirectResponse("/app" + (f"?{query}" if query else ""), status_code=307)

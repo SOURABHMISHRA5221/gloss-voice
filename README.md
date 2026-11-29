@@ -13,11 +13,11 @@ Built for **India Runs on Voice** · a Scaler × Wispr Flow hackathon · Round 2
 <img alt="Voice: Wispr Flow app" src="https://img.shields.io/badge/Voice-Wispr%20Flow%20app-134e4a">
 <img alt="Answers: Gemini" src="https://img.shields.io/badge/Answers-Gemini-134e4a">
 <img alt="Run: docker compose up" src="https://img.shields.io/badge/Run-docker%20compose%20up-134e4a">
-<img alt="Languages: हिन्दी · Hinglish · தமிழ் · తెలుగు · English" src="https://img.shields.io/badge/Languages-%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80%20%C2%B7%20Hinglish%20%C2%B7%20%E0%AE%A4%E0%AE%AE%E0%AE%BF%E0%AE%B4%E0%AF%8D%20%C2%B7%20%E0%B0%A4%E0%B1%86%E0%B0%B2%E0%B1%81%E0%B0%97%E0%B1%81%20%C2%B7%20English-134e4a">
+<img alt="Languages: Hindi · Hinglish · Tamil · Telugu · English" src="https://img.shields.io/badge/Languages-Hindi%20%C2%B7%20Hinglish%20%C2%B7%20Tamil%20%C2%B7%20Telugu%20%C2%B7%20English-134e4a">
 <img alt="Tests: 167 + 62 + 120 passing" src="https://img.shields.io/badge/Tests-167%20%2B%2062%20%2B%20120%20passing-15803d">
 
 [Live demo](https://gloss-voice-1039654112969.asia-south1.run.app) ·
-[Demo video](VIDEO_URL) ·
+Demo video: coming soon ·
 [Deck](docs/deck.md) ·
 [Quick start](#quick-start)
 
@@ -65,13 +65,15 @@ investor hearing "repo rate". Stopping to search breaks the flow, so people nod 
 7. **A recheck after each section**: say what you understood, and Gloss tells you what you got and
    what the text also says. No score, no right or wrong.
 
-<img src="docs/images/landing-hero.png" alt="The Gloss Voice landing page: the headline 'Talk to your content, in the language you think in.' beside a sample note card for repo rate with a cricket analogy" width="900">
+<table border="0">
+  <tr>
+    <td valign="top"><img src="docs/images/landing-hero.png" alt="The Gloss Voice landing page: the headline 'Talk to your content, in the language you think in.' beside a sample note card for repo rate with a cricket analogy" width="620"></td>
+    <td valign="top"><img src="web/landing/app-phone.jpg" alt="The Gloss Voice reader on a phone, with the passage and the ask bar at the bottom" width="220"></td>
+  </tr>
+</table>
 
-<sub>The landing page at <code>/</code>; the app itself is at <code>/app</code>.</sub>
-
-<img src="web/landing/app-phone.jpg" alt="The Gloss Voice reader on a phone, with the passage and the ask bar at the bottom" width="300">
-
-<sub>The same reader on a phone (a real capture).</sub>
+<sub>Left: the landing page at <code>/</code> (the app itself is at <code>/app</code>). Right: the
+reader on a phone. Both are real captures.</sub>
 
 ## Personas and the knowledge map
 
@@ -109,26 +111,57 @@ One Docker service: Python 3.12 and FastAPI serve the API and a plain HTML/CSS/J
 build step) on port 8000.
 
 ```mermaid
-flowchart LR
-  L([Learner]) -->|"holds the Wispr key, speaks Hinglish / Tamil / English"| W[Wispr Flow desktop app]
-  W -->|"types the words"| Q[Question box]
-  L -.->|"Voice: browser toggle: hold Space or the mic"| B[Chrome Web Speech]
-  Q -->|"1.5 s after the text stops changing"| FE[Gloss front end<br/>plain HTML/JS]
-  B -.->|"sent on release (push-to-talk)"| FE
-  FE -->|"POST /api/explain: question, current sentence + 2 before, hard terms, persona"| API[FastAPI]
-  D[(data/graph.json<br/>data/personas.json)] -->|"which terms are gaps; persona frame and known concepts"| API
-  API -->|"prompt"| GM[Gemini<br/>gemini-3.5-flash-lite]
+flowchart TB
+  subgraph PC["Your computer"]
+    L([Learner])
+    W[Wispr Flow app]
+    B[Chrome Web Speech]
+    FE[Gloss front end]
+    LS[(localStorage)]
+  end
+  subgraph SV["Gloss server"]
+    API[FastAPI]
+    D[(graph + personas)]
+  end
+  subgraph GG["Google"]
+    GM[Gemini]
+  end
+  WA[Wispr Flow API]
+
+  L -->|"holds key, speaks"| W
+  W -->|"types into the box"| FE
+  L -.->|"browser voice"| B
+  B -.->|"sent on release"| FE
+  FE -->|"POST /api/explain"| API
+  D -->|"gaps and frame"| API
+  API -->|"prompt"| GM
   GM -->|"three-part answer"| API
-  API -->|"answer + English term + quoted sentence"| FE
-  FE --> C[Answer card, speechSynthesis,<br/>note pinned at the line]
-  FE <--> LS[(localStorage: notes,<br/>Knew this / This is new)]
-  FE -.->|"built, not live: POST /api/wispr/token for a short-lived client token"| API
-  FE -.->|"built, not live: WebSocket audio"| WA[Wispr Flow API]
+  API -->|"answer"| FE
+  FE -->|"card, voice, note"| L
+  FE <-->|"notes and marks"| LS
+  FE -.->|"token: built, not live"| API
+  FE -.->|"audio: built, not live"| WA
 ```
 
-Solid arrows are the path the demo uses. Dotted arrows are the fallback ("Voice: browser") and the
-Wispr Flow API engine, which is built and tested against Wispr's documented protocol but hasn't run
-live because we didn't get API access in time; it's offered only when `WISPR_API_KEY` is set (see
+Solid arrows are the path the demo uses:
+
+- **Wispr Flow app → front end:** Wispr Flow types your words into the question box, and the box
+  sends itself 1.5 seconds after the text stops changing.
+- **Front end → FastAPI:** `POST /api/explain` carries the question, the current sentence and the two
+  before it, the hard terms in view, and the persona.
+- **Graph and personas:** `data/graph.json` and `data/personas.json` decide which terms are gaps for
+  the persona, and supply its frame (cricket, software, running a household), its known concepts and
+  our definition of the term for the prompt.
+- **Gemini:** `gemini-3.5-flash-lite` by default. The answer comes back with the English term and the
+  quoted sentence; the front end shows the card, speaks it with `speechSynthesis`, and pins a note at
+  the line.
+- **localStorage:** notes, "where I get stuck" counts, and Knew this / This is new per persona.
+
+Dotted arrows are the fallback and the unused engine. "Voice: browser" uses Chrome's speech
+recognition: hold Space or the mic, and the words are sent once, on release. The Wispr Flow API
+engine (the front end asks `POST /api/wispr/token` for a short-lived client token, then streams audio
+to Wispr over a WebSocket) is built and tested against Wispr's documented protocol but hasn't run
+live, because we didn't get API access in time. It's offered only when `WISPR_API_KEY` is set (see
 `docs/wispr.md`).
 
 One question, end to end:
@@ -136,30 +169,37 @@ One question, end to end:
 ```mermaid
 sequenceDiagram
   actor R as Reader
-  participant W as Wispr Flow app
-  participant F as Gloss front end
-  participant S as FastAPI server
+  participant W as Wispr Flow
+  participant F as Front end
+  participant S as Server
   participant G as Gemini
-  R->>F: presses Space (or the mic button)
-  F->>F: pauses reading, focuses the question box
-  R->>W: holds the Wispr key, says "ruko, ye kya hai?"
-  W->>F: types the words into the box
-  F->>F: no change for 1.5 s, sends itself
-  F->>S: POST /api/explain (question, last 3 sentences, hard terms, persona)
-  S->>S: resolves "ye" to the latest hard term
-  alt several terms in that sentence
-    S-->>F: status "choose" with 2-3 terms (no Gemini call)
+  R->>F: Space
+  F->>F: pause, focus box
+  R->>W: "ruko, ye kya hai?"
+  W->>F: types into the box
+  F->>F: 1.5 s quiet, send
+  F->>S: POST /api/explain
+  S->>S: "ye" = latest term
+  alt several terms there
+    S-->>F: 2-3 choices
     R->>F: taps one
-    F->>S: POST /api/explain with the chosen term
+    F->>S: asks again
   end
-  S->>G: prompt with the language, persona frame, known concepts and our definition
-  G-->>S: meaning, why it matters here, analogy
-  S-->>F: answer with the English term and the quoted sentence
-  F->>R: speaks the answer, shows the card, pins a note at the line
-  R->>W: says "theek hai"
-  W->>F: types it into the box
-  F->>F: resume word, so reading continues
+  S->>G: prompt
+  G-->>S: three-part answer
+  S-->>F: answer
+  F->>R: speaks it, pins a note
+  R->>W: "theek hai"
+  W->>F: types into the box
+  F->>F: resume word: keep reading
 ```
+
+"ye" means the latest hard term in the last three sentences. If that sentence holds several, the
+server offers two or three choices without calling Gemini, and tapping one asks again about that
+term. The prompt carries the language, the persona's frame and known concepts, and our definition
+of the term; the answer has what it means, why it matters here and an analogy, with the English
+term and the quoted sentence. "theek hai" is checked as a resume word before anything is sent as a
+question.
 
 The recheck works the same way: `POST /api/recheck` compares what you said with the section's key
 points. Notes and "where I get stuck" counts stay in your browser's localStorage. No accounts.

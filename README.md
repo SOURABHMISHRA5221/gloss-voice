@@ -129,9 +129,10 @@ Answers are always shown as text as well as spoken.
 
 ## Sample content
 
-Four passages, written for this project and free to share:
+Five passages, written for this project and free to share:
 
 - **Hindi (Hinglish-friendly) exam-prep lecture:** repo rate and inflation.
+- **English finance lecture:** how the RBI's repo rate reaches your home-loan EMI.
 - **English business-news article:** mutual funds and the expense ratio.
 - **Tamil lecture:** savings, simple and compound interest.
 - **Telugu lecture:** savings, compound interest and the rule of 72.

@@ -47,7 +47,7 @@ Deployments). Nothing is pushed; Sourabh pushes.
 - Persona ux review (d2952dc): FIX, one P1 for v-web (arrow keys on View as drop focus) plus
   P2 polish. Everything else passed. Fixes due 1:45, then a quick re-check, deploy, live check.
 - All fixes merged (7bd80a5). Focused re-review: SHIP (13:3x). pytest 167, node 62, graph check OK,
-  e2e personas 29 in headless Chrome, secret scans clean. Deploying.
+  e2e personas 29 in headless Chrome, secret scans clean. Deployed and checked live (below).
 
 ## Landing page (Sourabh, 12:44; with everything else by 3 pm)
 - "/" becomes the landing (web/landing.*), the app moves to "/app" (contract 1e5d689). v-wispr builds
@@ -121,3 +121,7 @@ Deployments). Nothing is pushed; Sourabh pushes.
 - 29 Nov 12:33 IST, commit e7cadbf: https://gloss-voice-1039654112969.asia-south1.run.app
   Brand restyle and the English lecture sample. Live check: health ok (gemini:true), 5 samples with
   the lecture first, mascot and Gloss fonts loaded, white paper, no old navy or mustard styles.
+- 29 Nov 13:34 IST, commit 0cfd1f5: https://gloss-voice-1039654112969.asia-south1.run.app
+  Personas, knowledge graph and landing. Live check: "/" landing, "/app" app, 3 personas, 5 samples,
+  lecture gaps Asha 4 / Ravi 4 / Meena 8 (all different), dictionary CSV downloads, raw data/ 404, and a
+  real explain as Asha ("floating rate") answered in Hindi with a cricket analogy in 1.9 s.

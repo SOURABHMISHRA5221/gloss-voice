@@ -85,6 +85,10 @@
 .km-list ul { margin: 0; padding-left: 1.1em; font-size: 13.5px; color: var(--km-ink-soft); }
 .km-list li.is-gap { color: var(--km-accent-ink); }
 
+/* Two-column layout on smaller laptops scales the 640-wide map down (about 0.72 at 1024px), so the
+   labels get bigger SVG units to stay around 12px on screen. */
+@media (min-width: 900px) and (max-width: 1279px) { .km-domain { font-size: 17px; } }
+
 /* Phones: the graph keeps its dots and topics; the prerequisite lines are dropped for clarity. */
 @media (max-width: 520px) {
   .km-edges { display: none; }

@@ -127,7 +127,7 @@ function mount(root, data, { live }) {
   root.replaceChildren();
   const titleId = "km-title";
   root.setAttribute("aria-labelledby", titleId);
-  const status = el("p", { class: "km-status", role: "status", "aria-live": "polite" });
+  const status = el("p", { class: "km-status", role: "status", "aria-live": "polite", tabindex: "-1" });
 
   // View as: radios, updated in place so arrow keys keep focus.
   const group = el("div", { class: "km-segmented", role: "radiogroup", "aria-label": "View as" },
@@ -230,10 +230,14 @@ function mount(root, data, { live }) {
         const label = conceptsById.get(cid)?.label || cid;
         return el("li", {},
           el("span", { class: "km-knew-term" }, label),
-          el("button", { type: "button", class: "km-knew-btn", onclick: () => {
+          el("button", { type: "button", class: "km-knew-btn", onclick: (event) => {
+            const index = [...knewList.querySelectorAll(".km-knew-btn")].indexOf(event.currentTarget);
             knewLocally.get(current).add(cid);
             status.textContent = `${label}: marked as known for ${persona().name}. Its dot is filled.`;
             update({ keepStatus: true });
+            // The list was rebuilt: keep focus on the next "Knew this", or the status line if none is left.
+            const buttons = knewList.querySelectorAll(".km-knew-btn");
+            (buttons[Math.min(index, buttons.length - 1)] || status).focus();
           } }, "Knew this"));
       }));
   }

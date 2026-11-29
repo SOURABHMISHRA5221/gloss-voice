@@ -1,0 +1,61 @@
+{
+  "id": "en-lecture-repo-emi",
+  "title": "Lecture: how the repo rate reaches your EMI",
+  "language": "en",
+  "kind": "lecture",
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "From the RBI to your bank",
+      "sentences": [
+        {"id": "s1-1", "text": "Today we'll look at one number that quietly decides how much many home-loan borrowers pay every month: the repo rate."},
+        {"id": "s1-2", "text": "The repo rate is the interest rate at which the Reserve Bank of India lends money to banks for short periods."},
+        {"id": "s1-3", "text": "It is set by the Monetary Policy Committee, a six-member panel that usually meets six times a year."},
+        {"id": "s1-4", "text": "When inflation runs too high, the committee tends to raise the repo rate, and when growth needs support, it tends to cut it."},
+        {"id": "s1-5", "text": "Changes are announced in basis points, where one basis point is one hundredth of a percent, so a rise of 25 basis points means the rate goes up by 0.25%."}
+      ],
+      "key_points": [
+        "The repo rate is the rate at which the RBI lends money to banks for short periods",
+        "The six-member Monetary Policy Committee sets it, raising it to fight inflation and cutting it to support growth",
+        "Changes come in basis points: 25 basis points means 0.25%"
+      ],
+      "hard_terms": ["repo rate", "Reserve Bank of India", "Monetary Policy Committee", "inflation", "basis points"]
+    },
+    {
+      "id": "s2",
+      "heading": "Why your loan follows the repo rate",
+      "sentences": [
+        {"id": "s2-1", "text": "Most home loans in India are on a floating rate, which means the interest rate can change during the life of the loan."},
+        {"id": "s2-2", "text": "Since October 2019, the RBI has required banks to link new floating rate loans to retail borrowers, such as home loans, to an external benchmark."},
+        {"id": "s2-3", "text": "Most banks chose the repo rate as that external benchmark and add a fixed margin on top of it."},
+        {"id": "s2-4", "text": "So if your bank charges the repo rate plus 2.75%, and the repo rate rises by 25 basis points, your loan rate rises by the same 25 basis points."},
+        {"id": "s2-5", "text": "The rate is reset at fixed intervals, at least once every three months, so the change reaches you within a few months."},
+        {"id": "s2-6", "text": "This passing on of a policy change to borrowers is called transmission."}
+      ],
+      "key_points": [
+        "Most home loans are on a floating rate that can change during the life of the loan",
+        "Since October 2019, new floating rate retail loans must be linked to an external benchmark, and most banks use the repo rate plus a fixed margin",
+        "A repo rate change reaches the borrower at the next reset, at least once every three months; this is called transmission"
+      ],
+      "hard_terms": ["floating rate", "external benchmark", "repo rate", "basis points", "transmission"]
+    },
+    {
+      "id": "s3",
+      "heading": "What a 25 basis point rise does to your EMI",
+      "sentences": [
+        {"id": "s3-1", "text": "Let's work through an example: a ₹30 lakh home loan for 20 years at 8.5%."},
+        {"id": "s3-2", "text": "The EMI, the fixed monthly instalment that repays the loan with interest, comes to about ₹26,035."},
+        {"id": "s3-3", "text": "If the rate rises by 25 basis points to 8.75%, the EMI goes up to about ₹26,511, roughly ₹475 more every month."},
+        {"id": "s3-4", "text": "Many banks don't raise the EMI at all; instead they keep it the same and stretch the loan tenure, which in this case adds about a year of payments."},
+        {"id": "s3-5", "text": "Stretching the tenure feels painless, but it costs more: about ₹3.2 lakh in extra interest over the life of the loan, against about ₹1.1 lakh if you pay the higher EMI."},
+        {"id": "s3-6", "text": "RBI rules now require banks to tell you when your rate changes and to let you choose between a higher EMI, a longer tenure, or a mix of the two."}
+      ],
+      "key_points": [
+        "On a ₹30 lakh, 20-year home loan at 8.5%, the EMI is about ₹26,035; a 25 basis point rise takes it to about ₹26,511, roughly ₹475 more a month",
+        "Keeping the EMI and stretching the loan tenure adds about a year and about ₹3.2 lakh in interest, against about ₹1.1 lakh with the higher EMI",
+        "Banks must tell you when your rate changes and let you choose a higher EMI, a longer tenure, or a mix"
+      ],
+      "hard_terms": ["home loan", "EMI", "basis points", "loan tenure"]
+    }
+  ]
+}

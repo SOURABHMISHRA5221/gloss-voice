@@ -49,6 +49,11 @@ Deployments). Nothing is pushed; Sourabh pushes.
 - All fixes merged (7bd80a5). Focused re-review: SHIP (13:3x). pytest 167, node 62, graph check OK,
   e2e personas 29 in headless Chrome, secret scans clean. Deployed and checked live (below).
 
+## Landing review fixes (Sourabh, ~13:40; target 3 pm)
+- v-docs: "repo rate" becomes a gap for Asha (the video's story), gap sets kept distinct, numbers and
+  demo script updated. v-wispr: hero feature rows with Margo and a true proof line, continuous headline
+  underline, fill the empty columns in How it works and Trust, View as on one row. Then ux review, deploy.
+
 ## Landing page (Sourabh, 12:44; with everything else by 3 pm)
 - "/" becomes the landing (web/landing.*), the app moves to "/app" (contract 1e5d689). v-wispr builds
   the landing (v-web is on the persona UI), v-docs writes docs/landing-copy.md with Wispr claims cited

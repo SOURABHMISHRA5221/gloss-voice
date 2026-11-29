@@ -177,6 +177,7 @@ main:focus { outline: none; }
 .demo-source { font-size: 0.82rem; color: var(--muted); }
 .demo-text { font: 400 1.19rem/1.62 var(--serif); color: var(--ink); margin-top: 10px; }
 .term {
+  white-space: nowrap; /* the teal dot never drops to the next line alone */
   text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px;
   text-underline-offset: 4px; transition: background-color var(--dur);
 }
@@ -317,7 +318,7 @@ main:focus { outline: none; }
 .feature-title { font-weight: 700; color: var(--ink); }
 .feature-line { color: var(--muted); font-size: 0.95rem; margin-top: 2px; }
 .proof {
-  display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; font-size: 0.9rem;
+  display: inline-block; padding: 12px 0; line-height: 1.5; margin-top: 2px; font-size: 0.9rem;
   color: var(--accent-ink); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px;
 }
 .proof:hover { text-decoration-thickness: 2px; }
@@ -365,6 +366,7 @@ main:focus { outline: none; }
 }
 @media (max-width: 719px) {
   .nav-link:not(.nav-keep), .nav-cta { display: none; }
+  .display { line-height: 1.14; } /* room between the wrapped underline and the next line */
   .phone { position: relative; left: auto; bottom: auto; width: 62%; margin: 28px auto 0; }
   .hero-demo { padding-top: 0; }
   .margo-peek { right: -6px; }

@@ -105,6 +105,10 @@ paths (/styles.css, /app.js, /landing/...); the app's relative URLs resolve from
 Dictionary pack (v-core serves, v-docs owns the data): GET /wispr-dictionary.csv and
 /wispr-dictionary.txt from data/; nothing else under data/ is served raw.
 Files: web/landing.html, web/landing.css, web/landing.js and web/landing/ (images) belong to v-wispr.
+Knowledge map on the landing (29 Nov): v-web owns web/landing-map.js and web/landing-map.css, a
+  self-contained component that renders into <section id="knowledge-map"> (v-wispr adds the empty
+  section right after the hero, plus one <script type="module" src="/landing-map.js"> and one
+  <link rel="stylesheet" href="/landing-map.css">). It reads /api/graph and /api/personas live.
 web/index.html and the app's files stay v-web's. Copy: docs/landing-copy.md (v-docs).
 Truth rule: every claim on the landing matches what the app does today, or what Wispr's own docs say
 about Wispr Flow (cited in docs/landing-copy.md). No Wispr logo; name in text only. Screenshots are

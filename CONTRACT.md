@@ -87,6 +87,8 @@ GET /api/samples/{id}?persona=asha -> the sample JSON plus "persona": "asha",
 POST /api/explain also takes optional "persona": "asha" (its frame shapes the example as an analogy,
   and its known concepts may be assumed); the answer adds "frame": "cricket" (or null) and
   "concept": "repo-rate" when the term maps to one. Without persona, behaviour is unchanged.
+  An unknown persona in explain is treated as no persona (200, frame null), so a stale persona
+  remembered in a browser can never break answering; the samples route still 404s.
 
 Front end (v-web): a "View as" segmented persona control on home and in the reader, remembered per
 browser. Only gap terms are marked (teal 1px underline + tiny teal dot). Each note has "Knew this" /

@@ -32,6 +32,10 @@ Deployments). Nothing is pushed; Sourabh pushes.
   Knew this / This is new, <name>'s map, due 2:20. Then reviewer SHIP and deploy.
 - brand/reference/ screenshots stay local (git-ignored): they contain third-party content.
 
+- Merged: v-core API (dfb02cc) and v-docs data (20740ad): 48 concepts in 5 domains; personas Asha
+  (hi, cricket), Ravi (te, software), Meena (ta, running a household). Lecture gaps: Asha 4, Ravi 5,
+  Meena 7, all different. pytest 157 incl. real-data tests. Waiting on v-web (persona UI).
+
 ## Landing page (Sourabh, 12:44; with everything else by 3 pm)
 - "/" becomes the landing (web/landing.*), the app moves to "/app" (contract 1e5d689). v-wispr builds
   the landing (v-web is on the persona UI), v-docs writes docs/landing-copy.md with Wispr claims cited

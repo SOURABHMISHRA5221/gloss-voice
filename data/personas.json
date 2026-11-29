@@ -55,11 +55,11 @@
           "known": [
             "savings-account",
             "fixed-deposit",
+            "recurring-deposit",
             "simple-interest",
             "compound-interest"
           ],
           "unknown": [
-            "recurring-deposit",
             "rule-of-72",
             "emergency-fund"
           ]
@@ -98,23 +98,23 @@
       "domains": {
         "economy": {
           "known": [
-            "inflation"
+            "inflation",
+            "real-return"
           ],
           "unknown": [
             "purchasing-power",
-            "consumer-price-index",
-            "real-return"
+            "consumer-price-index"
           ]
         },
         "monetary-policy": {
           "known": [
-            "rbi"
+            "rbi",
+            "repo-rate"
           ],
           "unknown": [
             "mpc",
             "government-securities",
             "repurchase-agreement",
-            "repo-rate",
             "reverse-repo-rate",
             "standing-deposit-facility",
             "crr",
@@ -218,10 +218,10 @@
             "interest-rate",
             "principal",
             "loan",
-            "home-loan",
             "emi"
           ],
           "unknown": [
+            "home-loan",
             "loan-tenure",
             "floating-rate",
             "external-benchmark"

@@ -4,10 +4,9 @@ For v-wispr, who builds `web/landing.html`. Every section below is final text. N
 are for the builder, not for the page.
 
 **Truth rule.** Every claim matches what the app does today, or what Wispr's own docs say about
-Wispr Flow (sources at the bottom). Lines marked **[CHECK v-web]** describe the persona UI ("View
-as", "Knew this" / "This is new"). The backend for it is on main, but the front end is still being
-built: confirm those features work in `/app` before publishing, or drop the line. One Wispr feature
-is marked **DROP** because Wispr's pages don't support it.
+Wispr Flow (sources at the bottom). The persona lines ("View as", "Knew this" / "This is new",
+"Analogy · <frame>") are checked against v-web's strings in `web/persona.js` and `web/panel.js`.
+One Wispr feature is marked **DROP** because Wispr's pages don't support it.
 
 ---
 
@@ -68,18 +67,18 @@ the reading carries on from where you stopped.
 ## 4. Only what you'd miss
 
 Gloss doesn't underline every hard word. It marks the ones you're likely to miss, so the same
-passage looks different for different readers. **[CHECK v-web]**
+passage looks different for different readers.
 
-Try it with three sample readers: **[CHECK v-web]**
+Try it with three sample readers:
 - **Asha · commerce student.** Knows her RBI basics from class, so she only sees how loans reset.
   Examples come as cricket analogies.
-- **Ravi · software engineer.** Knows his funds and his home loan, but not the RBI's side.
-  Examples come from software.
-- **Meena · first-time investor.** Knows deposits and EMIs from running a household; funds and policy
-  rates are new. Examples come from home.
+- **Ravi · software engineer.** Knows his funds and how his home loan follows the repo rate, but not
+  how the RBI sets it. Examples come from software.
+- **Meena · first-time investor.** Knows deposits and EMIs from running a household; funds, home
+  loans and policy rates are new. Examples come from home.
 
-In our English repo-rate lecture, Asha sees 4 marked terms, Ravi 5 and Meena 7.
-**[CHECK v-web]** Mark a note "Knew this" or "This is new", and the marks update straight away.
+In our English repo-rate lecture, Asha and Ravi each see 4 marked terms, but different ones, and
+Meena sees 8. Mark a note "Knew this" or "This is new", and the marks update straight away.
 
 ---
 
@@ -96,9 +95,10 @@ speak the way you think.
 - **Change your mind mid-sentence.** Say "actually" or "scratch that" and Wispr Flow's Backtrack
   keeps only what you meant: "the repo rate is 6, actually 5.5" comes out as "the repo rate is 5.5".
 - **A dictionary pack for finance words.** We made a list of 120 finance terms from Gloss's concept
-  map: repo rate, CRR, expense ratio, SIP and more. In Wispr Flow, open **Dictionary**, click
-  **Import** and choose `wispr-dictionary.csv`, or add words one at a time with **Add new**.
-  *[Link the file; see "For the builder" below.]*
+  map: repo rate, CRR, expense ratio, SIP and more. Download it, then in Wispr Flow open
+  **Dictionary**, click **Import** and choose `gloss-voice-wispr-dictionary.csv`, or add words one at
+  a time with **Add new**. *[Download link: /wispr-dictionary.csv; it saves as
+  gloss-voice-wispr-dictionary.csv.]*
 
 ---
 
@@ -140,8 +140,8 @@ Gloss Voice is an independent project and isn't made by Wispr.
 - **Dictionary pack:** `data/wispr-dictionary.csv` (and the same list as `data/wispr-dictionary.txt`,
   one term per line). It's generated from `data/graph.json` labels and aliases, leaving out everyday
   words, entries with commas and anything over Wispr's 60-character limit. Wispr's import takes a
-  .csv with one word per column, up to 1,000 entries per file. `data/` isn't served by the app today,
-  so link the file on GitHub, or ask v-core to serve it.
+  .csv with one word per column, up to 1,000 entries per file. The app serves it at
+  `/wispr-dictionary.csv`, and the browser saves it as `gloss-voice-wispr-dictionary.csv`.
 - **Wispr name in text only**, no Wispr logo (CONTRACT.md).
 - **DROP:** don't add a "whisper mode" toggle or name: Wispr's docs describe soft speech, not a mode.
 

@@ -32,6 +32,9 @@ Check, with evidence for each:
    client tokens to the browser and sends passage terms as context as its docs allow. The acceptance
    run does NOT need a Wispr API key. README, demo script and deck describe the app as the voice
    layer and the API as "built and tested against the documented protocol, waiting on API access".
-6. **Privacy:** no audio stored or sent; only recognised text reaches the server; nothing logged
+6. **Personas and graph (BRIEF.md):** every sample hard term maps to a concept in data/graph.json;
+   the same sample marks different gaps per persona; "View as" works on home and in the reader;
+   explain with a persona returns its frame; "Knew this" / "This is new" persist per persona.
+7. **Privacy:** no audio stored or sent; only recognised text reaches the server; nothing logged
    that identifies a person.
 Return SHIP or FIX with a numbered list, each item with the file and the exact problem.

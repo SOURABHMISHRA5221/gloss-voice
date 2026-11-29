@@ -141,6 +141,24 @@ Each has 3 or 4 sections with key points (used by the recheck) and hard terms (u
 hints, and as context for the Wispr API). They live in `samples/` as JSON; add your own in the same
 format.
 
+## Personas and "View as"
+
+Gloss marks only the terms a reader is likely to miss. Three sample readers ship with the app, and
+the **View as** control (on the home screen and in the reader) switches between them:
+
+- **Asha · commerce student** (thinks in Hindi; examples as cricket analogies) knows the textbook
+  RBI terms but not how loans reset.
+- **Ravi · software engineer** (Telugu; software analogies) knows funds and his home loan but not
+  the RBI's side.
+- **Meena · first-time investor** (Tamil; running-a-household analogies) knows deposits and EMIs
+  but is new to funds and policy rates.
+
+The same passage looks different for each: in the English repo-rate lecture, Asha sees 4 marked
+terms, Ravi 5 and Meena 7. Each note has **Knew this** / **This is new**, saved per persona in your
+browser, and the marks update at once. The concepts and what each persona knows live in
+`data/graph.json` and `data/personas.json`; `python tools/check_graph.py` checks them against the
+samples.
+
 ## Manual voice checklist
 
 Run this in Chrome before a demo, with `GEMINI_API_KEY` set and the Wispr Flow app running and

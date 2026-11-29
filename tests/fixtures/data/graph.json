@@ -1,0 +1,21 @@
+{
+  "domains": [
+    {"id": "monetary-policy", "label": "Monetary policy"},
+    {"id": "banking-and-loans", "label": "Banking and loans"}
+  ],
+  "concepts": [
+    {"id": "interest-rate", "label": "interest rate", "domain": "banking-and-loans",
+     "definition": "The price of borrowing money, as a percentage per year.", "prerequisites": [], "aliases": ["interest"]},
+    {"id": "rbi", "label": "RBI", "domain": "monetary-policy",
+     "definition": "India's central bank.", "prerequisites": [], "aliases": ["Reserve Bank of India"]},
+    {"id": "repo-rate", "label": "repo rate", "domain": "monetary-policy",
+     "definition": "The rate at which the RBI lends to banks for a short time.",
+     "prerequisites": ["interest-rate", "rbi"], "aliases": ["repo", "RBI repo rate"]},
+    {"id": "mpc", "label": "Monetary Policy Committee", "domain": "monetary-policy",
+     "definition": "The RBI group that sets the repo rate.", "prerequisites": ["rbi"], "aliases": ["MPC"]},
+    {"id": "emi", "label": "EMI", "domain": "banking-and-loans",
+     "definition": "A fixed monthly loan payment.", "prerequisites": ["interest-rate"], "aliases": ["equated monthly instalment"]},
+    {"id": "inflation", "label": "inflation", "domain": "monetary-policy",
+     "definition": "Prices rising over time.", "prerequisites": [], "aliases": ["retail inflation"]}
+  ]
+}

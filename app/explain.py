@@ -5,6 +5,7 @@ import re
 from app import messages
 from app.anchor import Anchor, Candidate, anchor, collapse, present_in
 from app.errors import ApiError, key_not_set
+from app.graph import Knowledge, Persona
 from app.llm import LLM
 from app.models import ExplainRequest, ExplainResponse
 from app.prompts import ANSWER_PARTS, ExplainOut, explain_prompt
@@ -129,7 +130,22 @@ def shape_answer(out: ExplainOut, found: Anchor, req: ExplainRequest, context: l
     )
 
 
-async def explain(req: ExplainRequest, llm: LLM | None) -> ExplainResponse:
+def with_persona(resp: ExplainResponse, knowledge: Knowledge | None, persona: Persona | None) -> ExplainResponse:
+    """Add the persona's frame, and the graph concept of an answered term."""
+    concept = None
+    if knowledge is not None and resp.status == "answer":
+        found = knowledge.concept_for(resp.term) or knowledge.concept_for(resp.english_term)
+        concept = found.id if found else None
+    return resp.model_copy(update={"frame": persona.frame if persona else None, "concept": concept})
+
+
+async def explain(req: ExplainRequest, llm: LLM | None, knowledge: Knowledge | None = None) -> ExplainResponse:
+    # An unknown persona (e.g. remembered by a browser from older data) is treated as none.
+    persona = knowledge.persona(req.persona) if knowledge is not None else None
+    return with_persona(await _explain(req, llm, knowledge, persona), knowledge, persona)
+
+
+async def _explain(req: ExplainRequest, llm: LLM | None, knowledge: Knowledge | None, persona: Persona | None) -> ExplainResponse:
     context = [s for s in req.context if s][-3:]
     if not context:
         raise ApiError("no_context", "No content sentence was sent with the question.", 422)
@@ -153,6 +169,8 @@ async def explain(req: ExplainRequest, llm: LLM | None) -> ExplainResponse:
         term=found.term,
         term_index=found.quote_index,
         simpler=req.simpler,
+        frame=persona.frame if persona else None,
+        known=knowledge.known_labels(persona) if knowledge is not None and persona else None,
     )
     out = await llm.generate(system, prompt, ExplainOut)
     script = target_script(req.explain_lang, req.question_lang)

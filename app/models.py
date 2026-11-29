@@ -71,6 +71,7 @@ class ExplainRequest(_In):
     hard_terms: list[Term] = Field(default_factory=list, max_length=40)
     stuck_topics: list[Term] = Field(default_factory=list, max_length=30)
     simpler: bool = False
+    persona: str | None = Field(default=None, max_length=64)
 
 
 class ExplainResponse(BaseModel):
@@ -86,6 +87,8 @@ class ExplainResponse(BaseModel):
     general_knowledge_parts: list[str] = Field(default_factory=list)  # of meaning|why_here|example
     speak: str = ""
     topic: str = "general"
+    frame: str | None = None  # the persona's analogy world, e.g. "cricket"
+    concept: str | None = None  # knowledge-graph concept id of the answered term
 
 
 class RecheckRequest(_In):

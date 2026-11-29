@@ -160,6 +160,12 @@ For "answer":
 meaning, why_here and example together must stay under {MAX_ANSWER_WORDS} words, so they can be
 spoken in under 20 seconds. No markdown, no bullet symbols, no score or judgement of the reader."""
 
+PERSONA_RULE = (
+    "The reader's own world is given in <reader_world>. For example, give one short analogy from that "
+    "world instead of a generic example. Concepts listed in <reader_knows> are already familiar to the "
+    "reader: you may use them as background without explaining them."
+)
+
 SIMPLER_RULE = (
     "The reader asked for it simpler. Explain as if to a curious 12-year-old: shorter sentences, "
     "no other jargon, a very concrete example."
@@ -195,10 +201,14 @@ def explain_prompt(
     term: str,
     term_index: int,
     simpler: bool,
+    frame: str | None = None,
+    known: list[str] | None = None,
 ) -> tuple[str, str]:
     system = "\n".join([EXPLAIN_SYSTEM, language_rule(explain_lang, question_lang), meaning_example(explain_lang, question_lang)])
     if simpler:
         system += "\n" + SIMPLER_RULE
+    if frame:
+        system += "\n" + PERSONA_RULE
     if term:
         target = f"Explain this term (status \"answer\"): {data(term)}. It is in sentence n={term_index}."
     elif candidates:
@@ -214,6 +224,8 @@ def explain_prompt(
         f"The reader is at sentence n={len(context) - 1} (the last one).",
         f"<hard_terms>{data('; '.join(hard_terms))}</hard_terms>" if hard_terms else "",
         f"<past_stuck_topics>{data('; '.join(stuck_topics))}</past_stuck_topics>" if stuck_topics else "",
+        f"<reader_world>{data(frame)}</reader_world>" if frame else "",
+        f"<reader_knows>{data('; '.join(known))}</reader_knows>" if frame and known else "",
         f"<question lang=\"{question_lang}\">{data(question)}</question>",
         target,
         f"Write every text field in {target_name(explain_lang, question_lang)}, whatever language the question or content is in.",

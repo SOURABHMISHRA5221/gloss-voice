@@ -31,6 +31,7 @@ class FakeLLM:
 def make_client(llm: FakeLLM | None = None, settings: Settings | None = None, **kwargs: Any) -> TestClient:
     kwargs.setdefault("samples_dir", FIXTURE_SAMPLES)
     kwargs.setdefault("web_dir", MISSING_DIR)
+    kwargs.setdefault("data_dir", MISSING_DIR)  # personas off unless a test passes graph data
     return TestClient(create_app(settings or Settings(), llm, **kwargs))
 
 

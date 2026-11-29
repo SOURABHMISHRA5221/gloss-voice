@@ -1,0 +1,16 @@
+{
+  "personas": [
+    {"id": "asha", "name": "Asha", "role": "commerce student", "label": "Asha · commerce student",
+     "think_lang": "hi", "frame": "cricket",
+     "domains": {"monetary-policy": {"known": ["inflation", "rbi"], "unknown": ["repo-rate", "mpc"]},
+                 "banking-and-loans": {"known": ["emi"], "unknown": []}}},
+    {"id": "ravi", "name": "Ravi", "role": "software engineer", "label": "Ravi · software engineer",
+     "think_lang": "te", "frame": "software",
+     "domains": {"monetary-policy": {"known": ["repo-rate", "mpc", "rbi"], "unknown": []},
+                 "banking-and-loans": {"known": [], "unknown": ["emi"]}}},
+    {"id": "meena", "name": "Meena", "role": "first-time investor", "label": "Meena · first-time investor",
+     "think_lang": "ta", "frame": "running a household",
+     "domains": {"monetary-policy": {"known": [], "unknown": ["repo-rate", "mpc"]},
+                 "banking-and-loans": {"known": ["emi", "interest-rate"], "unknown": []}}}
+  ]
+}

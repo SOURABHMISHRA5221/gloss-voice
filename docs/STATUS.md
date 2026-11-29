@@ -34,7 +34,11 @@ Deployments). Nothing is pushed; Sourabh pushes.
 
 - Merged: v-core API (dfb02cc) and v-docs data (20740ad): 48 concepts in 5 domains; personas Asha
   (hi, cricket), Ravi (te, software), Meena (ta, running a household). Lecture gaps: Asha 4, Ravi 5,
-  Meena 7, all different. pytest 157 incl. real-data tests. Waiting on v-web (persona UI).
+  Meena 7, all different. pytest 157 incl. real-data tests.
+- v-web persona UI merged (d2952dc): View as, gap-only marks, Gloss note card with Margo moods, Knew
+  this / This is new per persona, <name>'s map, persona hints. ux review running on /app.
+- Data fix in progress (v-docs): hi-finance-repo (Ravi = Meena) and ta-savings-interest (Asha = Ravi)
+  had identical gap sets; every sample's three sets must differ. v-core tightens the real-data test.
 
 ## Landing page (Sourabh, 12:44; with everything else by 3 pm)
 - "/" becomes the landing (web/landing.*), the app moves to "/app" (contract 1e5d689). v-wispr builds

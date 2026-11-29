@@ -75,7 +75,8 @@ in the deck name Wispr Flow as the core voice dependency with its cost and avail
 
 ## Acceptance (what "done" means for the video)
 In Chrome with `GEMINI_API_KEY` set and the Wispr Flow desktop app running (UI shows "Voice: Wispr
-Flow app"; no Wispr API key needed): pick the Hindi finance sample, think-language Hindi; read aloud;
+Flow app"; no Wispr API key needed): pick the English repo-rate lecture (or the Hindi finance sample),
+View as Asha, think-language Hindi; read aloud;
 press the mic button (or Space), hold the Wispr Flow key and ask "ruko, repo rate kya hai?" in a room
 with some noise, with the Wispr Flow recording indicator visible; the question sends itself 1.5 s
 after the text lands; hear a Hindi/Hinglish answer under ~20 s with an Indian example and the English

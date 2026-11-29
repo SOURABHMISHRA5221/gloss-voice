@@ -53,6 +53,9 @@ Deployments). Nothing is pushed; Sourabh pushes.
 - v-docs: "repo rate" becomes a gap for Asha (the video's story), gap sets kept distinct, numbers and
   demo script updated. v-wispr: hero feature rows with Margo and a true proof line, continuous headline
   underline, fill the empty columns in How it works and Trust, View as on one row. Then ux review, deploy.
+- Plus: "Your knowledge map" (v-web, live SVG from /api/graph) and "What happens when you ask" (6
+  steps, copy checked against the code). All merged (f06d9ba). Landing ux review: PASS, no P0/P1;
+  P2 polish left (orphaned mark dot, focus after Knew this on the map, label wrap at 1024).
 
 ## Landing page (Sourabh, 12:44; with everything else by 3 pm)
 - "/" becomes the landing (web/landing.*), the app moves to "/app" (contract 1e5d689). v-wispr builds

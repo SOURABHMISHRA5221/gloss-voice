@@ -7,7 +7,7 @@ import { parsePasted } from "./paste.js";
 import { createSession } from "./session.js";
 import { createAppEngine, createTextEngine } from "./speech/engine.js";
 import { chooseMode, engineFor, offeredModes } from "./speech/pick.js";
-import { loadPrefs, loadVoiceMode, savePrefs, saveVoiceMode } from "./store.js";
+import { loadPrefs, loadTheme, loadVoiceMode, savePrefs, saveTheme, saveVoiceMode } from "./store.js";
 import { bindPushToTalk } from "./voice.js";
 
 const $ = (id) => document.getElementById(id);
@@ -18,7 +18,7 @@ const el = {
   back: $("back-btn"), title: $("passage-title"), body: $("passage-body"), panel: $("answer-panel"),
   notes: $("notes-list"), stuck: $("stuck-list"), hint: $("hint-slot"), play: $("play-btn"),
   prev: $("prev-btn"), next: $("next-btn"), mic: $("mic-btn"), askForm: $("ask-form"), askInput: $("ask-input"),
-  offline: $("offline-banner"), voiceMode: $("voice-mode"),
+  offline: $("offline-banner"), voiceMode: $("voice-mode"), themeBtn: $("theme-btn"),
 };
 
 // Wispr Flow desktop app dictation: v-wispr's autosend.js sends a box's text 1.5 s after it
@@ -234,6 +234,20 @@ function showHome() {
 }
 
 el.start.addEventListener("click", start);
+
+// ---------- theme (light by default; dark only through this toggle) ----------
+function applyTheme(theme) {
+  const dark = theme === "dark";
+  if (dark) document.documentElement.dataset.theme = "dark";
+  else delete document.documentElement.dataset.theme;
+  el.themeBtn.setAttribute("aria-pressed", String(dark));
+}
+applyTheme(loadTheme());
+el.themeBtn.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  saveTheme(next);
+  applyTheme(next);
+});
 
 // ---------- connectivity ----------
 function updateOnline() {

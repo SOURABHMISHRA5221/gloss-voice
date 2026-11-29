@@ -155,7 +155,7 @@ export function showRecheck(panel, { prompt, lang, onSubmit, onSkip }) {
 /** Small note under whatever the panel shows, e.g. "No Telugu voice on this device". Never twice. */
 export function noteNoVoice(panel, text) {
   if (panel.querySelector(".no-voice-note")) return;
-  panel.append(h("p", { class: "no-voice-note", role: "note" }, h("span", { "aria-hidden": "true" }, "🔇 "), text));
+  panel.append(h("p", { class: "no-voice-note", role: "note" }, text));
 }
 
 /** Live transcript while the reader holds the mic during a recheck (kept out of the typing box). */

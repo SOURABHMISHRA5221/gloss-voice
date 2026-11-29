@@ -91,8 +91,33 @@ Wispr is on), `&slow=1`, `&busy=1` (429 rate_limited), `&cap=1` (503 daily_cap).
 - **Not tested here:** the Wispr Flow desktop app itself, a real microphone and real voices.
 
 Screenshots: `docs/streams/v-web-shots/` (01 home, 02 reader, 03 answer, 04 choices, 05 recheck,
-06 reply, 07 hint, 08 key not set, 09–11 phone, 12 dark, 13–15 real backend, 16 Wispr Flow app
-ready, 17 busy, 18 Telugu with no voice).
+06 reply, 07 hint, 08 key not set, 09–11 phone, 12 dark via the toggle, 13–15 real backend,
+16 Wispr Flow app ready, 17 busy, 18 Telugu with no voice, 19 phone dark, 20 tablet reply).
+All in the Gloss brand.
+
+## Gloss brand pass (brand/BRAND.md)
+- Tokens exactly as BRAND.md: paper/surface #ffffff, wash #f7f7f5, ink #1c1c1c, ink-soft, muted
+  #5f5f5f, hairline #ececec; dark tokens only under `[data-theme="dark"]`. One teal accent, used
+  only for marked terms (thin underline, English-term chip), pinned notes (note cards, the dot on
+  a noted sentence) and the active choice (selected chips and sample). Primary buttons and the mic
+  are ink. "Where you are" is a wash fill with an ink underline. No gradients, glow, navy, purple
+  or mustard.
+- Control edges use #858585 (dark #757575) so inputs, chips and buttons meet 3:1 (WCAG 1.4.11);
+  cards and panels keep the brand hairline.
+- Fonts: Schibsted Grotesk (UI, headlines, -0.018em) and Source Serif 4 (passage 19px/1.62/66ch,
+  answers, notes, transcript) via `@font-face` from `/brand/fonts/`, `font-display: swap`. Indic
+  scripts use Noto Sans/Serif Devanagari, Tamil, Telugu, Bengali from Google Fonts, whose
+  unicode-range subsets download only for scripts on the page (CSP unchanged).
+- Logo: `/brand/gloss-mascot.svg` as an `<img>` (not redrawn), also the favicon. `color-scheme`
+  follows the theme toggle, so the mascot's own dark styles follow the toggle, not the OS.
+- Dark theme: header toggle (`aria-pressed`), remembered in `gloss.theme.v1`, applied before first
+  paint by `theme-init.js` (classic script, CSP `script-src 'self'`). The OS setting alone never
+  turns it on.
+- Long words wrap everywhere (no sideways scroll with long URLs or Telugu/Tamil compounds); the
+  side panel has room so focus rings are never clipped at 1440.
+- Self-check matrix (8 states × 390/768/1440 × light/toggled dark): 0 text or control-edge
+  contrast failures, 0 targets under 44px at 390, 0 overflow, focus ring on every element, brand
+  fonts loaded. `tests/web/e2e_theme.py`: 9/9.
 
 ## For the integrator
 - Labels match the README exactly: "Voice: Wispr Flow app", "Voice: browser", "Hold your Wispr

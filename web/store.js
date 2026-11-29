@@ -1,7 +1,10 @@
 // Notes, "where I get stuck" counts and preferences live only in this browser (localStorage).
 // Every access is guarded: private windows or blocked storage must not break the app.
 
-const KEYS = { notes: "gloss.notes.v1", stuck: "gloss.stuck.v1", prefs: "gloss.prefs.v1", voice: "gloss.voice.v1" };
+const KEYS = {
+  notes: "gloss.notes.v1", stuck: "gloss.stuck.v1", prefs: "gloss.prefs.v1", voice: "gloss.voice.v1",
+  theme: "gloss.theme.v1", // read early by theme-init.js too
+};
 const MAX_NOTES = 300;
 const SUMMARY_CHARS = 160;
 
@@ -30,6 +33,15 @@ export function loadPrefs() {
 
 export function savePrefs(prefs) {
   return write(KEYS.prefs, prefs);
+}
+
+/** "dark" only if the reader chose it with the toggle; otherwise "light". */
+export function loadTheme() {
+  return read(KEYS.theme, "light") === "dark" ? "dark" : "light";
+}
+
+export function saveTheme(theme) {
+  return write(KEYS.theme, theme === "dark" ? "dark" : "light");
 }
 
 /** The reader's voice mode choice in this browser ("wispr-app" | "browser" | "wispr"), or null. */

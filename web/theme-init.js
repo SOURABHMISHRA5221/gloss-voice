@@ -5,6 +5,8 @@
   try {
     if (JSON.parse(localStorage.getItem("gloss.theme.v1")) === "dark") {
       document.documentElement.dataset.theme = "dark";
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", "#121212");
     }
   } catch (e) {
     // Storage blocked: stay light.

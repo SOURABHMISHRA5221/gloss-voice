@@ -115,6 +115,15 @@ All in the Gloss brand.
   turns it on.
 - Long words wrap everywhere (no sideways scroll with long URLs or Telugu/Tamil compounds); the
   side panel has room so focus rings are never clipped at 1440.
+- UX review round 1 fixes: `scroll-padding-bottom` in the reader keeps focused sentences and
+  notes above the dock; below 960px the passage and the notes/stuck panels are `inert` while the
+  answer sheet is open (focus can't land under it); the home example question is italic ink, not
+  teal; the question box shows the full "Hold your Wispr Flow key and ask in any language" where it
+  fits (laptop) and "Ask in any language" where it would clip (phone, tablet), with the help line
+  above always saying "Hold your Wispr Flow key and ask · it sends itself after a short pause".
+  Also: theme-color follows the toggle, the general-knowledge badge no longer indents when it
+  wraps, the recheck box asks "Hold your Wispr Flow key and say what you understood", and the
+  "No <language> voice" note sits at the top of the card.
 - Self-check matrix (8 states × 390/768/1440 × light/toggled dark): 0 text or control-edge
   contrast failures, 0 targets under 44px at 390, 0 overflow, focus ring on every element, brand
   fonts loaded. `tests/web/e2e_theme.py`: 9/9.

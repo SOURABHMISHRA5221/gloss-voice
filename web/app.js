@@ -4,6 +4,7 @@ import { api, isMock } from "./api.js";
 import { isPaste, renderLanguageChoices, renderSamples } from "./home.js";
 import { ENGINE_LABELS, MESSAGES } from "./i18n.js";
 import { parsePasted } from "./paste.js";
+import { syncSheetInert } from "./panel.js";
 import { createSession } from "./session.js";
 import { createAppEngine, createTextEngine } from "./speech/engine.js";
 import { chooseMode, engineFor, offeredModes } from "./speech/pick.js";
@@ -51,13 +52,32 @@ function renderVoicePicker() {
   );
 }
 
+// The question box shows the full Wispr Flow hint where it fits (README wording) and a short
+// form where it would be clipped; the help line above always carries the full hint.
+const SHORT_APP_HINT = "Ask in any language";
+let measureCtx = null;
+function fitAskPlaceholder() {
+  if (engine.name !== "wispr-app") {
+    el.askInput.placeholder = "Or type / dictate here";
+    return;
+  }
+  const s = getComputedStyle(el.askInput);
+  const room = el.askInput.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+  measureCtx = measureCtx || document.createElement("canvas").getContext("2d");
+  measureCtx.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+  const fits = room > 0 && measureCtx.measureText(MESSAGES.appHint).width <= room;
+  el.askInput.placeholder = fits || room <= 0 ? MESSAGES.appHint : SHORT_APP_HINT;
+}
+new ResizeObserver(() => fitAskPlaceholder()).observe(el.askInput);
+document.fonts?.ready.then(() => fitAskPlaceholder());
+
 function setEngine(next) {
   engine = next;
   el.voiceBadge.dataset.engine = engine.name;
   el.mic.setAttribute("aria-disabled", String(engine.name === "text"));
   el.mic.querySelector(".sr-only").textContent =
     engine.name === "wispr-app" ? "Ask with Wispr Flow: focuses the question box" : "Ask a question";
-  el.askInput.placeholder = engine.name === "wispr-app" ? MESSAGES.appHint : "Or type / dictate here";
+  fitAskPlaceholder();
   document.body.classList.toggle("no-voice", engine.name === "text");
   document.body.classList.toggle("voice-app", engine.name === "wispr-app");
   renderVoicePicker();
@@ -231,6 +251,7 @@ function showHome() {
   el.reader.hidden = true;
   el.home.hidden = false;
   document.body.dataset.view = "home";
+  syncSheetInert();
 }
 
 el.start.addEventListener("click", start);
@@ -241,6 +262,7 @@ function applyTheme(theme) {
   if (dark) document.documentElement.dataset.theme = "dark";
   else delete document.documentElement.dataset.theme;
   el.themeBtn.setAttribute("aria-pressed", String(dark));
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#121212" : "#ffffff");
 }
 applyTheme(loadTheme());
 el.themeBtn.addEventListener("click", () => {

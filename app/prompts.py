@@ -161,8 +161,8 @@ meaning, why_here and example together must stay under {MAX_ANSWER_WORDS} words,
 spoken in under 20 seconds. No markdown, no bullet symbols, no score or judgement of the reader."""
 
 PERSONA_RULE = (
-    "The reader's own world is given in <reader_world>. For example, give one short analogy from that "
-    "world instead of a generic example. Concepts listed in <reader_knows> are already familiar to the "
+    "The reader's own world is given in <reader_world>. In the \"example\" field, give one short analogy "
+    "from that world instead of a generic example. Concepts listed in <reader_knows> are already familiar to the "
     "reader: you may use them as background without explaining them."
 )
 

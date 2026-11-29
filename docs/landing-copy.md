@@ -72,8 +72,8 @@ passage looks different for different readers.
 Try it with three sample readers:
 - **Asha · commerce student.** Knows her RBI basics from class, so she only sees how loans reset.
   Examples come as cricket analogies.
-- **Ravi · software engineer.** Knows his funds and how his home loan follows the repo rate, but not
-  how the RBI sets it. Examples come from software.
+- **Ravi · software engineer.** Knows funds, home loans, EMIs and the repo rate itself, but not how
+  the RBI sets it or how a change reaches his loan. Examples come from software.
 - **Meena · first-time investor.** Knows deposits and EMIs from running a household; funds, home
   loans and policy rates are new. Examples come from home.
 

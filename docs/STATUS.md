@@ -136,3 +136,5 @@ Deployments). Nothing is pushed; Sourabh pushes.
 - 29 Nov 14:10 IST, commit 7a448f6: https://gloss-voice-1039654112969.asia-south1.run.app
   Landing review fixes, knowledge map and flow. Live: map, flow, feature rows, proof line; Asha's
   lecture gaps include repo rate.
+- 29 Nov 14:13 IST, commit 2df3c57: https://gloss-voice-1039654112969.asia-south1.run.app
+  Landing polish (mark dot nowrap, phone headline spacing, proof link, map focus after Knew this).

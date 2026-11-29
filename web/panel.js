@@ -8,9 +8,23 @@ import { clear, h } from "./dom.js";
 function setState(panel, state, ...children) {
   clear(panel).dataset.state = state;
   document.body.classList.toggle("sheet-open", state !== "idle");
+  syncSheetInert();
   panel.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
   return panel;
 }
+
+const NARROW = typeof matchMedia === "function" ? matchMedia("(max-width: 959px)") : null;
+
+/**
+ * Below 960px the open answer is a sheet over the passage and notes. While it's open, the content
+ * it covers is inert, so Tab can't land on something hidden under it (the dock stays usable).
+ */
+export function syncSheetInert() {
+  if (typeof document === "undefined") return;
+  const covered = document.body.classList.contains("sheet-open") && document.body.dataset.view === "reader" && Boolean(NARROW?.matches);
+  for (const el of document.querySelectorAll(".passage, .side > .panel:not(.answer-panel)")) el.inert = covered;
+}
+NARROW?.addEventListener?.("change", syncSheetInert);
 
 function actions(...buttons) {
   return h("div", { class: "actions" }, buttons.filter(Boolean));
@@ -127,7 +141,7 @@ export function showRecheck(panel, { prompt, lang, onSubmit, onSkip }) {
     rows: "3",
     maxlength: "1500",
     placeholder: document.body.classList.contains("voice-app")
-      ? "Hold your Wispr Flow key and ask in any language"
+      ? "Hold your Wispr Flow key and say what you understood"
       : "Hold the mic and say it, or type / dictate here",
     "aria-label": "What you understood",
   });
@@ -155,7 +169,11 @@ export function showRecheck(panel, { prompt, lang, onSubmit, onSkip }) {
 /** Small note under whatever the panel shows, e.g. "No Telugu voice on this device". Never twice. */
 export function noteNoVoice(panel, text) {
   if (panel.querySelector(".no-voice-note")) return;
-  panel.append(h("p", { class: "no-voice-note", role: "note" }, text));
+  // Near the top, so it shows without scrolling the card on a phone.
+  const note = h("p", { class: "no-voice-note", role: "note" }, text);
+  const head = panel.querySelector(".answer-head, .recheck-prompt, .choose-prompt");
+  if (head) head.after(note);
+  else panel.prepend(note);
 }
 
 /** Live transcript while the reader holds the mic during a recheck (kept out of the typing box). */

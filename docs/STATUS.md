@@ -46,6 +46,8 @@ Deployments). Nothing is pushed; Sourabh pushes.
   say the app is at "/" (it's /app); demo script predates personas. Optional: persona prompt wording.
 - Persona ux review (d2952dc): FIX, one P1 for v-web (arrow keys on View as drop focus) plus
   P2 polish. Everything else passed. Fixes due 1:45, then a quick re-check, deploy, live check.
+- All fixes merged (7bd80a5). Focused re-review: SHIP (13:3x). pytest 167, node 62, graph check OK,
+  e2e personas 29 in headless Chrome, secret scans clean. Deploying.
 
 ## Landing page (Sourabh, 12:44; with everything else by 3 pm)
 - "/" becomes the landing (web/landing.*), the app moves to "/app" (contract 1e5d689). v-wispr builds

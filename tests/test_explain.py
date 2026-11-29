@@ -31,7 +31,9 @@ def test_named_term_answer_matches_contract():
     assert r.status_code == 200
     out = r.json()
     assert set(out) == {"status", "term", "choices", "meaning", "why_here", "example", "english_term",
-                        "quoted_sentence", "general_knowledge", "general_knowledge_parts", "speak", "topic"}
+                        "quoted_sentence", "general_knowledge", "general_knowledge_parts", "speak", "topic",
+                        "frame", "concept"}
+    assert out["frame"] is None and out["concept"] is None  # no persona, no graph data in this test
     assert out["status"] == "answer"
     assert out["term"] == "repo rate" and out["english_term"] == "repo rate"
     assert out["quoted_sentence"] == CONTEXT[1]

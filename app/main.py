@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -22,6 +22,7 @@ from app import recheck as recheck_flow
 from app.config import DEFAULT_WISPR_API_BASE, Settings, load_settings
 from app.dailycap import CappedLLM, DailyCap
 from app.errors import ApiError, error_response
+from app.graph import load_knowledge
 from app.llm import LLM, GeminiLLM
 from app.models import ExplainRequest, ExplainResponse, RecheckRequest, RecheckResponse
 from app.ratelimit import PerClientLimiter, client_ip
@@ -34,6 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
 SAMPLES_DIR = ROOT / "samples"
 BRAND_DIR = ROOT / "brand"
+DATA_DIR = ROOT / "data"
 
 # Don't depend on the container's MIME table for brand assets.
 mimetypes.add_type("font/woff2", ".woff2")
@@ -125,6 +127,7 @@ def create_app(
     samples_dir: Path = SAMPLES_DIR,
     web_dir: Path = WEB_DIR,
     brand_dir: Path = BRAND_DIR,
+    data_dir: Path = DATA_DIR,
     daily_cap: DailyCap | None = None,
 ) -> FastAPI:
     settings = settings or load_settings()
@@ -134,6 +137,7 @@ def create_app(
     app.state.daily_cap = daily_cap or DailyCap(settings.gemini_daily_cap)
     app.state.llm = CappedLLM(model, app.state.daily_cap) if model is not None else None
     limiter = PerClientLimiter(settings.rate_limit_per_minute)
+    app.state.knowledge = load_knowledge(data_dir)  # None = personas off
     headers = security_headers(settings)
     _install_error_handlers(app)
 
@@ -169,16 +173,34 @@ def create_app(
         return [{"id": s.id, "title": s.title, "language": s.language, "kind": s.kind} for s in list_samples(samples_dir)]
 
     @app.get("/api/samples/{sample_id}")
-    async def sample(sample_id: str) -> dict:
+    async def sample(sample_id: str, persona: str | None = None) -> dict:
         found = get_sample(samples_dir, sample_id)
         if found is None:
             raise ApiError("not_found", "No such sample.", 404)
-        return found.model_dump()
+        if persona is None:
+            return found.model_dump()
+        knowledge = app.state.knowledge
+        who = knowledge.persona(persona) if knowledge is not None else None
+        if who is None:
+            raise ApiError("unknown_persona", "No such persona.", 404)
+        return knowledge.annotate(found.model_dump(), who)
+
+    @app.get("/api/personas")
+    async def personas() -> list[dict]:
+        knowledge = app.state.knowledge
+        return knowledge.persona_summaries() if knowledge is not None else []
+
+    @app.get("/api/graph")
+    async def graph() -> dict:
+        knowledge = app.state.knowledge
+        if knowledge is None:
+            raise ApiError("graph_unavailable", "The knowledge graph isn't available.", 404)
+        return knowledge.graph.model_dump()
 
     @app.post("/api/explain")
     async def explain(req: ExplainRequest, request: Request) -> ExplainResponse:
         check_rate(request)
-        return await explain_flow.explain(req, app.state.llm)
+        return await explain_flow.explain(req, app.state.llm, app.state.knowledge)
 
     @app.post("/api/recheck")
     async def recheck(req: RecheckRequest, request: Request) -> RecheckResponse:
@@ -198,16 +220,40 @@ def create_app(
     else:
         log.warning("brand/ not found; /brand/ assets are unavailable")
 
-    if web_dir.is_dir():
-        app.mount("/", StaticFiles(directory=web_dir, html=True), name="web")
-    else:
+    _install_pages(app, web_dir)
+    return app
+
+
+def _install_pages(app: FastAPI, web_dir: Path) -> None:
+    """ "/" is the landing (web/landing.html, else the app), "/app" the app; then web/ as static files.
+
+    "/app" has no trailing slash on purpose: the app's relative URLs (styles.css, app.js) then
+    resolve from the site root, where the static mount serves them.
+    """
+    if not web_dir.is_dir():
         log.warning("web/ not found; serving a placeholder page at /")
 
         @app.get("/", include_in_schema=False)
         async def placeholder() -> HTMLResponse:
             return HTMLResponse(PLACEHOLDER_PAGE)
 
-    return app
+        return
+
+    @app.get("/", include_in_schema=False)
+    async def landing() -> FileResponse:
+        page = web_dir / "landing.html"
+        return FileResponse(page if page.is_file() else web_dir / "index.html")
+
+    @app.get("/app", include_in_schema=False)
+    async def app_page() -> FileResponse:
+        return FileResponse(web_dir / "index.html")
+
+    @app.get("/app/", include_in_schema=False)
+    async def app_slash(request: Request) -> RedirectResponse:
+        query = request.url.query
+        return RedirectResponse("/app" + (f"?{query}" if query else ""), status_code=307)
+
+    app.mount("/", StaticFiles(directory=web_dir, html=True), name="web")
 
 
 app = create_app()

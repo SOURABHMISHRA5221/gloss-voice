@@ -176,4 +176,32 @@ About 30 small Gemini calls (smoke runs and model benchmarking): a few US cents 
   755, and the non-root `gloss` user reads them. CSP is unchanged (`font-src 'self'` covers it).
 - 11 new tests (`tests/test_brand.py`); 130 pass.
 
+## Knowledge graph, personas and landing routes (branch worktree-v-core-graph)
+- `app/graph.py` loads `data/graph.json` and `data/personas.json` with pydantic. Validation is
+  strict: unknown domains or prerequisite ids, cycles, duplicate ids, a label or alias claimed by
+  two concepts, and personas naming unknown domains or concepts all raise in `parse_knowledge`
+  (tests). The app calls `load_knowledge`, which logs the reason and turns personas off; a missing
+  `data/` also means personas off.
+- `GET /api/personas` returns the contract fields, with `known` as a sorted list of concept ids
+  (`[]` when personas are off). `GET /api/graph` returns the graph, or 404 `graph_unavailable`.
+- `GET /api/samples/{id}?persona=X` adds `persona`, a `terms` map (`concept`, `domain`, `gap`) and
+  per-section `gaps`. Hard terms match concepts by label or alias, case-insensitive and
+  whitespace-normalised. A hard term with no concept is a gap with null concept and domain. An
+  unknown persona (or personas off) gives 404 `unknown_persona`. Without `?persona` the response is
+  byte-for-byte unchanged (tested).
+- `POST /api/explain` takes optional `persona`. Its frame and known concept labels go into the
+  prompt as tagged data (`<reader_world>`, `<reader_knows>`, brackets neutralised), and a system rule
+  makes the example an analogy from that world. The answer adds `frame` (null without a persona) and
+  `concept` (graph id of the answered term when it maps, else null). **Judgement call:** an
+  unknown persona in explain is treated as no persona rather than a 404, so a persona remembered in a
+  browser from older data can never break answering. The samples route still 404s as the contract says.
+- Landing: "/" serves `web/landing.html`, else `web/index.html`; "/app" serves `web/index.html`
+  (query kept, e.g. `?mock=1`); "/app/" redirects with 307 to "/app", keeping the query. These are
+  registered before the static mount, so `/styles.css`, `/app.js` and `/landing/...` keep working;
+  security headers apply to both pages.
+- Tests: `tests/test_graph.py` (loaders, bad data, routes, persona samples, persona explain,
+  injection) and `tests/test_pages.py`. Three tests run over the REAL `data/` once v-docs lands it
+  (skipped until then): strict parse, every sample hard term maps to exactly one concept, and each
+  sample's gap set differs between at least two personas. 154 pass, 3 skipped.
+
 ## Known limits

@@ -133,3 +133,6 @@ Deployments). Nothing is pushed; Sourabh pushes.
   Personas, knowledge graph and landing. Live check: "/" landing, "/app" app, 3 personas, 5 samples,
   lecture gaps Asha 4 / Ravi 4 / Meena 8 (all different), dictionary CSV downloads, raw data/ 404, and a
   real explain as Asha ("floating rate") answered in Hindi with a cricket analogy in 1.9 s.
+- 29 Nov 14:10 IST, commit 7a448f6: https://gloss-voice-1039654112969.asia-south1.run.app
+  Landing review fixes, knowledge map and flow. Live: map, flow, feature rows, proof line; Asha's
+  lecture gaps include repo rate.

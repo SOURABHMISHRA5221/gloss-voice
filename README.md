@@ -148,15 +148,15 @@ format.
 Gloss marks only the terms a reader is likely to miss. Three sample readers ship with the app, and
 the **View as** control (on the home screen and in the reader) switches between them:
 
-- **Asha · commerce student** (thinks in Hindi; examples as cricket analogies) knows the textbook
-  RBI terms but not how loans reset.
+- **Asha · commerce student** (thinks in Hindi; examples as cricket analogies) knows inflation and
+  the RBI's committee from class, but not the repo rate or how it reaches a loan.
 - **Ravi · software engineer** (Telugu; software analogies) knows funds, home loans, EMIs and the
   repo rate itself, but not how the RBI sets it or how a change reaches his loan.
 - **Meena · first-time investor** (Tamil; running-a-household analogies) knows deposits and EMIs
   but is new to funds, home loans and policy rates.
 
 The same passage looks different for each, on every sample: in the English repo-rate lecture, Asha
-and Ravi each see 4 marked terms (different ones) and Meena 8. Each note has **Knew this** / **This is new**, saved per persona in your
+sees 5 marked terms, Ravi 4 and Meena 8. Each note has **Knew this** / **This is new**, saved per persona in your
 browser, and the marks update at once. The concepts and what each persona knows live in
 `data/graph.json` and `data/personas.json`; `python tools/check_graph.py` checks them against the
 samples.

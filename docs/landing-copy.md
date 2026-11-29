@@ -70,15 +70,14 @@ Gloss doesn't underline every hard word. It marks the ones you're likely to miss
 passage looks different for different readers.
 
 Try it with three sample readers:
-- **Asha · commerce student.** Knows her RBI basics from class, so she only sees how loans reset.
-  Examples come as cricket analogies.
+- **Asha · commerce student.** Knows inflation and the RBI's committee from class, but the repo
+  rate and how it reaches a loan are new. Examples come as cricket analogies.
 - **Ravi · software engineer.** Knows funds, home loans, EMIs and the repo rate itself, but not how
   the RBI sets it or how a change reaches his loan. Examples come from software.
 - **Meena · first-time investor.** Knows deposits and EMIs from running a household; funds, home
   loans and policy rates are new. Examples come from home.
 
-In our English repo-rate lecture, Asha and Ravi each see 4 marked terms, but different ones, and
-Meena sees 8. Mark a note "Knew this" or "This is new", and the marks update straight away.
+In our English repo-rate lecture, Asha sees 5 marked terms, Ravi 4 and Meena 8. Mark a note "Knew this" or "This is new", and the marks update straight away.
 
 ---
 

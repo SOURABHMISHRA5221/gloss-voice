@@ -23,14 +23,14 @@
             "rbi",
             "mpc",
             "government-securities",
-            "repo-rate",
-            "reverse-repo-rate",
             "crr",
             "slr",
             "basis-points"
           ],
           "unknown": [
             "repurchase-agreement",
+            "repo-rate",
+            "reverse-repo-rate",
             "standing-deposit-facility",
             "inflation-targeting",
             "monetary-policy-transmission"

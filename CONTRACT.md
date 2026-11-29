@@ -56,6 +56,45 @@ language"; autosend.js sends 1.5 s after text stops changing). Toggle "browser" 
 "wispr" (API engine) is offered only when /api/health says wispr:true. The choice is per-browser. Speech out:
 `web/speech/say.js` (v-web) using speechSynthesis with a voice matching explain_lang.
 
+## Knowledge graph and personas (29 Nov; pre-seeded, no live graph building)
+`data/graph.json` (v-docs):
+{ "domains": [ {"id": "monetary-policy", "label": "Monetary policy"}, ... ],
+  "concepts": [ {"id": "repo-rate", "label": "repo rate", "domain": "monetary-policy",
+                 "definition": "one or two plain sentences", "prerequisites": ["interest-rate", "rbi"],
+                 "aliases": ["repo", "RBI repo rate"]} ] }
+About 40 concepts. EVERY hard term in every samples/*.json must match exactly one concept by its
+label or an alias (case-insensitive), e.g. "CPI" and "Consumer Price Index" are one concept.
+Prerequisites point at existing ids; no cycles. Domains: 4 to 6 (e.g. monetary policy, banking and
+loans, investing, markets, personal finance, economy).
+
+`data/personas.json` (v-docs):
+{ "personas": [ {"id": "asha", "name": "Asha", "role": "commerce student",
+                 "label": "Asha · commerce student", "think_lang": "hi", "frame": "cricket",
+                 "domains": {"monetary-policy": {"known": ["inflation"], "unknown": ["repo-rate"]}, ...}} ] }
+Exactly three: asha (hi, cricket), ravi ("Ravi · software engineer", te, software), meena ("Meena ·
+first-time investor", ta, running a household). A concept is a GAP for a persona unless it is in one
+of that persona's "known" lists. The lists are chosen so the same passage marks different terms for
+each persona (every sample has at least one term known to one persona and a gap for another).
+
+API (v-core):
+GET /api/personas -> [{"id","name","role","label","think_lang","frame","known":[concept ids]}]
+GET /api/graph -> data/graph.json as served (domains + concepts)
+GET /api/samples/{id}?persona=asha -> the sample JSON plus "persona": "asha",
+  "terms": {"<hard term as written>": {"concept": "repo-rate", "domain": "monetary-policy", "gap": true}},
+  and per section "gaps": ["repo rate", ...] (hard terms that are gaps for this persona).
+  Without ?persona the response is unchanged (every hard term marked). Unknown persona -> 404
+  {"error","code":"unknown_persona"}.
+POST /api/explain also takes optional "persona": "asha" (its frame shapes the example as an analogy,
+  and its known concepts may be assumed); the answer adds "frame": "cricket" (or null) and
+  "concept": "repo-rate" when the term maps to one. Without persona, behaviour is unchanged.
+
+Front end (v-web): a "View as" segmented persona control on home and in the reader, remembered per
+browser. Only gap terms are marked (teal 1px underline + tiny teal dot). Each note has "Knew this" /
+"This is new"; the choice is saved per persona in localStorage and updates the marks at once (a term
+is marked if it's a server gap and not marked "Knew this", or if marked "This is new"). A small
+"<name>'s map" panel shows domain dot clusters (known / gap / moved this session). Hints use the
+persona's gaps plus past questions. The answer card follows BRAND.md's note card ("Analogy · cricket").
+
 ## Ownership
 v-core: app/ except app/wispr.py, tests/ except tests/test_wispr.py and tests/js/, Dockerfile,
   docker-compose.yml, .env.example, samples/ format loader.
@@ -65,7 +104,8 @@ v-wispr: app/wispr.py (defines `router`; main.py auto-mounts it), web/speech/wis
   web/speech/wispr-worklet.js, web/speech/autosend.js (Plan B auto-send; v-web calls it in one line),
   tests/test_wispr.py, tests/js/*.test.mjs (`node --test tests/js/*.test.mjs`), docs/wispr.md.
   Settings come from request.app.state.settings (v-core's Settings), not separate env parsing.
-v-docs: samples/*.json content, README.md, docs/demo-video.md, docs/deck.md.
+v-docs: samples/*.json content, data/graph.json, data/personas.json, README.md, docs/demo-video.md,
+  docs/deck.md.
 Integrator: brand/ (Gloss brand guide BRAND.md, gloss-mascot.svg, fonts/*.woff2 + OFL.txt; read-only for
   streams), tools/deploy.sh, .gcloudignore, .claude/agents/.
 Brand assets are served read-only at /brand/ (v-core mounts brand/; e.g. /brand/fonts/<file>.woff2,

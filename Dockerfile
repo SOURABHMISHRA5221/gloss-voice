@@ -14,6 +14,11 @@ RUN pip install -r requirements-dev.txt
 # .dockerignore keeps .env and other local files out of the image.
 COPY . .
 
+# A local file saved with mode 600 must never break the image: the gloss user below could stat it
+# but not read it (FileResponse then sends a length and no body). Make everything readable and
+# every directory traversable.
+RUN chmod -R a+rX /srv
+
 RUN useradd --create-home --uid 10001 gloss
 USER gloss
 

@@ -215,4 +215,19 @@ About 30 small Gemini calls (smoke runs and model benchmarking): a few US cents 
   "/app" and "/app/" now answer both GET and HEAD (tested).
 - 164 tests pass.
 
+## Checked definitions in explain
+- When the answered term is known before the model call (the reader named it, or said "this") and
+  maps to a graph concept, its `definition` from `data/graph.json` goes into the prompt as
+  `<reference_definition>`, with brackets neutralised like other data. A rule says the meaning must
+  agree with it and add nothing contradicting it. The reference is ours, not the passage, so a
+  meaning that rests on it still counts as general knowledge. Unmapped terms, open questions (term
+  not known before the call) and missing data get no reference. Works with or without a persona.
+- Why: a real answer for Asha said an external benchmark comes "from outside the RBI, like the RBI's
+  repo rate". Live after the fix (2 calls, persona asha, en-lecture-repo-emi): Hindi "बैंक के बाहर का
+  ऐसा रेट जैसे repo rate, जिससे लोन का ब्याज जुड़ा होता है" and English "an outside reference rate like
+  the repo rate set by RBI". Both are consistent, with a cricket analogy (Duckworth-Lewis as an
+  outside rule).
+- 3 new tests (mapped term gets the reference, unmapped or no data gets none, reference is inert);
+  167 pass.
+
 ## Known limits

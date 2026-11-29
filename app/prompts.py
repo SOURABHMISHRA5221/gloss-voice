@@ -166,6 +166,12 @@ PERSONA_RULE = (
     "reader: you may use them as background without explaining them."
 )
 
+REFERENCE_RULE = (
+    "<reference_definition> holds our checked definition of the term. Your meaning must agree with it "
+    "and must not add claims that contradict it. It is our reference, not the content: if the meaning "
+    "rests on it rather than on the content, still list \"meaning\" in general_knowledge_parts."
+)
+
 SIMPLER_RULE = (
     "The reader asked for it simpler. Explain as if to a curious 12-year-old: shorter sentences, "
     "no other jargon, a very concrete example."
@@ -203,12 +209,15 @@ def explain_prompt(
     simpler: bool,
     frame: str | None = None,
     known: list[str] | None = None,
+    reference: str | None = None,
 ) -> tuple[str, str]:
     system = "\n".join([EXPLAIN_SYSTEM, language_rule(explain_lang, question_lang), meaning_example(explain_lang, question_lang)])
     if simpler:
         system += "\n" + SIMPLER_RULE
     if frame:
         system += "\n" + PERSONA_RULE
+    if reference:
+        system += "\n" + REFERENCE_RULE
     if term:
         target = f"Explain this term (status \"answer\"): {data(term)}. It is in sentence n={term_index}."
     elif candidates:
@@ -224,6 +233,7 @@ def explain_prompt(
         f"The reader is at sentence n={len(context) - 1} (the last one).",
         f"<hard_terms>{data('; '.join(hard_terms))}</hard_terms>" if hard_terms else "",
         f"<past_stuck_topics>{data('; '.join(stuck_topics))}</past_stuck_topics>" if stuck_topics else "",
+        f"<reference_definition>{data(reference)}</reference_definition>" if reference else "",
         f"<reader_world>{data(frame)}</reader_world>" if frame else "",
         f"<reader_knows>{data('; '.join(known))}</reader_knows>" if frame and known else "",
         f"<question lang=\"{question_lang}\">{data(question)}</question>",

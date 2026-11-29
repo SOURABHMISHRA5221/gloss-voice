@@ -198,13 +198,18 @@ def test_every_real_sample_hard_term_maps_to_exactly_one_concept():
 
 
 @needs_real_data
-def test_each_real_sample_gap_set_differs_between_personas():
+def test_each_real_sample_marks_different_terms_for_every_persona():
+    """The three personas' gap sets are pairwise different on every sample."""
+    from itertools import combinations
+
     client = make_client(data_dir=REAL_DATA, samples_dir=REAL_SAMPLES)
     personas = [p["id"] for p in client.get("/api/personas").json()]
     assert len(personas) == 3
+    same = []
     for path in sorted(REAL_SAMPLES.glob("*.json")):
-        gap_sets = set()
+        gaps = {}
         for persona in personas:
             body = client.get(f"/api/samples/{path.stem}", params={"persona": persona}).json()
-            gap_sets.add(frozenset(t for t, info in body["terms"].items() if info["gap"]))
-        assert len(gap_sets) >= 2, path.stem
+            gaps[persona] = frozenset(t for t, info in body["terms"].items() if info["gap"])
+        same += [f"{path.stem}: {a} = {b}" for a, b in combinations(personas, 2) if gaps[a] == gaps[b]]
+    assert same == []

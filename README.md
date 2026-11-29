@@ -1,51 +1,170 @@
+<div align="center">
+
+<img src="brand/margo-hero-happy.svg" alt="Margo, the Gloss mascot: a smiling page" width="96">
+
 # Gloss Voice
 
 **Ask "ruko, ye kya hai?" in the middle of a lecture, in the language you think in, and get an
-answer about *that* sentence in under 20 seconds.**
+answer about *that* sentence.**
 
-Built for Wispr's *Build for Bharat* hackathon, Round 2. Theme: **Inclusive education**.
+Built for **India Runs on Voice** · a Scaler × Wispr Flow hackathon · Round 2 · Inclusive education
 
-**Live demo:** <https://gloss-voice-1039654112969.asia-south1.run.app> (shared Gemini key, so it's rate limited; run it locally for heavy use).
+<img alt="Scaler × Wispr Flow: India Runs on Voice" src="https://img.shields.io/badge/Scaler%20%C3%97%20Wispr%20Flow-India%20Runs%20on%20Voice-0f766e">
+<img alt="Voice: Wispr Flow app" src="https://img.shields.io/badge/Voice-Wispr%20Flow%20app-134e4a">
+<img alt="Answers: Gemini" src="https://img.shields.io/badge/Answers-Gemini-134e4a">
+<img alt="Run: docker compose up" src="https://img.shields.io/badge/Run-docker%20compose%20up-134e4a">
+<img alt="Languages: हिन्दी · Hinglish · தமிழ் · తెలుగు · English" src="https://img.shields.io/badge/Languages-%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80%20%C2%B7%20Hinglish%20%C2%B7%20%E0%AE%A4%E0%AE%AE%E0%AE%BF%E0%AE%B4%E0%AF%8D%20%C2%B7%20%E0%B0%A4%E0%B1%86%E0%B0%B2%E0%B1%81%E0%B0%97%E0%B1%81%20%C2%B7%20English-134e4a">
+<img alt="Tests: 167 + 62 + 120 passing" src="https://img.shields.io/badge/Tests-167%20%2B%2062%20%2B%20120%20passing-15803d">
 
-## What it is
+[Live demo](https://gloss-voice-1039654112969.asia-south1.run.app) ·
+[Demo video](VIDEO_URL) ·
+[Deck](docs/deck.md) ·
+[Quick start](#quick-start)
+
+<img src="web/landing/app-laptop.jpg" alt="The Gloss Voice reader: the English repo-rate lecture viewed as Ravi, with Monetary Policy Committee and basis points underlined, and a note card explaining the committee with a software analogy" width="900">
+
+<sub>A real capture of the app with a real Gemini answer: Ravi asked about the Monetary Policy
+Committee, and the note explains it with a software analogy.</sub>
+
+</div>
+
+## Contents
+
+[The problem](#the-problem) ·
+[What it does](#what-it-does) ·
+[Personas and the knowledge map](#personas-and-the-knowledge-map) ·
+[How it works](#how-it-works) ·
+[Quick start](#quick-start) ·
+[Set up Wispr Flow](#set-up-wispr-flow) ·
+[How we tested it](#how-we-tested-it) ·
+[Dependencies, cost and risk](#dependencies-cost-and-risk) ·
+[Privacy](#privacy) ·
+[Troubleshooting](#troubleshooting) ·
+[Team](#team) ·
+[Credits and licence](#credits-and-licence)
+
+## The problem
 
 Millions of students in India learn from content that isn't in the language they think in, or that
-assumes knowledge they don't have: a Tamil speaker in a Hindi lecture, a Marathi student reading an
-English finance article, a first-time investor hearing "repo rate" with no background. Stopping to
-search breaks the flow, and search answers are written for someone else, so people nod along and
-give up.
+assumes knowledge they don't have: a Hindi speaker in an English finance lecture, a first-time
+investor hearing "repo rate". Stopping to search breaks the flow, so people nod along and give up.
 
-Gloss Voice puts a voice question inside the moment of confusion:
+## What it does
 
-1. Pick a passage (or paste your own) and say which language you think in.
-2. Read it, or let it read aloud sentence by sentence. Gloss always knows where you are.
-3. Press the mic button (or Space). Reading pauses and the question box is ready. Hold your Wispr
-   Flow key and ask however you speak: Hinglish, Tamil, Indian English. (Telugu works through
-   "Voice: browser" or typing; see below.) When you let go, Wispr Flow
-   types your words into the box, and Gloss sends them 1.5 seconds later.
-4. Gloss works out what "this" or "ye" means from the last three sentences. If it isn't sure, it
-   shows two or three likely terms to tap.
-5. It answers aloud in your language, in three parts: what it means, why it matters here, and one
-   familiar Indian example. The English term stays next to the translation, the sentence it refers
-   to is quoted, and anything not in the passage is labelled general knowledge.
-6. A note is pinned at that sentence. Say "theek hai" or "got it" to carry on, or "aur simple" for
-   a simpler answer.
-7. After each section Gloss asks what you understood, listens, and replies warmly with what you got
-   and what the text also says. No score, no right or wrong. "Skip" always works.
+1. **Pick a passage** (five samples, or paste your own) and the language you think in.
+2. **Read or listen.** Gloss reads aloud sentence by sentence and always knows where you are.
+3. **Ask aloud.** Press Space, hold your Wispr Flow key and ask the way you talk, in Hinglish,
+   Tamil or English. Wispr Flow types it into the box, and Gloss sends it 1.5 seconds later.
+4. **Gloss finds "this".** It reads "this" or "ye" from the sentence you're on and the two before
+   it, and offers two or three choices when it isn't sure.
+5. **A short spoken answer in your language**: what it means, why it matters here, and an analogy
+   from your world, with the English term kept, the sentence quoted, and anything not in the text
+   labelled general knowledge.
+6. **A note is pinned at that sentence.** Say "theek hai" to carry on, or "aur simple" for a
+   simpler answer.
+7. **A recheck after each section**: say what you understood, and Gloss tells you what you got and
+   what the text also says. No score, no right or wrong.
 
-**Voice in is the Wispr Flow app.** Wispr Flow dictates into any text box on your computer, so the
-question box and the recheck box are built as dictation targets. The header shows the voice mode:
-**"Voice: Wispr Flow app"** by default, or **"Voice: browser"** (Chrome's own speech recognition) if
-you switch. Wispr Flow's Hinglish mode handles mixed Hindi and English in one question, and its
-hold-to-talk key means background noise never triggers a question.
+<img src="docs/images/landing-hero.png" alt="The Gloss Voice landing page: the headline 'Talk to your content, in the language you think in.' beside a sample note card for repo rate with a cricket analogy" width="900">
 
-**Wispr Flow API (built, waiting on access).** Gloss also has a direct Wispr Flow API integration,
-designed so the key stays on the server, the browser gets short-lived client tokens and streams mic
-audio to Wispr, and the passage's hard terms ("repo rate", "expense ratio") go along as dictation
-context. It is built and tested against Wispr's documented protocol but hasn't run live, because we
-didn't get API access in time, so it is offered only when `WISPR_API_KEY` is set. See `docs/wispr.md`.
+<sub>The landing page at <code>/</code>; the app itself is at <code>/app</code>.</sub>
 
-## Run it
+<img src="web/landing/app-phone.jpg" alt="The Gloss Voice reader on a phone, with the passage and the ask bar at the bottom" width="300">
+
+<sub>The same reader on a phone (a real capture).</sub>
+
+## Personas and the knowledge map
+
+Gloss doesn't underline every hard word. It keeps a map of 48 finance concepts in five areas, and
+marks only the ones a reader is likely to miss. Three sample readers ship with the app, and **View
+as** switches between them:
+
+- **Asha · commerce student** (thinks in Hindi; cricket analogies) knows inflation and the RBI's
+  committee from class, but not the repo rate or how it reaches a loan.
+- **Ravi · software engineer** (Telugu; software analogies) knows funds, home loans, EMIs and the
+  repo rate itself, but not how the RBI sets it or how a change reaches his loan.
+- **Meena · first-time investor** (Tamil; running-a-household analogies) knows deposits and EMIs
+  but is new to funds, home loans and policy rates.
+
+<img src="docs/images/personas.png" alt="The first section of the English repo-rate lecture three times: for Asha only repo rate is underlined; for Ravi Monetary Policy Committee and basis points; for Meena all three" width="760">
+
+<sub>The same section of the English lecture as Asha (1 marked term), Ravi (2) and Meena (3).
+Across the whole lecture: Asha 5, Ravi 4, Meena 8.</sub>
+
+Each note has **Knew this** / **This is new**. The choice is saved per persona in your browser, and
+the marks and the map update at once. Asking a question pins a note; only these two buttons move
+the map.
+
+<img src="docs/images/knowledge-map.png" alt="The knowledge map section of the landing page: concept dots grouped into five areas, filled for known and hollow for new, with a View as control and a sample line marked for Asha" width="900">
+
+<sub>The knowledge map on the landing page: filled dots are known, hollow dots are new to the
+chosen reader.</sub>
+
+The concepts live in `data/graph.json` and what each persona knows in `data/personas.json`;
+`python tools/check_graph.py` checks them against the samples.
+
+## How it works
+
+One Docker service: Python 3.12 and FastAPI serve the API and a plain HTML/CSS/JS front end (no
+build step) on port 8000.
+
+```mermaid
+flowchart LR
+  L([Learner]) -->|"holds the Wispr key, speaks Hinglish / Tamil / English"| W[Wispr Flow desktop app]
+  W -->|"types the words"| Q[Question box]
+  L -.->|"Voice: browser toggle: hold Space or the mic"| B[Chrome Web Speech]
+  Q -->|"1.5 s after the text stops changing"| FE[Gloss front end<br/>plain HTML/JS]
+  B -.->|"sent on release (push-to-talk)"| FE
+  FE -->|"POST /api/explain: question, current sentence + 2 before, hard terms, persona"| API[FastAPI]
+  D[(data/graph.json<br/>data/personas.json)] -->|"which terms are gaps; persona frame and known concepts"| API
+  API -->|"prompt"| GM[Gemini<br/>gemini-3.5-flash-lite]
+  GM -->|"three-part answer"| API
+  API -->|"answer + English term + quoted sentence"| FE
+  FE --> C[Answer card, speechSynthesis,<br/>note pinned at the line]
+  FE <--> LS[(localStorage: notes,<br/>Knew this / This is new)]
+  FE -.->|"built, not live: POST /api/wispr/token for a short-lived client token"| API
+  FE -.->|"built, not live: WebSocket audio"| WA[Wispr Flow API]
+```
+
+Solid arrows are the path the demo uses. Dotted arrows are the fallback ("Voice: browser") and the
+Wispr Flow API engine, which is built and tested against Wispr's documented protocol but hasn't run
+live because we didn't get API access in time; it's offered only when `WISPR_API_KEY` is set (see
+`docs/wispr.md`).
+
+One question, end to end:
+
+```mermaid
+sequenceDiagram
+  actor R as Reader
+  participant W as Wispr Flow app
+  participant F as Gloss front end
+  participant S as FastAPI server
+  participant G as Gemini
+  R->>F: presses Space (or the mic button)
+  F->>F: pauses reading, focuses the question box
+  R->>W: holds the Wispr key, says "ruko, ye kya hai?"
+  W->>F: types the words into the box
+  F->>F: no change for 1.5 s, sends itself
+  F->>S: POST /api/explain (question, last 3 sentences, hard terms, persona)
+  S->>S: resolves "ye" to the latest hard term
+  alt several terms in that sentence
+    S-->>F: status "choose" with 2-3 terms (no Gemini call)
+    R->>F: taps one
+    F->>S: POST /api/explain with the chosen term
+  end
+  S->>G: prompt with the language, persona frame, known concepts and our definition
+  G-->>S: meaning, why it matters here, analogy
+  S-->>F: answer with the English term and the quoted sentence
+  F->>R: speaks the answer, shows the card, pins a note at the line
+  R->>W: says "theek hai"
+  W->>F: types it into the box
+  F->>F: resume word, so reading continues
+```
+
+The recheck works the same way: `POST /api/recheck` compares what you said with the section's key
+points. Notes and "where I get stuck" counts stay in your browser's localStorage. No accounts.
+
+## Quick start
 
 You need Docker. Nothing else.
 
@@ -53,22 +172,74 @@ You need Docker. Nothing else.
 docker compose up --build
 ```
 
-Open **http://localhost:8000** in **desktop Chrome** for the landing page, and
-**http://localhost:8000/app** for the app itself (the home screen, the reader, the "Voice: Wispr Flow
-app" label). Both load with **no `.env` and no keys**. Without keys, everything that needs one says
-so in the app ("Key not set: GEMINI_API_KEY") instead of failing. On the live demo, the app is at
-the same `/app` path.
+Open **http://localhost:8000** in desktop Chrome for the landing page, and
+**http://localhost:8000/app** for the app (the home screen, the reader, the "Voice: Wispr Flow app"
+label). Both load with **no `.env` and no keys**; anything that needs a key says "Key not set:
+GEMINI_API_KEY" instead of failing. The live demo uses the same paths, and the maintainer deploys
+it to Google Cloud Run with `tools/deploy.sh`. It shares our Gemini key, so it's rate limited; run
+it locally for heavy use.
 
-The public live demo runs the same container on Google Cloud Run; the maintainer deploys it with
-`tools/deploy.sh`. Because it uses our Gemini key, it has the usage limits listed under
-[Keys](#keys).
+To get answers, add a Gemini key:
 
-## Set up Wispr Flow (the voice layer)
+```bash
+cp .env.example .env    # .env is git-ignored; never commit it
+docker compose up --build
+```
+
+In `.env`, replace the placeholder on the `GEMINI_API_KEY` line with your own key. That's the only
+key the demo needs. Get one free at [Google AI Studio](https://aistudio.google.com/apikey) (Create
+API key). The free tier is enough to try the app; it has lower rate limits, and Google may use
+free-tier prompts to improve its products
+([Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing)), so don't paste private text
+while on it.
+
+<details>
+<summary>All environment variables</summary>
+
+`.env.example` is the source of truth. A line left as the placeholder (or empty) is treated as not
+set.
+
+| Variable | What it does | Without it |
+|---|---|---|
+| `GEMINI_API_KEY` | Answers and rechecks (Google Gemini). The only key the demo needs. | UI and voice work; the answer area shows "Key not set: GEMINI_API_KEY" |
+| `GEMINI_MODEL` | Which Gemini model to use | Default `gemini-3.5-flash-lite` |
+| `GEMINI_DAILY_CAP` | Most Gemini calls (questions plus rechecks) the server makes per day. Past it, people see a friendly message starting "Gloss is busy right now" (reading and notes keep working) | Default 2000 |
+| `RATE_LIMIT_PER_MINUTE` | Questions and rechecks allowed per minute from one client IP address. Past it, the same friendly busy message | Default 20 |
+| `WISPR_API_KEY` | Optional. Turns on the Wispr Flow API engine (API access goes through the Wispr developer platform; see the [API docs](https://api-docs.wisprflow.ai)). The key stays on the server; the browser only gets a short-lived client token | The normal case: voice is the Wispr Flow app or the browser |
+| `WISPR_API_BASE`, `WISPR_TOKEN_SECONDS` | Wispr API endpoint and client-token lifetime | Sensible defaults |
+
+</details>
+
+<details>
+<summary>Sample content and browser support</summary>
+
+Five passages, written for this project and free to share, in `samples/` as JSON (add your own in
+the same format):
+
+- **Hindi (Hinglish-friendly) exam-prep lecture:** repo rate and inflation.
+- **English finance lecture:** how the RBI's repo rate reaches your home-loan EMI.
+- **English business-news article:** mutual funds and the expense ratio.
+- **Tamil lecture:** savings, simple and compound interest.
+- **Telugu lecture:** savings, compound interest and the rule of 72.
+
+Each has 3 or 4 sections with key points (used by the recheck) and hard terms (used for anchoring,
+marks, hints, and as context for the Wispr API).
+
+Gloss is built and tested in **desktop Chrome**. "Voice: browser" needs Chrome's Web Speech API.
+With the Wispr Flow app, Gloss only needs a text box to receive the dictation. In any other browser,
+or with the mic blocked, Gloss shows a clear message and a text box that runs the same flow.
+Offline, reading still works and Gloss says you're offline; voice and answers need the internet.
+Answers are always shown as text as well as spoken.
+
+</details>
+
+## Set up Wispr Flow
 
 1. Download Wispr Flow from [wisprflow.ai](https://wisprflow.ai) and install it. It runs on macOS 12
    or later and Windows 10 or 11 (x64); Linux and Chromebooks aren't supported
    ([system requirements](https://docs.wisprflow.ai/articles/1036674442-supported-devices-and-system-requirements)).
-2. Open it and sign in. The free plan is enough for a demo (2,000 words a week).
+2. Open it and sign in. The free plan is enough for a demo (2,000 words a week, per the FAQ on
+   [wisprflow.ai](https://wisprflow.ai)).
 3. Grant the permissions it asks for during setup (the microphone, and whatever it needs to type
    into other apps).
 4. Pick your language in Wispr Flow (Settings → General → Languages, or the language picker in the
@@ -80,10 +251,10 @@ The public live demo runs the same container on Google Cloud Run; the maintainer
      recognition, te-IN) or type;
    - for English, choose English or auto-detect.
    ([Wispr's multi-language guide](https://docs.wisprflow.ai/articles/3191899797-use-flow-with-multiple-languages))
-5. In Gloss, press the mic button or Space. The question box shows "Hold your Wispr Flow key and ask
-   in any language". **Hold the Wispr Flow key** (**Fn** on a Mac, **Ctrl + Opt** on a Mac without
-   an Fn key, **Ctrl + Win** on Windows), speak, and let go. The Wispr Flow bar shows it's recording
-   while you hold.
+5. In Gloss (`/app`), press the mic button or Space. The question box shows "Hold your Wispr Flow
+   key and ask in any language". **Hold the Wispr Flow key** (**Fn** on a Mac, **Ctrl + Opt** on a
+   Mac without an Fn key, **Ctrl + Win** on Windows), speak, and let go. The Wispr Flow bar shows
+   it's recording while you hold.
    ([default shortcuts](https://docs.wisprflow.ai/articles/6409258247-starting-your-first-dictation))
 6. Your words land in the box and send themselves 1.5 seconds after the text stops changing. Typing
    works the same way.
@@ -91,128 +262,167 @@ The public live demo runs the same container on Google Cloud Run; the maintainer
 No Wispr Flow app? Switch the header to **"Voice: browser"** to use Chrome's speech recognition
 instead, or just type.
 
-## Keys
+## How we tested it
+
+Measured on 29 Nov 2026 at commit `23eb479`, with no keys (the model and Wispr are faked in the
+automated tests).
+
+**API tests (pytest): 167 passed**, in under 2 seconds.
+
+- `test_api.py`: routes, the `{error, code}` shape, sample loading (broken and misnamed files
+  skipped, unsafe ids refused), static files and security headers.
+- `test_explain.py`: the explain contract, a missing key giving `key_not_set`, terms spoken in
+  Devanagari, "this" meaning the most recent hard term, and ambiguous questions offering choices
+  without calling the model.
+- `test_recheck.py`: what you caught, missed or put differently, out-of-range answers ignored, and
+  no score or right/wrong words.
+- `test_anchor.py`: a named term beats recency, longer terms aren't mistaken for shorter ones, Tamil
+  pointing words, and the fallback when no hard term is in view.
+- `test_graph.py`: the graph and persona loaders, `/api/personas`, `/api/graph`, persona-aware
+  samples and explain, and that every persona sees different gaps on every sample.
+- `test_limits.py`: the per-IP rate limit (including forged forwarding headers), the sliding
+  window, the daily Gemini cap and `$PORT`.
+- `test_telugu.py`: Telugu codes, script, spoken spellings, explain and recheck end to end.
+- `test_wispr.py`: the Wispr token route against a faked Wispr (no key, documented request,
+  settings, the org key never reaching the browser).
+- `test_pages.py`: the landing at `/`, the app at `/app`, the redirect, HEAD requests and static
+  paths.
+- `test_brand.py`: `/brand/` content types and caching, no directory listing, no path traversal, no
+  `.env` through it.
+- `test_downloads.py`: the Wispr dictionary downloads, and that nothing else in `data/` is served.
+
+**Front-end logic (node --test): 62 passed.** `tests/js` (48): auto-send after 1.5 s, the Wispr
+message protocol and audio encoding, the audio worklet. `tests/web` (14): resume, simpler and skip
+words (Hindi, Tamil, Telugu, English), questions not mistaken for commands, the default voice mode,
+language codes, general-knowledge labels per part, Telugu voice detection, paste parsing and hints.
+
+**Browser end-to-end (Playwright, headless Chrome): 120 checks passed.** Wispr Flow app mode 41,
+personas 29, landing knowledge map 16, busy and rate-limit messages 10, theme 9, push-to-talk 8,
+Telugu 7. The landing map test runs against the real server with no key: the live graph, keyboard
+focus, "Knew this", and contrast, tap-target and overflow checks at 390 and 768 px (light) and 390
+and 1440 px (dark). The others run against the app's mock mode.
+
+**Knowledge graph:** `python tools/check_graph.py` prints OK: 48 concepts in 5 domains, all 55 distinct
+hard terms across the 5 samples matched to exactly one concept, no prerequisite cycles, and on every
+sample the three personas see different gaps:
+
+| Sample | Hard terms | Asha | Ravi | Meena |
+|---|---:|---:|---:|---:|
+| English lecture: repo rate and your EMI | 11 | 5 | 4 | 8 |
+| English news: mutual funds | 19 | 15 | 3 | 19 |
+| Hindi lecture: repo rate and inflation | 19 | 8 | 13 | 16 |
+| Tamil lecture: savings and interest | 11 | 1 | 1 | 3 |
+| Telugu lecture: savings and the rule of 72 | 10 | 3 | 2 | 4 |
+
+The numbers are gap terms per persona; on the Tamil lecture Asha and Ravi each miss one term, but
+different ones (real return, recurring deposit).
+
+**Limits:** the 21st request in a minute from one IP gets 429; past the daily cap the server answers
+503 with a friendly busy message.
+
+**Live Gemini checks:** Hindi, English, Tamil and Telugu answers and rechecks, about 1 to 2 seconds
+each.
+
+**Review loop:** an independent reviewer agent ran until it said SHIP. A UX-review agent checked
+every main state at 390, 768 and 1440 px in light and dark: round 1 FIX, round 2 PASS on 84
+screenshots. Against the old look, text contrast failures went from 246 to 0, control edges from 150
+to 0 and small tap targets from 70 to 0.
+
+**Reproduce it:**
 
 ```bash
-cp .env.example .env    # then fill in the values; .env is git-ignored, never commit it
-docker compose up --build
+docker compose run --rm app pytest            # 167 API tests (or: pip install -r requirements-dev.txt && pytest)
+node --test tests/js/*.test.mjs               # 48 (Node 22+, on the host)
+node --test tests/web/*.test.mjs              # 14
+python tools/check_graph.py                   # graph and personas against the samples
+# Browser tests need Playwright and Google Chrome on the host, and the app on :8000:
+python tests/web/e2e_landing_map.py
+GLOSS_URL=http://localhost:8000/app python tests/web/e2e_personas.py   # likewise e2e_busy, e2e_push_to_talk, e2e_telugu, e2e_theme, e2e_wispr_app
 ```
 
-In your `.env`, replace the placeholder on the `GEMINI_API_KEY` line with your own Gemini key.
-That's the only key the demo needs. Leave the `WISPR_API_KEY` line as it is unless you have Wispr
-API access, and leave `GEMINI_MODEL` at its default (`gemini-3.5-flash-lite`). A line left as the
-placeholder (or empty) is treated as not set.
-`.env.example` is the source of truth for variable names.
-
-| Variable | What it does | Without it |
-|---|---|---|
-| `GEMINI_API_KEY` | Answers and rechecks (Google Gemini). **The only key the demo needs.** | UI and voice work; the answer area shows "Key not set: GEMINI_API_KEY" |
-| `GEMINI_MODEL` | Which Gemini model to use | Default from `.env.example` |
-| `GEMINI_DAILY_CAP` | Most Gemini calls (questions plus rechecks) the server makes per day. Past it, people see a friendly message starting "Gloss is busy right now" (reading and notes keep working) | Default 2000 |
-| `RATE_LIMIT_PER_MINUTE` | Questions and rechecks allowed per minute from one client IP address. Past it, people see the same friendly busy message | Default 20 |
-| `WISPR_API_KEY` | Optional. Turns on the Wispr Flow API engine | The normal case: voice is the Wispr Flow app or the browser |
-| `WISPR_API_BASE`, `WISPR_TOKEN_SECONDS` | Wispr API endpoint and client-token lifetime | Sensible defaults |
-
-**Getting a Gemini key (free):** sign in at [Google AI Studio](https://aistudio.google.com/apikey)
-with a Google account, click **Create API key**, and paste it as `GEMINI_API_KEY`. The free tier is
-enough to try the app; it has lower rate limits, and Google may use free-tier prompts to improve its
-products, so don't paste private text while on it.
-
-**Wispr Flow API key (optional):** API access goes through the Wispr developer platform (see the
-[API docs](https://api-docs.wisprflow.ai)). If you have access, create a key and paste it as
-`WISPR_API_KEY`. The key stays on the server; the browser only ever gets a short-lived client token.
-
-## Browser support
-
-Gloss is built and tested in **desktop Chrome**. "Voice: browser" needs Chrome's Web Speech API.
-With the Wispr Flow app, Gloss only needs a text box to receive the dictation. In any other browser,
-with the mic blocked, or offline, Gloss shows a clear message and a text box that runs the same flow.
-Answers are always shown as text as well as spoken.
-
-## Sample content
-
-Five passages, written for this project and free to share:
-
-- **Hindi (Hinglish-friendly) exam-prep lecture:** repo rate and inflation.
-- **English finance lecture:** how the RBI's repo rate reaches your home-loan EMI.
-- **English business-news article:** mutual funds and the expense ratio.
-- **Tamil lecture:** savings, simple and compound interest.
-- **Telugu lecture:** savings, compound interest and the rule of 72.
-
-Each has 3 or 4 sections with key points (used by the recheck) and hard terms (used for anchoring,
-hints, and as context for the Wispr API). They live in `samples/` as JSON; add your own in the same
-format.
-
-## Personas and "View as"
-
-Gloss marks only the terms a reader is likely to miss. Three sample readers ship with the app, and
-the **View as** control (on the home screen and in the reader) switches between them:
-
-- **Asha · commerce student** (thinks in Hindi; examples as cricket analogies) knows inflation and
-  the RBI's committee from class, but not the repo rate or how it reaches a loan.
-- **Ravi · software engineer** (Telugu; software analogies) knows funds, home loans, EMIs and the
-  repo rate itself, but not how the RBI sets it or how a change reaches his loan.
-- **Meena · first-time investor** (Tamil; running-a-household analogies) knows deposits and EMIs
-  but is new to funds, home loans and policy rates.
-
-The same passage looks different for each, on every sample: in the English repo-rate lecture, Asha
-sees 5 marked terms, Ravi 4 and Meena 8. Each note has **Knew this** / **This is new**, saved per persona in your
-browser, and the marks update at once. The concepts and what each persona knows live in
-`data/graph.json` and `data/personas.json`; `python tools/check_graph.py` checks them against the
-samples.
-
-## Manual voice checklist
+<details>
+<summary>Manual voice checklist (real microphone and the Wispr Flow app)</summary>
 
 Run this in Chrome before a demo, with `GEMINI_API_KEY` set and the Wispr Flow app running and
 signed in. No Wispr API key is needed. Open **http://localhost:8000/app**; the header should say
 **"Voice: Wispr Flow app"**.
 
-1. Home: pick the Hindi sample, think-language Hindi, explanations in Hindi. The passage shows.
+1. Home: View as **Asha** (think-language Hindi), pick the English repo-rate lecture, explanations
+   in "My language". "repo rate" is underlined.
 2. In Wispr Flow, choose **Hinglish**.
 3. Press **Read aloud**. Sentences are highlighted one by one as they're spoken.
 4. With some background noise (a fan, a TV), press the mic button or Space. Reading pauses and the
    box says "Hold your Wispr Flow key and ask in any language".
 5. Hold the Wispr Flow key and say "ruko, repo rate kya hai?". The Wispr Flow recording indicator
    shows while you hold. Let go: the text lands in the box and sends itself about 1.5 s later.
-6. Within about 20 seconds you hear a Hindi/Hinglish answer that keeps "repo rate" in English, quotes
-   the sentence, and gives an Indian example. The text appears too.
+6. Within about 20 seconds you hear a Hindi answer that keeps "repo rate" in English, quotes the
+   sentence, and gives a cricket analogy ("Analogy · cricket"). The text appears too.
 7. A note is pinned at that sentence in the Notes panel. Tapping it jumps back to the sentence.
 8. Mic or Space, hold the key, dictate "theek hai". Reading resumes. Ask again and dictate
    "aur simple": a simpler answer.
 9. At the end of the section, Gloss asks what you understood. Dictate a sentence or two into the
    recheck box with Wispr Flow. The reply says what you got and what the text also says, with a
    quote, and no score. Try "skip" once too.
-10. Ask just "ye kya hai?" near the end of the Hindi passage (where repo rate and reverse repo rate
+10. Switch View as to **Ravi**: "repo rate" loses its underline; "Monetary Policy Committee" and
+    "basis points" are marked.
+11. Ask just "ye kya hai?" near the end of the Hindi passage (where repo rate and reverse repo rate
     are both close by). You should get tappable choices instead of a guess.
-11. English: pick the English sample, think-language English, Wispr Flow on English or auto-detect.
-    Ask about "expense ratio"; the answer comes back in English.
-12. Tamil: pick the Tamil sample, think-language Tamil, and choose **Tamil** in Wispr Flow. Ask about
+12. English: pick the English news sample, think-language English, Wispr Flow on English or
+    auto-detect. Ask about "expense ratio"; the answer comes back in English.
+13. Tamil: View as **Meena**, pick the Tamil sample, and choose **Tamil** in Wispr Flow. Ask about
     "compound interest"; the answer comes back in Tamil. Check whether Wispr writes the English term
     in Latin letters or Tamil script; Gloss should cope with both.
-13. Telugu: pick the Telugu sample, think-language Telugu, and switch the header to **"Voice:
+14. Telugu: pick the Telugu sample, think-language Telugu, and switch the header to **"Voice:
     browser"** (Wispr's language guide doesn't list Telugu). Hold the mic button or Space and ask
-    about "compound interest" or "rule of 72"; the answer comes back in Telugu. Typing the question
-    works too.
-14. Switch the header to **"Voice: browser"** with another sample: hold the mic button or Space and
+    about "compound interest" or "rule of 72"; the answer comes back in Telugu. Typing works too.
+15. Switch the header to **"Voice: browser"** with another sample: hold the mic button or Space and
     ask in Chrome's speech recognition (language from your "I think in" choice). It still works.
-15. Send an empty box, or dictate nothing: "Didn't catch that, try again?" in your language.
-16. Block the mic in Chrome's site settings and reload: in browser mode a clear message and the text
+16. Send an empty box, or dictate nothing: "Didn't catch that, try again?" in your language.
+17. Block the mic in Chrome's site settings and reload: in browser mode a clear message and the text
     box; the Wispr Flow app mode still works (Wispr Flow has its own mic permission).
-17. Remove `GEMINI_API_KEY` and restart: voice still works and the answer area says
+18. Remove `GEMINI_API_KEY` and restart: voice still works and the answer area says
     "Key not set: GEMINI_API_KEY".
 
+</details>
+
+## Dependencies, cost and risk
+
+| Dependency | Used for | Cost | Availability risk | If it fails |
+|---|---|---|---|---|
+| **Wispr Flow app** (Mac, Windows; also iPhone and Android, per [wisprflow.ai](https://wisprflow.ai)) | Voice input (primary) | Free plan: 2,000 words a week (FAQ on [wisprflow.ai](https://wisprflow.ai)). Pro in India: ₹400 per user a month, or ₹320 a month billed annually; students get 50% off; UPI and cards accepted ([India page](https://wisprflow.ai/india)). Elsewhere: $15 a month or $12 billed annually ([pricing](https://wisprflow.ai/pricing)) | Each learner has to install it and sign in; no Linux or Chromebook; needs internet; one language per dictation, so Hinglish or Tamil is chosen in the app; Telugu isn't listed in [Wispr's language guide](https://docs.wisprflow.ai/articles/3191899797-use-flow-with-multiple-languages) | Switch to "Voice: browser" (Telugu readers use this), or type |
+| **Wispr Flow API** | Voice input with passage terms as context (optional) | Billed on usage through the Wispr developer platform; no public rate ([billing](https://api-docs.wisprflow.ai/usage_billing)) | Access-gated: we didn't get access in time. Built and tested against the documented protocol, not yet run live | Off unless `WISPR_API_KEY` is set; the app and browser modes don't need it |
+| **Google Gemini API** (AI Studio key) | Explanations and rechecks | Free tier for testing. The default is a Flash-Lite model, chosen because it answered in about 1 to 2 seconds in our tests; at Google's published paid rates an answer (about 2,000 tokens in, 300 out) costs a fraction of a US cent ([pricing](https://ai.google.dev/gemini-api/docs/pricing)) | Rate limits on the free tier (we saw 429s on the larger Flash models); model names get retired, so the model is a setting, not code | The UI and voice keep working; answers show "Key not set" or a clear error |
+| **Chrome Web Speech API** | "Voice: browser" mode | Free | Chrome only; Chrome sends the audio to Google's servers; one language at a time, weaker for Tamil and code-mixed speech | Wispr Flow app, or the text box |
+| **Browser `speechSynthesis`** | Reading aloud | Free | Voices vary by OS; some machines have no Tamil or Hindi voice | Text is always shown |
+| **Python packages** (FastAPI, Uvicorn, google-genai) | Server | Free, open source | Low | Pinned in the requirements |
+
+## Privacy
+
+- Gloss never records audio and never sends it to our server. With the Wispr Flow app, your voice
+  goes from the app to Wispr for transcription under Wispr's own terms; its
+  [pricing page](https://wisprflow.ai/pricing) says you can opt out of model training at any time.
+  In browser mode Chrome handles it. With the API engine it streams from your browser straight to
+  Wispr.
+- Only the recognised text of a question reaches our server, which passes it to Gemini to answer.
+- The server doesn't log what people say, and there are no user ids.
+- Passage text and your words are treated as data inside the prompt, never as instructions.
+
 ## Troubleshooting
+
+<details>
+<summary>Common problems and fixes</summary>
 
 - **"Key not set: GEMINI_API_KEY" in the answer area:** expected with no Gemini key. The API answers
   HTTP 503 with `{"error": "...", "code": "key_not_set"}` and the UI shows the message instead of
   crashing. Add the key to `.env` and restart with `docker compose up --build`.
-- **"Gloss is busy right now…":** either too many questions came from your
-  IP address in a minute (`RATE_LIMIT_PER_MINUTE`, default 20; wait a moment), or the server reached
-  its daily Gemini cap (`GEMINI_DAILY_CAP`, default 2000; it resets each day). On your own copy,
-  raise either one in `.env`.
+- **"Gloss is busy right now…":** either too many questions came from your IP address in a minute
+  (`RATE_LIMIT_PER_MINUTE`, default 20; wait a moment), or the server reached its daily Gemini cap
+  (`GEMINI_DAILY_CAP`, default 2000; it resets each day). On your own copy, raise either one in
+  `.env`.
 - **Nothing appears when you hold the Wispr Flow key:** check the Wispr Flow app is running and
-  signed in, has the microphone and other permissions it asked for during setup, and that the Gloss question box
-  has focus (press the mic button or Space first). Wispr Flow needs an internet connection.
+  signed in, has the microphone and other permissions it asked for during setup, and that the Gloss
+  question box has focus (press the mic button or Space first). Wispr Flow needs an internet
+  connection.
 - **Hindi comes out in Devanagari, or Hinglish comes out wrong:** choose Hinglish in Wispr Flow's
   languages. Both scripts work in Gloss.
 - **Tamil comes out as another language:** choose Tamil explicitly in Wispr Flow; it can't detect
@@ -222,62 +432,19 @@ signed in. No Wispr API key is needed. Open **http://localhost:8000/app**; the h
 - **Check what the server sees:** `curl localhost:8000/api/health` returns
   `{"ok": true, "gemini": true|false, "wispr": true|false}` (`wispr` is about the optional API key).
 
-## How it works
+</details>
 
-One Docker service: Python 3.12 + FastAPI serves the API and a plain HTML/CSS/JS front end on port
-8000 (no build step).
+## Team
 
-- **Speech in:** the Wispr Flow desktop app types into the question or recheck box, which sends
-  itself 1.5 s after the text stops changing. Toggle: Chrome's `SpeechRecognition` with the language
-  you chose. With `WISPR_API_KEY` set: the Wispr Flow API over its WebSocket, with short-lived client
-  tokens from `POST /api/wispr/token` and the passage's hard terms as dictation context.
-- **Answers:** `POST /api/explain` sends the question, the current sentence and the two before it,
-  and the section's hard terms to Gemini. `POST /api/recheck` compares what you said with the
-  section's key points.
-- **Speech out:** the browser's `speechSynthesis`, with a voice that matches your explanation language.
-- **Storage:** notes and "where I get stuck" counts stay in your browser's localStorage. No accounts.
+- Sourabh Mishra
+- Ashritha Akula
 
-## Privacy
+## Credits and licence
 
-- Gloss never records audio and never sends it to our server. With the Wispr Flow app, your voice
-  goes from the app to Wispr for transcription under
-  Wispr's own terms; its [pricing page](https://wisprflow.ai/pricing) says you can opt out of model
-  training at any time. In
-  browser mode Chrome handles it. With the API engine it streams from your browser straight to Wispr.
-- Only the recognised text of a question reaches our server, which passes it to Gemini to answer.
-- The server doesn't log what people say, and there are no user ids.
-- Passage text and your words are treated as data inside the prompt, never as instructions.
-
-## Tests
-
-The API tests fake the model and Wispr, so they cost nothing and need no keys:
-
-```bash
-docker compose run --rm app pytest
-```
-
-(Or locally with Python 3.12: install the requirements, then run `pytest`.)
-
-The front-end JavaScript tests run on the host, not in the container, and need
-Node 22 or newer:
-
-```bash
-node --test tests/js/*.test.mjs
-node --test tests/web/*.test.mjs
-```
-
-## Third-party dependencies, cost and risk
-
-| Dependency | Used for | Cost | Availability risk | If it fails |
-|---|---|---|---|---|
-| **Wispr Flow app** (Mac, Windows; also iPhone and Android) | Voice input (primary) | Free plan: 2,000 words a week. Pro: $15 per user a month, or $12 billed annually, with unlimited dictation; students get 50% off ([pricing](https://wisprflow.ai/pricing), [FAQ](https://wisprflow.ai)). No India-specific (INR) price is published | Each learner has to install it and sign in; no Linux or Chromebook; needs internet; one language per dictation, so Hinglish or Tamil is chosen in the app; Telugu isn't listed in [Wispr's language guide](https://docs.wisprflow.ai/articles/3191899797-use-flow-with-multiple-languages) | Switch to "Voice: browser" (Telugu readers use this), or type |
-| **Wispr Flow API** | Voice input with passage terms as context (optional) | Billed on usage through the Wispr developer platform; no public rate ([billing](https://api-docs.wisprflow.ai/usage_billing)) | Access-gated: we didn't get access in time. Built and tested against the documented protocol, not yet run live | Off unless `WISPR_API_KEY` is set; the app and browser modes don't need it |
-| **Google Gemini API** (AI Studio key) | Explanations and rechecks | Free tier for testing. The default is a Flash-Lite model, chosen because it answered in about a second in our tests; on paid rates it costs well under a tenth of a US cent per answer (about 2,000 tokens in, 300 out) | Rate limits on the free tier (we saw 429s on the larger Flash models); model names get retired, so the model is a setting, not code | The UI and voice keep working; answers show "Key not set" or a clear error |
-| **Chrome Web Speech API** | "Voice: browser" mode | Free | Chrome only; Chrome sends the audio to Google's servers; one language at a time, weaker for Tamil and code-mixed speech | Wispr Flow app, or the text box |
-| **Browser `speechSynthesis`** | Reading aloud | Free | Voices vary by OS; some machines have no Tamil or Hindi voice | Text is always shown |
-| **Python packages** (FastAPI, Uvicorn, google-genai) | Server | Free, open source | Low | Pinned in the requirements |
-
-## Licence and content
-
-Code and sample passages were written during the hackathon for this repository. The sample passages
-are illustrative teaching text, not financial advice.
+- Built during **India Runs on Voice**, a Scaler × Wispr Flow hackathon ("India has a billion voices.
+  Build for them."), Round 2: The build, in its Education track. Gloss Voice is an independent
+  project and isn't made by Scaler or Wispr Flow.
+- Voice input by the [Wispr Flow](https://wisprflow.ai) app; answers by Google Gemini.
+- Fonts: Schibsted Grotesk and Source Serif 4, under the SIL Open Font License (`brand/fonts/OFL.txt`).
+- Code, sample passages and the concept map were written during the hackathon for this repository. The sample passages are illustrative teaching text, not financial advice. The
+  repository doesn't include a licence file yet.

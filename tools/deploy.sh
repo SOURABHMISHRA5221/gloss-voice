@@ -30,7 +30,8 @@ commit="$(git rev-parse --short HEAD)"
 
 # The container runs as a non-root user and the upload keeps local file modes, so every file the
 # app serves or loads must be world-readable (git doesn't track this, so the check above can't see it).
-unreadable="$(git ls-files -z -- app web brand data samples | xargs -0 find 2>/dev/null ! -perm -o=r -print)"
+unreadable="$(git ls-files -z -- app web brand data samples | xargs -0 sh -c 'find "$@" ! -perm -004 -print' check-readable)" \
+  || die "refusing: couldn't check file permissions."
 [ -z "$unreadable" ] || die "refusing: not world-readable (fix with chmod a+r): $unreadable"
 
 gcloud run deploy "$SERVICE" \

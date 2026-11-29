@@ -20,12 +20,17 @@ Deployments). Nothing is pushed; Sourabh pushes.
 - ux review round 1 (27ed544): FIX, four P1s for v-web (focus hidden under the dock, focus under
   the answer sheet below 960px, a decorative teal underline, a clipped ask placeholder). Versus the
   old look: text contrast failures 246 → 0, control edges 150 → 0, small targets 70 → 0.
+- ux review round 2 (af90083): PASS, no P0/P1 (84 screenshots, focus, sheet, accent and placeholder
+  fixes measured). Two P2s left: focus goes to the page body after Continue; on phones the answer
+  actions start below the sheet's fold (they scroll into view on focus).
+- New sample: en-lecture-repo-emi (English lecture, repo rate and your EMI; worked numbers checked).
 
 ## What works (on main, checked by the integrator)
 - No keys, clean `git archive` checkout: `docker compose up --build` starts; `/` serves the home
   screen; `/api/health` gives gemini:false and wispr:false; explain, recheck and the Wispr token route
   return 503 `{"error":"Key not set: <NAME>","code":"key_not_set"}`.
-- Four samples: Hindi (repo rate), English (mutual funds), Tamil and Telugu (savings and interest).
+- Five samples: Hindi (repo rate), English lecture (repo rate and your EMI), English news (mutual
+  funds), Tamil and Telugu (savings and interest).
 - Tests: pytest 119 in the image; `node --test tests/js/*.test.mjs tests/web/*.test.mjs` 62;
   e2e in headless Chrome: Wispr app mode 41, push-to-talk 8, busy 10, Telugu 7.
 - Limits: the server listens on `$PORT` (default 8000); 20 requests/min per IP on explain and recheck

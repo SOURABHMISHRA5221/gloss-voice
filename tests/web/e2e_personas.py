@@ -29,6 +29,21 @@ def selected_persona(page, where):
     return page.evaluate(f"document.querySelector('{where} input:checked')?.value")
 
 
+def arrow_to_meena(page, where):
+    """Keyboard: from Asha, ArrowRight twice must reach Meena with focus (and a ring) kept."""
+    page.focus(f"{where} input[value=asha]")
+    page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(150)
+    page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(300)
+    return page.evaluate(f"""(() => {{
+      const a = document.activeElement;
+      const label = a && a.closest('{where} .segment');
+      const ring = label && getComputedStyle(label).outlineStyle !== 'none';
+      return {{ value: a && a.value, inGroup: Boolean(label), ring }};
+    }})()""")
+
+
 def ask(page, text):
     page.click("#mic-btn")
     page.keyboard.insert_text(text)
@@ -46,6 +61,9 @@ with sync_playwright() as p:
     page.wait_for_selector("#view-as-home .segment")
     check("View as on home offers 3 personas", page.locator("#view-as-home .segment").count() == 3)
     check("default persona is Asha", selected_persona(page, "#view-as-home") == "asha")
+    r = arrow_to_meena(page, "#view-as-home")
+    check(f"home: ArrowRight twice reaches Meena with focus and ring ({r})", r == {"value": "meena", "inGroup": True, "ring": True})
+    check("home: Meena selected by keyboard", selected_persona(page, "#view-as-home") == "meena")
 
     # Picking Ravi on home sets the think-language to Telugu; remembered after reload
     page.locator("#view-as-home .segment", has_text="Ravi").click()
@@ -62,6 +80,11 @@ with sync_playwright() as p:
     check(f"Asha: only gaps marked ({sorted(set(m))})", "repo rate" in m and "rbi" not in m and "inflation" not in m)
     check("hard terms that aren't gaps stay plain text", page.locator("#passage-body .hard:not(.term)").count() >= 2)
     check("View as also in the reader", selected_persona(page, "#view-as-reader") == "asha")
+    r = arrow_to_meena(page, "#view-as-reader")
+    check(f"reader: ArrowRight twice reaches Meena with focus and ring ({r})", r == {"value": "meena", "inGroup": True, "ring": True})
+    page.wait_for_selector("#map-panel .panel-title:text(\"Meena's map\")")
+    page.locator("#view-as-reader .segment", has_text="Asha").click()
+    page.wait_for_selector("#map-panel .panel-title:text(\"Asha's map\")")
     check("hint chip offers a gap term", page.locator("#hint-slot:not([hidden]) .hint-yes").count() == 1)
 
     # Note card
@@ -80,6 +103,7 @@ with sync_playwright() as p:
     # Knew this: unmarks at once, map shows it moved, saved for Asha
     page.click("text=Knew this")
     check("Knew this pressed", page.get_attribute(".note-mark >> nth=0", "aria-pressed") == "true")
+    check("card's 'New to you' line follows Knew this", "refresher" in page.inner_text(".note-familiarity"))
     check("repo rate no longer marked", "repo rate" not in marked(page))
     check("Asha's map shows a moved dot", page.inner_text("#map-panel .panel-title") == "Asha's map" and page.locator("#map-panel .map-dots .dot-moved").count() == 1)
     page.click("text=Got it, continue")

@@ -6,7 +6,16 @@ let groupSeq = 0;
 
 /** Segmented pill control (a radio group). Renders nothing when there are no personas. */
 export function renderPersonaControl(container, personas, selectedId, onPick) {
+  // Same personas as last time: only move the selection. Rebuilding would drop keyboard focus
+  // mid-arrow (ArrowRight picks the next persona, which re-renders this control).
+  const ids = personas.map((p) => p.id).join(",");
+  if (ids && container.dataset.personas === ids) {
+    for (const input of container.querySelectorAll("input[type=radio]")) input.checked = input.value === selectedId;
+    return;
+  }
+  const hadFocus = container.contains(document.activeElement);
   clear(container);
+  container.dataset.personas = ids;
   container.hidden = !personas.length;
   if (!personas.length) return;
   const name = `persona-${(groupSeq += 1)}`;
@@ -24,11 +33,13 @@ export function renderPersonaControl(container, personas, selectedId, onPick) {
             checked: p.id === selectedId || null,
             onchange: () => onPick(p.id),
           }),
-          h("span", {}, p.label || p.name),
+          h("span", { class: "seg-name" }, p.name || p.label),
+          p.role ? h("span", { class: "seg-role" }, p.role) : null,
         ),
       ),
     ),
   );
+  if (hadFocus) container.querySelector("input:checked")?.focus();
 }
 
 const STATE_LABEL = { known: "known", gap: "new to you", moved: "moved this session" };

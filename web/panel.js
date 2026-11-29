@@ -195,6 +195,8 @@ export function setNoteMark(panel, mark) {
   const [knew, isNew] = panel.querySelectorAll(".note-mark");
   if (knew) knew.setAttribute("aria-pressed", String(mark === "known"));
   if (isNew) isNew.setAttribute("aria-pressed", String(mark === "new"));
+  // Keep the "New to you…" line in step with the choice.
+  panel.querySelector(".note-familiarity")?.replaceWith(familiarity(mark !== "known"));
 }
 
 export function showRecheck(panel, { prompt, lang, onSubmit, onSkip }) {

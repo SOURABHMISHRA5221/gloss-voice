@@ -1,0 +1,267 @@
+{
+  "personas": [
+    {
+      "id": "asha",
+      "name": "Asha",
+      "role": "commerce student",
+      "label": "Asha · commerce student",
+      "think_lang": "hi",
+      "frame": "cricket",
+      "domains": {
+        "economy": {
+          "known": [
+            "inflation",
+            "purchasing-power",
+            "consumer-price-index"
+          ],
+          "unknown": [
+            "real-return"
+          ]
+        },
+        "monetary-policy": {
+          "known": [
+            "rbi",
+            "mpc",
+            "government-securities",
+            "repo-rate",
+            "reverse-repo-rate",
+            "crr",
+            "slr",
+            "basis-points"
+          ],
+          "unknown": [
+            "repurchase-agreement",
+            "standing-deposit-facility",
+            "inflation-targeting",
+            "monetary-policy-transmission"
+          ]
+        },
+        "banking-loans": {
+          "known": [
+            "interest",
+            "interest-rate",
+            "principal",
+            "loan",
+            "home-loan",
+            "emi"
+          ],
+          "unknown": [
+            "loan-tenure",
+            "floating-rate",
+            "external-benchmark"
+          ]
+        },
+        "saving": {
+          "known": [
+            "savings-account",
+            "fixed-deposit",
+            "simple-interest",
+            "compound-interest"
+          ],
+          "unknown": [
+            "recurring-deposit",
+            "rule-of-72",
+            "emergency-fund"
+          ]
+        },
+        "investing": {
+          "known": [
+            "mutual-fund",
+            "nifty-50",
+            "sebi"
+          ],
+          "unknown": [
+            "fund-units",
+            "nav",
+            "fund-manager",
+            "fund-assets",
+            "corpus",
+            "expense-ratio",
+            "distributor",
+            "commission",
+            "direct-plan",
+            "regular-plan",
+            "sip",
+            "index-fund",
+            "actively-managed-fund"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ravi",
+      "name": "Ravi",
+      "role": "software engineer",
+      "label": "Ravi · software engineer",
+      "think_lang": "te",
+      "frame": "software",
+      "domains": {
+        "economy": {
+          "known": [
+            "inflation"
+          ],
+          "unknown": [
+            "purchasing-power",
+            "consumer-price-index",
+            "real-return"
+          ]
+        },
+        "monetary-policy": {
+          "known": [
+            "rbi"
+          ],
+          "unknown": [
+            "mpc",
+            "government-securities",
+            "repurchase-agreement",
+            "repo-rate",
+            "reverse-repo-rate",
+            "standing-deposit-facility",
+            "crr",
+            "slr",
+            "inflation-targeting",
+            "basis-points",
+            "monetary-policy-transmission"
+          ]
+        },
+        "banking-loans": {
+          "known": [
+            "interest",
+            "interest-rate",
+            "principal",
+            "loan",
+            "home-loan",
+            "emi",
+            "loan-tenure",
+            "floating-rate"
+          ],
+          "unknown": [
+            "external-benchmark"
+          ]
+        },
+        "saving": {
+          "known": [
+            "savings-account",
+            "fixed-deposit",
+            "simple-interest",
+            "compound-interest",
+            "rule-of-72"
+          ],
+          "unknown": [
+            "recurring-deposit",
+            "emergency-fund"
+          ]
+        },
+        "investing": {
+          "known": [
+            "mutual-fund",
+            "fund-units",
+            "nav",
+            "fund-manager",
+            "fund-assets",
+            "corpus",
+            "expense-ratio",
+            "direct-plan",
+            "regular-plan",
+            "sip",
+            "nifty-50",
+            "index-fund",
+            "actively-managed-fund",
+            "sebi"
+          ],
+          "unknown": [
+            "distributor",
+            "commission"
+          ]
+        }
+      }
+    },
+    {
+      "id": "meena",
+      "name": "Meena",
+      "role": "first-time investor",
+      "label": "Meena · first-time investor",
+      "think_lang": "ta",
+      "frame": "running a household",
+      "domains": {
+        "economy": {
+          "known": [
+            "inflation",
+            "purchasing-power"
+          ],
+          "unknown": [
+            "consumer-price-index",
+            "real-return"
+          ]
+        },
+        "monetary-policy": {
+          "known": [
+            "rbi"
+          ],
+          "unknown": [
+            "mpc",
+            "government-securities",
+            "repurchase-agreement",
+            "repo-rate",
+            "reverse-repo-rate",
+            "standing-deposit-facility",
+            "crr",
+            "slr",
+            "inflation-targeting",
+            "basis-points",
+            "monetary-policy-transmission"
+          ]
+        },
+        "banking-loans": {
+          "known": [
+            "interest",
+            "interest-rate",
+            "principal",
+            "loan",
+            "home-loan",
+            "emi"
+          ],
+          "unknown": [
+            "loan-tenure",
+            "floating-rate",
+            "external-benchmark"
+          ]
+        },
+        "saving": {
+          "known": [
+            "savings-account",
+            "fixed-deposit",
+            "recurring-deposit",
+            "simple-interest",
+            "emergency-fund"
+          ],
+          "unknown": [
+            "compound-interest",
+            "rule-of-72"
+          ]
+        },
+        "investing": {
+          "known": [],
+          "unknown": [
+            "mutual-fund",
+            "fund-units",
+            "nav",
+            "fund-manager",
+            "fund-assets",
+            "corpus",
+            "expense-ratio",
+            "distributor",
+            "commission",
+            "direct-plan",
+            "regular-plan",
+            "sip",
+            "nifty-50",
+            "index-fund",
+            "actively-managed-fund",
+            "sebi"
+          ]
+        }
+      }
+    }
+  ]
+}

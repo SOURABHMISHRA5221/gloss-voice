@@ -14,7 +14,7 @@ const FALLBACK = {
     "So if your bank charges the repo rate plus 2.75%, and the repo rate rises by 25 basis points, your loan rate rises by the same 25 basis points.",
   ],
   personas: {
-    asha: { label: "Asha · commerce student", gaps: ["external benchmark", "floating rate", "loan tenure", "transmission"] },
+    asha: { label: "Asha · commerce student", gaps: ["external benchmark", "floating rate", "loan tenure", "repo rate", "transmission"] },
     ravi: { label: "Ravi · software engineer", gaps: ["basis points", "external benchmark", "Monetary Policy Committee", "transmission"] },
     meena: {
       label: "Meena · first-time investor",

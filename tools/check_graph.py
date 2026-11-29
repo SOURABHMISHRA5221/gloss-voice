@@ -3,8 +3,8 @@
 Verifies: 4-6 domains; unique concept ids; every concept in a known domain; prerequisites exist
 and form no cycle; no label or alias shared by two concepts; every sample hard term matches exactly
 one concept; exactly the three personas with their fields; each persona's known/unknown lists
-split every domain; every sample has a term known to one persona and a gap for another; and the
-English repo-rate lecture gives a different gap set for each persona. Prints gap counts per sample
+split every domain; and on every sample, each pair of personas sees a different set of gap
+terms. Prints gap counts per sample
 and persona. Exit code 1 on any failure.
 
 Usage: python tools/check_graph.py [repo_root]
@@ -19,7 +19,6 @@ PERSONAS = {
     "ravi": ("Ravi · software engineer", "te", "software"),
     "meena": ("Meena · first-time investor", "ta", "running a household"),
 }
-DISTINCT_FOR_ALL = "en-lecture-repo-emi"
 
 
 def norm(text: str) -> str:
@@ -117,31 +116,40 @@ def check_personas(data: dict, graph: dict) -> tuple[dict[str, set[str]], list[s
     return known, errors
 
 
-def sample_concepts(sample: dict, term_to_concept: dict[str, str]) -> set[str]:
-    return {term_to_concept[norm(t)] for sec in sample["sections"] for t in sec["hard_terms"]
-            if norm(t) in term_to_concept}
+def gap_terms(sample: dict, known: set[str], term_to_concept: dict[str, str]) -> frozenset[str]:
+    """Hard terms (as written, case-folded) that are gaps for a persona."""
+    return frozenset(norm(t) for sec in sample["sections"] for t in sec["hard_terms"]
+                     if term_to_concept.get(norm(t)) not in known)
 
 
 def check_differs(samples: list[dict], known: dict[str, set[str]], term_to_concept: dict[str, str]) -> list[str]:
+    """Every sample: each pair of personas sees a different set of gap terms."""
     errors = []
     for s in samples:
-        concepts = sample_concepts(s, term_to_concept)
-        gaps = {p: frozenset(concepts - k) for p, k in known.items()}
-        differs = any(c not in gaps[a] and c in gaps[b] for c in concepts for a in known for b in known)
-        if not differs:
-            errors.append(f"{s['id']}: no term is known to one persona and a gap for another")
-        if s["id"] == DISTINCT_FOR_ALL and len(set(gaps.values())) != len(known):
-            errors.append(f"{s['id']}: personas should each see a different set of gaps")
+        gaps = {p: gap_terms(s, k, term_to_concept) for p, k in known.items()}
+        names = sorted(gaps)
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                if gaps[a] == gaps[b]:
+                    errors.append(f"{s['id']}: {a} and {b} see the same gaps")
     return errors
+
+
+def min_pair_difference(sample: dict, known: dict[str, set[str]], term_to_concept: dict[str, str]) -> int:
+    """Smallest number of terms by which two personas' gap sets differ on this sample."""
+    gaps = [gap_terms(sample, k, term_to_concept) for k in known.values()]
+    return min(len(x ^ y) for i, x in enumerate(gaps) for y in gaps[i + 1:])
 
 
 def print_table(samples: list[dict], known: dict[str, set[str]], term_to_concept: dict[str, str]) -> None:
     order = [p for p in PERSONAS if p in known]
-    print(f"{'sample':24} {'terms':>5}  " + "  ".join(f"{p:>5}" for p in order) + "   (gap terms per persona)")
+    print(f"{'sample':24} {'terms':>5}  " + "  ".join(f"{p:>5}" for p in order)
+          + "  min-diff   (gap terms per persona; min-diff = fewest terms separating two personas)")
     for s in samples:
-        terms = {t for sec in s["sections"] for t in sec["hard_terms"]}
-        gap_counts = [sum(1 for t in terms if term_to_concept.get(norm(t)) not in known[p]) for p in order]
-        print(f"{s['id']:24} {len(terms):>5}  " + "  ".join(f"{n:>5}" for n in gap_counts))
+        terms = {norm(t) for sec in s["sections"] for t in sec["hard_terms"]}
+        gap_counts = [len(gap_terms(s, known[p], term_to_concept)) for p in order]
+        print(f"{s['id']:24} {len(terms):>5}  " + "  ".join(f"{n:>5}" for n in gap_counts)
+              + f"  {min_pair_difference(s, known, term_to_concept):>8}")
 
 
 def main() -> int:

@@ -25,6 +25,15 @@ def test_root_serves_the_landing_when_present(web: Path):
     assert "default-src 'self'" in r.headers["content-security-policy"]
 
 
+def test_head_on_pages_follows_the_same_routes(web: Path):
+    client = make_client(web_dir=web)
+    landing_len = len((web / "landing.html").read_bytes())
+    app_len = len((web / "index.html").read_bytes())
+    assert int(client.head("/").headers["content-length"]) == landing_len  # the landing, not index.html
+    assert int(client.head("/app").headers["content-length"]) == app_len
+    assert client.head("/app/", follow_redirects=False).status_code == 307
+
+
 def test_root_falls_back_to_the_app_without_a_landing(web: Path):
     (web / "landing.html").unlink()
     assert "APP HOME" in make_client(web_dir=web).get("/").text

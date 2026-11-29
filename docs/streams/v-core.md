@@ -204,4 +204,15 @@ About 30 small Gemini calls (smoke runs and model benchmarking): a few US cents 
   (skipped until then): strict parse, every sample hard term maps to exactly one concept, and each
   sample's gap set differs between at least two personas. 154 pass, 3 skipped.
 
+## Wispr dictionary downloads (landing)
+- `GET /wispr-dictionary.csv` serves `data/wispr-dictionary.csv` as `text/csv; charset=utf-8` with
+  `Content-Disposition: attachment; filename="gloss-voice-wispr-dictionary.csv"`.
+  `GET /wispr-dictionary.txt` serves the `.txt` as `text/plain; charset=utf-8`. Either is 404
+  `not_found` when its file is missing. These are the only two files served from `data/`;
+  `/data/graph.json` and the like are 404 (the graph stays behind `/api/graph`).
+- Found in the container: FastAPI GET routes don't answer HEAD, so HEAD fell through to the static
+  mount (404 for the downloads, and index.html instead of the landing for "/"). The downloads, "/",
+  "/app" and "/app/" now answer both GET and HEAD (tested).
+- 164 tests pass.
+
 ## Known limits

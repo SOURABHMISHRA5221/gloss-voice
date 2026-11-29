@@ -230,4 +230,15 @@ About 30 small Gemini calls (smoke runs and model benchmarking): a few US cents 
 - 3 new tests (mapped term gets the reference, unmapped or no data gets none, reference is inert);
   167 pass.
 
+## Image file modes (incident follow-up)
+
+- Incident: a landing page saved locally with mode 600 went into the image as is; the non-root
+  gloss user could stat it but not read it, so the page answered with a length and no body (502).
+- The Dockerfile now runs `chmod -R a+rX /srv` after copying the source and before switching to
+  gloss, so every file is readable and every directory traversable whatever the local modes.
+- New test: every file under web/, brand/, data/ and samples/ must be readable and every directory
+  listable by whoever runs pytest. In the image that is gloss, so `docker compose run --rm app
+  pytest` catches it. Checked both ways with a 600 probe file: without the chmod the test fails
+  with "Permission denied"; with it, 171 pass in the image. 171 pass locally.
+
 ## Known limits

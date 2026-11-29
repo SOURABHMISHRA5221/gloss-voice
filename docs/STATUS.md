@@ -41,6 +41,10 @@ Deployments). Nothing is pushed; Sourabh pushes.
   the landing (v-web is on the persona UI), v-docs writes docs/landing-copy.md with Wispr claims cited
   and a real dictionary pack (data/wispr-dictionary.txt), v-core adds the routes. Screenshots are real
   /app captures. The ux-reviewer runs on the landing too.
+- Merged: landing copy with cited Wispr claims and the 120-term dictionary pack (served at
+  /wispr-dictionary.csv), and landing v1 (1748d28). Landing ux review: FIX, two P1s for v-wispr (teal
+  used as decoration in two lists; captures show mock labels, recapture from real samples after the
+  persona UI merges). Everything else passed, including every claim against the copy's sources.
 
 ## What works (on main, checked by the integrator)
 - No keys, clean `git archive` checkout: `docker compose up --build` starts; `/` serves the home

@@ -134,7 +134,8 @@ def test_explain_with_persona_uses_its_frame_and_known_concepts():
     system, prompt, _ = llm.calls[0]
     assert "<reader_world>cricket</reader_world>" in prompt
     assert "<reader_knows>EMI; RBI; inflation</reader_knows>" in prompt
-    assert "analogy from that world" in system
+    assert 'In the "example" field, give one short analogy' in system
+    assert "For example, give" not in system  # must not read as "e.g."
 
 
 def test_explain_without_persona_is_unchanged_apart_from_the_concept():

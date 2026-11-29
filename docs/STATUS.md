@@ -67,6 +67,12 @@ Deployments). Nothing is pushed; Sourabh pushes.
   used as decoration in two lists; captures show mock labels, recapture from real samples after the
   persona UI merges). Everything else passed, including every claim against the copy's sources.
 
+## README v2 and hackathon name (29 Nov, afternoon)
+- The hackathon is **India Runs on Voice**, a Scaler × Wispr Flow hackathon (Round 2, Inclusive
+  education). README v2 (v-docs, reviewer SHIP; brief in briefs/readme.md) merged at 7d893f7 with
+  images, Mermaid diagrams and "How we tested it". The landing footer uses the same name (6e10cf6);
+  it goes live with the next deploy (the live footer still has the old name).
+
 ## What works (on main, checked by the integrator)
 - No keys, clean `git archive` checkout: `docker compose up --build` starts; `/` serves the home
   screen; `/api/health` gives gemini:false and wispr:false; explain, recheck and the Wispr token route
@@ -138,3 +144,5 @@ Deployments). Nothing is pushed; Sourabh pushes.
   lecture gaps include repo rate.
 - 29 Nov 14:13 IST, commit 2df3c57: https://gloss-voice-1039654112969.asia-south1.run.app
   Landing polish (mark dot nowrap, phone headline spacing, proof link, map focus after Knew this).
+- 29 Nov 14:21 IST, commit 23eb479: https://gloss-voice-1039654112969.asia-south1.run.app
+  Landing footer links the GitHub repo.

@@ -154,7 +154,13 @@ All in the Gloss brand.
 - Real backend check (main cd13c8a, `/app`, no keys): 3 personas, 48 concepts on the map, English
   lecture gaps Asha 4 / Ravi 5 / Meena 7 (matches the data). Note for v-docs: on
   `hi-finance-repo`, Ravi and Meena get the same 15 gaps (that's the data, not the UI).
-- `tests/web/e2e_personas.py`: 25/25. App URLs are relative and work at `/app` (`?mock=1` too).
+- `tests/web/e2e_personas.py`: 29/29. App URLs are relative and work at `/app` (`?mock=1` too).
+- UX review (persona UI) fixes: "View as" keeps keyboard focus (arrow keys move the selection in
+  place instead of rebuilding the group; ArrowRight twice reaches Meena with a visible ring, home
+  and reader); segments show the name with the role on a small second line and stay on one row on
+  desktop (14px radius when they wrap on phones); a marked term never leaves its dot alone on a new
+  line; the card's "New to you…" line follows Knew this / This is new; the map's Known dots are ink,
+  so teal keeps meaning "new to you" (hollow) and "moved" (ringed).
 
 ## For the integrator
 - Labels match the README exactly: "Voice: Wispr Flow app", "Voice: browser", "Hold your Wispr

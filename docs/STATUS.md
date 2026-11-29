@@ -44,6 +44,8 @@ Deployments). Nothing is pushed; Sourabh pushes.
 - Final review (faa8ab6): FIX, text only. Landing recheck example misquotes the sample; Ravi's
   description contradicts his data (fix the wording, keep the data); README and demo script still
   say the app is at "/" (it's /app); demo script predates personas. Optional: persona prompt wording.
+- Persona ux review (d2952dc): FIX, one P1 for v-web (arrow keys on View as drop focus) plus
+  P2 polish. Everything else passed. Fixes due 1:45, then a quick re-check, deploy, live check.
 
 ## Landing page (Sourabh, 12:44; with everything else by 3 pm)
 - "/" becomes the landing (web/landing.*), the app moves to "/app" (contract 1e5d689). v-wispr builds

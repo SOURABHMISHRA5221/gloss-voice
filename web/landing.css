@@ -385,3 +385,7 @@ main:focus { outline: none; }
   .devices { padding-bottom: 32px; }
   .side-margo { display: block; }
 }
+
+/* GitHub link */
+.gh-icon { flex: none; margin-right: 8px; }
+.btn .gh-icon { margin-right: 10px; }

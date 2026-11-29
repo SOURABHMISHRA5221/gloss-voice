@@ -15,10 +15,10 @@ const FALLBACK = {
   ],
   personas: {
     asha: { label: "Asha · commerce student", gaps: ["external benchmark", "floating rate", "loan tenure", "transmission"] },
-    ravi: { label: "Ravi · software engineer", gaps: ["Monetary Policy Committee", "basis points", "external benchmark", "repo rate", "transmission"] },
+    ravi: { label: "Ravi · software engineer", gaps: ["basis points", "external benchmark", "Monetary Policy Committee", "transmission"] },
     meena: {
       label: "Meena · first-time investor",
-      gaps: ["Monetary Policy Committee", "basis points", "external benchmark", "repo rate", "transmission", "floating rate", "loan tenure"],
+      gaps: ["basis points", "external benchmark", "floating rate", "home loan", "loan tenure", "Monetary Policy Committee", "repo rate", "transmission"],
     },
   },
 };

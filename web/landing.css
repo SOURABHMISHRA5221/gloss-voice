@@ -210,10 +210,24 @@ main:focus { outline: none; }
   border: 1px solid var(--accent-line); color: var(--accent-ink); border-radius: 999px; padding: 1px 9px;
   font-size: 0.75rem; background: var(--surface); white-space: nowrap;
 }
-.note-bg .gk { margin-top: 8px; font-size: 0.75rem; color: var(--muted); }
+.note-bg .part-label {
+  margin-top: 10px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.note-bg .part-label:first-of-type { margin-top: 2px; }
+.note-bg .gk {
+  margin-left: 6px; font-size: 0.72rem; font-weight: 500; letter-spacing: 0; text-transform: none;
+  border: 1px solid var(--rule); border-radius: 999px; padding: 0 7px; white-space: nowrap;
+}
 .note-says { border-left: 2px solid var(--hairline); padding-left: 14px; margin-top: 16px; }
 .note-says-head { font-size: 0.82rem; font-weight: 600; color: var(--ink-soft); }
 .note-says-body { font: italic 400 0.98rem/1.55 var(--serif); color: var(--ink-soft); margin-top: 4px; }
+.note-quote { margin-top: 14px; padding: 10px 14px; background: var(--wash); border: 1px solid var(--hairline); border-left: 2px solid var(--ink); border-radius: 8px; }
+.note-quote-head { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.note-quote-body { font: italic 400 0.95rem/1.55 var(--serif); color: var(--ink-soft); margin-top: 4px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 .note-foot {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: center;
   border-top: 1px solid var(--hairline); margin-top: 16px; padding-top: 12px; font-size: 0.8rem; color: var(--muted);
@@ -270,7 +284,7 @@ main:focus { outline: none; }
 .readers strong { color: var(--ink); }
 .view-as { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
 .view-as-label { color: var(--ink-soft); font-size: 0.95rem; }
-.segmented { display: inline-flex; padding: 4px; gap: 2px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 999px; }
+.segmented { display: inline-flex; flex-wrap: wrap; padding: 4px; gap: 2px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 24px; }
 .seg {
   min-height: 44px; min-width: 76px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent;
   color: var(--ink-soft); font: 500 0.95rem/1 var(--sans); cursor: pointer;

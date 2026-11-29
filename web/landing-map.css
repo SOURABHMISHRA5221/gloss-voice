@@ -1,0 +1,94 @@
+/* "Your knowledge map" on the landing (web/landing-map.js). Self-contained: own brand tokens
+   (brand/BRAND.md), light by default, dark only via the shared toggle ([data-theme="dark"]).
+   Teal only for gaps, marks and the active choice; known is ink. */
+
+.km {
+  --km-paper: #ffffff; --km-surface: #ffffff; --km-wash: #f7f7f5;
+  --km-ink: #1c1c1c; --km-ink-soft: #3a3a3a; --km-muted: #5f5f5f; --km-hairline: #ececec; --km-rule: #858585;
+  --km-edge: #d2d2cf;
+  --km-accent: #0d6b62; --km-accent-ink: #0a5a52; --km-accent-wash: #e4f2ef;
+  --km-on-accent: #ffffff; --km-focus: #1c1c1c;
+  --km-ui: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --km-read: "Source Serif 4", Georgia, serif;
+  background: var(--km-paper);
+  color: var(--km-ink);
+  font-family: var(--km-ui);
+  padding: clamp(48px, 8vw, 96px) clamp(16px, 4vw, 40px);
+  overflow-wrap: anywhere;
+}
+:root[data-theme="dark"] .km {
+  --km-paper: #121212; --km-surface: #1b1b1b; --km-wash: #222222;
+  --km-ink: #ececec; --km-ink-soft: #d4d4d4; --km-muted: #a9a9a9; --km-hairline: #2c2c2c; --km-rule: #757575;
+  --km-edge: #3a3a3a;
+  --km-accent: #4fbfae; --km-accent-ink: #7ad3c5; --km-accent-wash: #163632;
+  --km-on-accent: #121212; --km-focus: #ececec;
+}
+.km *, .km *::before, .km *::after { box-sizing: border-box; }
+.km :focus-visible { outline: 3px solid var(--km-focus); outline-offset: 3px; border-radius: 6px; }
+.km-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.km-inner { max-width: 1180px; margin: 0 auto; display: grid; gap: clamp(28px, 4vw, 56px); align-items: start; }
+@media (min-width: 900px) { .km-inner { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
+
+.km-kicker { margin: 0 0 12px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--km-muted); }
+.km-caption { margin: 0 0 24px; font-size: clamp(24px, 1.2rem + 1.6vw, 34px); font-weight: 800; letter-spacing: -0.018em; line-height: 1.15; }
+
+.km-viewas { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.km-viewas-label { font-size: 13.5px; font-weight: 600; color: var(--km-ink-soft); }
+.km-segmented { display: inline-flex; flex-wrap: nowrap; gap: 2px; padding: 3px; border-radius: 999px; background: var(--km-wash); border: 1px solid var(--km-rule); }
+.km-segment {
+  display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 44px;
+  padding: 3px 14px; border-radius: 999px; cursor: pointer; line-height: 1.2; white-space: nowrap; overflow-wrap: normal;
+  font-size: 13.5px; color: var(--km-ink-soft);
+}
+.km-seg-name { font-weight: 600; }
+.km-seg-role { font-size: 12px; color: var(--km-muted); }
+.km-segment:hover { color: var(--km-ink); }
+.km-segment:has(input:checked) { background: var(--km-surface); color: var(--km-ink); box-shadow: 0 0 0 1px var(--km-ink-soft); }
+.km-segment:has(input:focus-visible) { outline: 3px solid var(--km-focus); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .km-segmented { flex-wrap: wrap; border-radius: 14px; }
+  .km-segment { border-radius: 10px; }
+}
+
+.km-demo { margin: 0; padding: 18px 20px; border: 1px solid var(--km-hairline); border-radius: 14px; background: var(--km-surface); }
+.km-demo figcaption { font-size: 13px; color: var(--km-muted); margin-bottom: 8px; }
+.km-line { margin: 0; font-family: var(--km-read); font-size: 19px; line-height: 1.62; }
+/* a gap for this reader: teal 1px underline and a tiny dot, as in the app */
+.km-term { background: none; color: inherit; text-decoration: underline 1px var(--km-accent); text-underline-offset: 0.24em; white-space: nowrap; }
+.km-term::after { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--km-accent); margin-left: 2px; vertical-align: 0.55em; }
+.km-knew { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--km-hairline); display: flex; flex-wrap: wrap; gap: 8px; }
+.km-knew li { display: inline-flex; align-items: center; gap: 4px; padding-left: 12px; border: 1px solid var(--km-rule); border-radius: 999px; font-size: 13.5px; }
+.km-knew-term { font-weight: 600; }
+.km-knew-btn { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--km-ink-soft); font: inherit; font-weight: 600; cursor: pointer; }
+.km-knew-btn:hover { color: var(--km-ink); text-decoration: underline; text-underline-offset: 3px; }
+.km-note, .km-status { font-size: 13.5px; color: var(--km-muted); margin: 12px 0 0; }
+.km-status:empty { display: none; }
+
+.km-map { border: 1px solid var(--km-hairline); border-radius: 14px; padding: 16px 16px 8px; background: var(--km-surface); }
+.km-legend { display: flex; gap: 16px; font-size: 13px; color: var(--km-ink-soft); }
+.km-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.km-key { display: inline-block; width: 11px; height: 11px; border-radius: 50%; }
+.km-key-known { background: var(--km-ink); }
+.km-key-gap { border: 2px solid var(--km-accent); }
+.km-svg { display: block; width: 100%; height: auto; margin-top: 4px; }
+.km-edges line { stroke: var(--km-edge); stroke-width: 1; opacity: 0.8; }
+.km-dot { transition: fill 240ms ease, stroke 240ms ease; }
+.km-dot-known { fill: var(--km-ink); stroke: var(--km-ink); stroke-width: 1; }
+.km-dot-gap { fill: var(--km-surface); stroke: var(--km-accent); stroke-width: 2.2; }
+.km-domain { font-family: var(--km-ui); font-size: 13px; font-weight: 600; fill: var(--km-ink-soft); }
+
+.km-details { margin-top: 8px; border-top: 1px solid var(--km-hairline); }
+.km-details summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--km-ink-soft); }
+.km-list { display: grid; gap: 12px 24px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); padding: 4px 0 12px; }
+.km-list h3 { margin: 0 0 4px; font-size: 13.5px; font-weight: 700; }
+.km-list ul { margin: 0; padding-left: 1.1em; font-size: 13.5px; color: var(--km-ink-soft); }
+.km-list li.is-gap { color: var(--km-accent-ink); }
+
+/* Phones: the graph keeps its dots and topics; the prerequisite lines are dropped for clarity. */
+@media (max-width: 520px) {
+  .km-edges { display: none; }
+  .km-domain { font-size: 22px; } /* SVG units: the 640-wide map is scaled to about half on a phone */
+  .km-dot { r: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .km-dot { transition: none; } }

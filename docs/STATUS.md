@@ -16,6 +16,10 @@ Deployments). Nothing is pushed; Sourabh pushes.
 - ux-reviewer agent (.claude/agents/ux-reviewer.md): 390/768/1440, light and dark, every state;
   contrast, focus, targets, overflow, brand match; runs until no P0/P1. A baseline run on the old
   look captures the "before" screenshots. Then redeploy and send before/after.
+- v-core /brand/ route merged (b3117f0); v-web brand pass merged (27ed544).
+- ux review round 1 (27ed544): FIX, four P1s for v-web (focus hidden under the dock, focus under
+  the answer sheet below 960px, a decorative teal underline, a clipped ask placeholder). Versus the
+  old look: text contrast failures 246 → 0, control edges 150 → 0, small targets 70 → 0.
 
 ## What works (on main, checked by the integrator)
 - No keys, clean `git archive` checkout: `docker compose up --build` starts; `/` serves the home

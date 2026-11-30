@@ -359,7 +359,7 @@ main > #knowledge-map { padding-block: var(--space-section); border-top: 1px sol
   .display { line-height: 1.1; }
   .note { margin-top: 56px; }
   /* every caption gets three lines, so the card never moves as captions change */
-  .loop-caption { min-height: calc(1.4em * 3); display: flex; align-items: center; }
+  .loop-caption { min-height: calc(1.4em * 3); }
   .margo-peek { right: -6px; width: 68px; top: -50px; }
   .ask-box { max-width: 100%; border-radius: 20px; }
 }

@@ -58,6 +58,45 @@ POST /api/tts (30 Nov, v-core): natural voice for answers and read-aloud.
        Telugu or Bengali script gets that script's voice whatever "lang" says; Latin-script text for
        hi-Latn or mix gets the en-IN voice. Repeated text comes from an in-memory cache and doesn't
        count against the daily character cap. Nothing is stored on disk.
+What's next, Learn more, Search (30 Nov 19:40, v-core; briefs/round3-next.md). Sources: YouTube Data
+  API v3 (YOUTUBE_API_KEY) and Tavily (TAVILY_API_KEY). A missing key just removes that source.
+  These routes NEVER fail because of a source: no key, a cap reached or an upstream error all give
+  200 with fewer items (possibly {"items": []}); the UI hides the panel when items is empty.
+  Item: {"type":"video|article|podcast", "title":"...", "url":"https://...", "source":"YouTube ·
+         <channel>" or the site's domain, "duration_s":754 or null, "lang":"hi|ta|te|en|..." or null,
+         "covers":["repo rate"],   # the reader's terms (as written in the lesson) this pick explains
+         "readiness":{"ready":true|false, "prerequisite":"interest rate" or null,
+                      "text":"Ready for you" | "A stretch: read up on interest rate first"},
+         "provider":"youtube|web"}   # label honestly: "Suggested from YouTube" / "from the web"
+  GET /api/next?sample=<id>&persona=<id>&terms=<comma list>&lang=<hi|ta|te|en|mr|bn|hi-Latn|mix>
+    -> {"items":[3..6 items], "terms":["repo rate", ...]}   ("terms" = the gaps it searched for)
+    terms = what the reader asked about or marked "This is new", most recent or most important
+    first. Only terms that are hard terms of that sample or graph concepts are used; anything else
+    is dropped (privacy). With no usable terms: the persona's gap terms in the sample; with no
+    persona: all hard terms. Picks: up to 2 videos for the top term, 1 article for each of the top
+    3 terms, 1 podcast if found. readiness comes from the graph (no model): a stretch when the
+    covered concept has a prerequisite the persona doesn't know. Unknown sample -> 404 not_found;
+    unknown persona -> treated as none.
+  GET /api/learn-more?term=<term>&lang=<code>&persona=<id optional>
+    -> {"items":[up to 3: 1 video, 2 articles]}. term must be a graph concept (label or alias) or a
+    lexicon term, else {"items": []}.
+  GET /api/search?q=<typed topic, 1..80 chars>&lang=<code>
+    -> {"items":[up to 3 videos + 5 web results]}, readiness {"ready":true,...}, covers [].
+    Over 80 chars or empty -> 422 invalid_request. Typed search may use at most half of each
+    day's cap, so it can't starve What's next.
+  Language: YouTube relevanceLanguage = the reader's language (hi/ta/te/mr/bn, else en); Tavily
+    adds "in Hindi/Tamil/Telugu/Marathi/Bengali" to the query, with an English query as fallback
+    when that finds fewer than 2. "lang" on each item is the detected language (script of the
+    title, or YouTube's audio language), null if unknown.
+  Limits: 20 requests/min per client IP shared by the three routes (429 rate_limited);
+    YOUTUBE_DAILY_SEARCHES (default 40; one search costs 100 of the key's 10,000 daily units) and
+    TAVILY_DAILY_SEARCHES (default 150), reset at midnight IST; every query cached 24 h in memory
+    by (source, query, lang). Response header X-Searches: "youtube=N,web=M" = fresh upstream
+    searches this request spent (0 when served from cache); tools/prewarm.py sums it.
+  Privacy: only term labels (the graph's English label), the words typed into the search box and
+    fixed words ("explained", "podcast episode", a language name) go to YouTube and Tavily. Never
+    a question, a recheck answer, an IP or an id.
+  /api/health adds "youtube":bool and "web_search":bool (keys present).
 POST /api/recheck
   in:  {"said":"...", "lang":"hi", "explain_lang":"hi", "key_points":["..."], "section_text":"..."}
   out: {"caught":["..."], "also_says":[{"point":"...","quote":"..."}], "speak":"...", "differently":["..."]}

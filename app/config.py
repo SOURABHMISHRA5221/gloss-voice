@@ -11,6 +11,9 @@ DEFAULT_WISPR_TOKEN_SECONDS = 300
 DEFAULT_GEMINI_DAILY_CAP = 2000
 DEFAULT_RATE_LIMIT_PER_MINUTE = 20
 DEFAULT_TTS_DAILY_CHAR_CAP = 200_000
+# One YouTube search costs 100 of the key's 10,000 daily units, and the key is shared.
+DEFAULT_YOUTUBE_DAILY_SEARCHES = 40
+DEFAULT_TAVILY_DAILY_SEARCHES = 150
 DEFAULT_PORT = 8000
 
 
@@ -31,6 +34,11 @@ class Settings:
     # machine-wide GOOGLE_APPLICATION_CREDENTIALS is deliberately NOT enough: it may belong to some
     # other project, which this app must never call or bill. Elsewhere /api/tts answers 503.
     tts_enabled: bool = False
+    # What's next / Learn more / Search sources. A missing key removes that source.
+    youtube_api_key: str = ""
+    tavily_api_key: str = ""
+    youtube_daily_searches: int = DEFAULT_YOUTUBE_DAILY_SEARCHES
+    tavily_daily_searches: int = DEFAULT_TAVILY_DAILY_SEARCHES
 
     @property
     def has_gemini(self) -> bool:
@@ -79,4 +87,8 @@ def load_settings(env: Mapping[str, str] = os.environ) -> Settings:
         trust_forwarded_for=bool(env.get("K_SERVICE")),
         tts_daily_char_cap=_int(env.get("TTS_DAILY_CHAR_CAP"), DEFAULT_TTS_DAILY_CHAR_CAP, 1, 100_000_000),
         tts_enabled=bool(env.get("K_SERVICE")) or _clean(env.get("TTS_ENABLED")).lower() in ("1", "true", "yes"),
+        youtube_api_key=_clean(env.get("YOUTUBE_API_KEY")),
+        tavily_api_key=_clean(env.get("TAVILY_API_KEY")),
+        youtube_daily_searches=_int(env.get("YOUTUBE_DAILY_SEARCHES"), DEFAULT_YOUTUBE_DAILY_SEARCHES, 0, 100),
+        tavily_daily_searches=_int(env.get("TAVILY_DAILY_SEARCHES"), DEFAULT_TAVILY_DAILY_SEARCHES, 0, 10_000),
     )

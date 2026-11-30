@@ -285,4 +285,26 @@ All of it is in CONTRACT.md ("Round 3 changes" and "POST /api/tts"). 243 tests p
   instead; extra hard terms are dropped, not rejected. Client fixes (clear the box after a send,
   focus guard, visible retry) were sent to v-web.
 
+## Round 3 addition: What's next, Learn more, Search (briefs/round3-next.md)
+
+- Routes: /api/next, /api/learn-more, /api/search (app/recs.py logic, app/search_clients.py
+  YouTube + Tavily, app/recs_routes.py). Contract in CONTRACT.md. Written from the brief only:
+  the original Gloss code was not read (CLAUDE.md: never read other projects on this machine).
+- Privacy is enforced on the server: a term the client sends is used only if it is a lesson hard
+  term, a graph concept or a lexicon term, and the graph's English label is what is searched. API
+  keys travel in headers (X-Goog-Api-Key, Authorization), never in URLs, and httpx request lines
+  are kept out of logs.
+- Caps: YOUTUBE_DAILY_SEARCHES 40, TAVILY_DAILY_SEARCHES 150, typed search limited to half of
+  each so a stranger can't starve What's next. 24 h in-memory cache per instance.
+- Pre-warm: `python tools/prewarm.py <service-url>` (budgets --youtube-budget 30 --web-budget 120),
+  paced at one request per 3.2 s; about 3 to 5 minutes. Cloud Run runs up to 2 instances and the
+  cache is per instance, so a cold second instance may show fewer picks; run it right before
+  recording, and again after any redeploy.
+- deploy.sh adds TAVILY_API_KEY / YOUTUBE_API_KEY from Secret Manager only when both
+  tavily-api-key and youtube-api-key exist, else warns and deploys without them. The runtime
+  service account must be able to read them (same access as gemini-api-key); if not, the deploy
+  fails at revision start, so check the secrets' access before 21:30.
+- Not verified against the real APIs from here (keys are in Secret Manager / .env, and I don't
+  load .env in this session). Tested with faked clients and a mock HTTP transport.
+
 ## Known limits

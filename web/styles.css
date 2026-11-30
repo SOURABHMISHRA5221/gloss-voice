@@ -292,7 +292,7 @@ textarea:focus, input[type="text"]:focus { outline: none; border-color: var(--in
 }
 /* a pinned note: an accent dot that is a button (opens the note again); the hit area is 28px */
 .note-pin {
-  position: relative; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 5px;
+  position: relative; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 2px 0 3px; padding: 0; border: 0;
   background: var(--accent); vertical-align: 0.3em; cursor: pointer;
   transition: transform var(--duration-fast) var(--ease-out);
 }

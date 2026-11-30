@@ -8,6 +8,21 @@ const { findHint } = await import(`${root}/hints.js`);
 test("resume words in three languages", () => {
   for (const t of ["Okay, got it, continue", "theek hai", "theek hai, samajh gaya, aage chalo", "ठीक है", "sari, purinjidhu", "சரி"]) assert.ok(isResume(t), t);
 });
+test("round 3: thanks and 'understood, thanks' resume; 'no thanks' never does", () => {
+  for (const t of ["understood, thanks", "ok thanks", "theek hai shukriya", "samajh gayi, thank you", "நன்றி", "అర్థమైంది", "thank you"]) assert.ok(isResume(t), t);
+  assert.ok(!isResume("no thanks"));
+  assert.ok(isSkip("no thanks"));
+  assert.ok(!isResume("ok thanks, what is repo rate exactly?"));
+});
+test("round 3: speech parts stay under the TTS limit and keep sentence order", async () => {
+  const { ttsParts, sentences } = await import(`${root}/speech/say.js`);
+  assert.deepEqual(sentences("One. Two? तीन।"), ["One.", "Two?", "तीन।"]);
+  const long = Array.from({ length: 40 }, (_, i) => `Sentence number ${i} is here.`).join(" ");
+  const parts = ttsParts(long, 600);
+  assert.ok(parts.length > 1 && parts.every((p) => p.length <= 600));
+  assert.equal(parts.join(" "), long);
+  assert.ok(ttsParts("x".repeat(1300), 600).every((p) => p.length <= 600));
+});
 test("questions are not commands", () => {
   assert.ok(!isResume("okay so what is repo rate exactly"));
   assert.ok(!isResume("ruko, repo rate kya hai?"));

@@ -533,7 +533,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
 
   function renderSide() {
     renderNotes(el.notes, s.notes, openNote);
-    markNotes(el.body, s.notes);
+    markNotes(el.body, s.notes, openPinned);
     renderStuck(el.stuck, loadStuck());
     if (el.map) renderMap(el.map, { name: s.kn.persona?.name || "", domains: s.kn.hasPersona ? s.kn.mapData() : [] });
   }
@@ -564,7 +564,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
     };
     el.title.textContent = sample.title;
     el.title.lang = sample.language;
-    renderPassage(el.body, sample, flat, jumpTo, { onTerm: explainTerm, onPin: openPinned });
+    renderPassage(el.body, sample, flat, jumpTo, { onTerm: explainTerm });
     applyMarks(el.body, (t) => s.kn.isGap(t));
     renderSide();
     panelView.showIdle(el.panel);

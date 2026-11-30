@@ -59,10 +59,9 @@ export function setActiveTerm(container, term) {
  * Clicking (or Enter / Space on) a marked term opens its note; the pin after a sentence opens that
  * sentence's note; anywhere else in a sentence moves "where you are" there.
  */
-export function renderPassage(container, sample, flat, onSelect, { onTerm = () => {}, onPin = () => {} } = {}) {
+export function renderPassage(container, sample, flat, onSelect, { onTerm = () => {} } = {}) {
   clear(container);
   const route = (e, index) => {
-    if (e.target.closest?.(".note-pin")) return onPin(index);
     const term = e.target.closest?.(".hard.term");
     if (term) return onTerm(term.dataset.term, index);
     return onSelect(index);
@@ -83,7 +82,7 @@ export function renderPassage(container, sample, flat, onSelect, { onTerm = () =
             "aria-label": `Sentence ${s.index + 1}: ${s.text}`,
             onclick: (e) => route(e, s.index),
             onkeydown: (e) => {
-              const onControl = e.target.closest?.(".hard.term, .note-pin");
+              const onControl = e.target.closest?.(".hard.term");
               if (e.key === "Enter" || (e.key === " " && onControl)) {
                 e.preventDefault();
                 e.stopPropagation(); // Space on a term is a click here, not push-to-talk
@@ -117,7 +116,7 @@ export function markCurrent(container, index, { scroll = true } = {}) {
 }
 
 /** A pin after each sentence that has a note; it is a button that opens the note again. */
-export function markNotes(container, notes) {
+export function markNotes(container, notes, onPin = () => {}) {
   container.querySelectorAll(".sentence.has-note").forEach((el) => el.classList.remove("has-note"));
   container.querySelectorAll(".note-pin").forEach((el) => el.remove());
   const bySentence = new Map();
@@ -127,7 +126,8 @@ export function markNotes(container, notes) {
     if (!sentence) continue;
     sentence.classList.add("has-note");
     const label = `Open note: ${terms.join(", ")}`;
-    sentence.append(h("span", { class: "note-pin", role: "button", tabindex: "0", "aria-label": label, title: label }));
+    // A sibling of the sentence (itself a button), so controls are never nested.
+    sentence.after(h("button", { type: "button", class: "note-pin", "aria-label": label, title: label, onclick: () => onPin(index) }));
   }
 }
 

@@ -87,6 +87,10 @@ with sync_playwright() as p:
     check(f"arrows keep focus and reach Meena ({active})", active == "meena")
     print("  marks:", m_asha, "|", m_ravi, "|", m_meena)
     check("the three readers' marks differ in the line", len({tuple(m_asha), tuple(m_ravi), tuple(m_meena)}) == 3)
+    names = page.evaluate("""[...document.querySelectorAll('.km-knew li')].map(li => [
+      li.querySelector('.km-knew-term').textContent.trim(), li.querySelector('.km-knew-btn').getAttribute('aria-label')])""")
+    check(f"each Knew this is named after its term ({names})",
+          names and all(label == f"Knew this: {term}" for term, label in names) and len({label for _, label in names}) == len(names))
     gaps_before = page.locator(".km-dot-gap").count()
     buttons_before = page.locator(".km-knew-btn").count()
     page.locator(".km-knew-btn").first.focus()

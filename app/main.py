@@ -176,7 +176,8 @@ def create_app(
 
     @app.get("/api/health")
     async def health() -> dict:
-        return {"ok": True, "gemini": app.state.llm is not None, "wispr": settings.has_wispr, "tts": app.state.speaker.enabled}
+        return {"ok": True, "gemini": app.state.llm is not None, "wispr": settings.has_wispr, "tts": app.state.speaker.enabled,
+                "tts_error": app.state.speaker.last_error}
 
     @app.get("/api/samples")
     async def samples() -> list[dict]:

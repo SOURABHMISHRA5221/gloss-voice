@@ -172,15 +172,24 @@ class Speaker:
         self._clock = clock
         self._voices: list[dict[str, Any]] | None = None
         self._down_until = 0.0
+        self._last_error = ""
 
     @property
     def enabled(self) -> bool:
         return self._client is not None
 
+    @property
+    def last_error(self) -> str:
+        """Why natural voice last failed, for /api/health: step, exception type and Google's HTTP
+        status only (e.g. "synthesize:HTTPStatusError:403"), never any text. "" when fine."""
+        return self._last_error
+
     def _mark_down(self, what: str, exc: Exception) -> None:
         # Type name only: the message could echo the request.
         log.warning("tts %s failed: %s; natural voice off for %.0fs", what, type(exc).__name__, RETRY_AFTER_FAILURE_S)
         self._down_until = self._clock() + RETRY_AFTER_FAILURE_S
+        status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+        self._last_error = ":".join(str(p) for p in ("voices" if "voices" in what else "synthesize", type(exc).__name__, status) if p)
 
     async def _voice_for(self, language: str) -> str:
         if not self._voices:  # an empty list is not cached: ask again next time
@@ -221,6 +230,7 @@ class Speaker:
         if not audio:
             raise unavailable()
         self._cache.put(key, audio)
+        self._last_error = ""
         return audio, voice
 
 

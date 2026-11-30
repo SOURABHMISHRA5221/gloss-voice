@@ -136,8 +136,10 @@ function familiarity(isGap) {
   );
 }
 
-function markButton(label, active, onclick) {
-  return h("button", { type: "button", class: "note-mark", "aria-pressed": String(Boolean(active)), onclick }, label);
+/** "Knew this" / "This is new"; the accessible name carries the term ("Knew this: repo rate"). */
+function markButton(label, term, active, onclick) {
+  const name = term ? `${label}: ${term}` : label;
+  return h("button", { type: "button", class: "note-mark", "aria-label": name, "aria-pressed": String(Boolean(active)), onclick }, label);
 }
 
 /**
@@ -241,8 +243,8 @@ export function showAnswer(panel, answer, { lang, contentLang, simpler, sayHint,
         ? h(
             "span",
             { class: "note-marks", role: "group", "aria-label": "Is this new to you?" },
-            markButton("Knew this", note.mark === "known", note.onKnew),
-            markButton("This is new", note.mark === "new", note.onNew),
+            markButton("Knew this", answer.term || answer.english_term, note.mark === "known", note.onKnew),
+            markButton("This is new", answer.term || answer.english_term, note.mark === "new", note.onNew),
           )
         : null,
       h("span", { class: "note-disclaimer" }, "Explanation — not the speaker's words"),

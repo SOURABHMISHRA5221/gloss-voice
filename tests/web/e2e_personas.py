@@ -100,6 +100,9 @@ with sync_playwright() as p:
     check("explain request carried the persona", page.evaluate("globalThis.__glossMockLast.body.persona") == "asha")
     page.screenshot(path=os.path.join(os.path.dirname(__file__), "../../docs/streams/v-web-shots/21-note-card-persona.png"))
 
+    term = page.evaluate("document.querySelector('#answer-panel .answer-term').firstChild.textContent.trim()")
+    labels = page.evaluate("[...document.querySelectorAll('#answer-panel .note-mark')].map(b => b.getAttribute('aria-label'))")
+    check(f"note marks are named after the term ({labels})", labels == [f"Knew this: {term}", f"This is new: {term}"])
     # Knew this: unmarks at once, map shows it moved, saved for Asha
     page.click("text=Knew this")
     check("Knew this pressed", page.get_attribute(".note-mark >> nth=0", "aria-pressed") == "true")

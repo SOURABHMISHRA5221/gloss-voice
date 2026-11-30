@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -24,9 +24,10 @@ from app.dailycap import CappedLLM, DailyCap
 from app.errors import ApiError, error_response
 from app.graph import load_knowledge
 from app.llm import LLM, GeminiLLM
-from app.models import ExplainRequest, ExplainResponse, RecheckRequest, RecheckResponse
+from app.models import ExplainRequest, ExplainResponse, RecheckRequest, RecheckResponse, TTSRequest
 from app.ratelimit import PerClientLimiter, client_ip
 from app.samples import get_sample, list_samples
+from app.tts import GoogleTTSClient, Speaker, TTSClient
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("gloss")
@@ -56,6 +57,10 @@ SECURITY_HEADERS = {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy": "microphone=(self), camera=(), geolocation=()",
 }
+
+# Read-aloud goes sentence by sentence, so it gets more requests per minute than questions do.
+TTS_RATE_MULTIPLIER = 3
+TTS_CACHE_CONTROL = "private, max-age=86400"
 
 PLACEHOLDER_PAGE = """<!doctype html><html lang="en"><meta charset="utf-8"><title>Gloss Voice</title>
 <body style="font-family:system-ui;padding:2rem"><h1>Gloss Voice</h1>
@@ -129,6 +134,7 @@ def create_app(
     brand_dir: Path = BRAND_DIR,
     data_dir: Path = DATA_DIR,
     daily_cap: DailyCap | None = None,
+    tts_client: TTSClient | None = None,
 ) -> FastAPI:
     settings = settings or load_settings()
     app = FastAPI(title="Gloss Voice", docs_url=None, redoc_url=None, openapi_url=None)
@@ -137,6 +143,10 @@ def create_app(
     app.state.daily_cap = daily_cap or DailyCap(settings.gemini_daily_cap)
     app.state.llm = CappedLLM(model, app.state.daily_cap) if model is not None else None
     limiter = PerClientLimiter(settings.rate_limit_per_minute)
+    tts_limiter = PerClientLimiter(settings.rate_limit_per_minute * TTS_RATE_MULTIPLIER)
+    if tts_client is None and settings.tts_enabled:
+        tts_client = GoogleTTSClient()
+    app.state.speaker = Speaker(tts_client, DailyCap(settings.tts_daily_char_cap, label="TTS characters"))
     app.state.knowledge = load_knowledge(data_dir)  # None = personas off
     headers = security_headers(settings)
     _install_error_handlers(app)
@@ -158,15 +168,15 @@ def create_app(
             log.info("req=%s %s %s %s %.0fms", request_id, request.method, request.url.path, response.status_code, elapsed)
         return response
 
-    def check_rate(request: Request) -> None:
+    def check_rate(request: Request, which: PerClientLimiter = limiter) -> None:
         peer = request.client.host if request.client else None
         ip = client_ip(request.headers.get("x-forwarded-for"), peer, settings.trust_forwarded_for)
-        if not limiter.allow(ip):
+        if not which.allow(ip):
             raise ApiError("rate_limited", "Too many questions at once. Wait a moment and try again.", 429)
 
     @app.get("/api/health")
     async def health() -> dict:
-        return {"ok": True, "gemini": app.state.llm is not None, "wispr": settings.has_wispr}
+        return {"ok": True, "gemini": app.state.llm is not None, "wispr": settings.has_wispr, "tts": app.state.speaker.enabled}
 
     @app.get("/api/samples")
     async def samples() -> list[dict]:
@@ -206,6 +216,12 @@ def create_app(
     async def recheck(req: RecheckRequest, request: Request) -> RecheckResponse:
         check_rate(request)
         return await recheck_flow.recheck(req, app.state.llm)
+
+    @app.post("/api/tts")
+    async def tts(req: TTSRequest, request: Request) -> Response:
+        check_rate(request, tts_limiter)
+        audio, voice = await app.state.speaker.speak(req.text, req.lang)
+        return Response(audio, media_type="audio/mpeg", headers={"X-TTS-Voice": voice, "Cache-Control": TTS_CACHE_CONTROL})
 
     _include_wispr_route(app)
 

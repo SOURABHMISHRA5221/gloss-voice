@@ -3,3 +3,7 @@ uvicorn[standard]==0.55.0
 google-genai==3.6.1
 pydantic==2.14.4
 httpx==0.29.0
+# Natural voice (/api/tts): Cloud Text-to-Speech over REST with Application Default Credentials.
+# Both already come with google-genai; pinned here because app/tts.py imports them directly.
+google-auth==2.63.1
+requests==2.34.2

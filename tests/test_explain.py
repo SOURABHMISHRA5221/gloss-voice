@@ -101,7 +101,7 @@ def test_not_in_content_uses_fixed_message_not_model_text():
     assert out["status"] == "not_in_content"
     assert "HACKED" not in str(out)
     assert out["speak"].startswith("நீங்கள் படிப்பதில்")
-    assert out["meaning"] == "" and out["choices"] == []
+    assert out["meaning"] == out["speak"] and out["choices"] == []  # never an empty card
 
 
 def test_english_term_is_kept_next_to_translation():
@@ -184,9 +184,9 @@ def test_model_failure_is_a_clean_502():
     assert (r.status_code, r.json()["code"]) == (502, "model_error")
 
 
-def test_empty_model_answer_is_a_clean_502():
+def test_empty_model_answer_is_the_didnt_catch_path():
     r = post(FakeLLM(answer(meaning="")))
-    assert (r.status_code, r.json()["code"]) == (502, "model_error")
+    assert (r.status_code, r.json()["code"]) == (422, "empty_question")
 
 
 def test_open_question_without_terms_lets_model_quote():

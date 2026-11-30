@@ -13,6 +13,7 @@ import { renderPersonaControl } from "./persona.js";
 import { loadMarks, loadPersonaId, loadPrefs, loadTheme, loadVoiceMode, saveMark, savePersonaId, savePrefs, saveTheme, saveVoiceMode } from "./store.js";
 import { bindPushToTalk } from "./voice.js";
 import { disableTts } from "./speech/say.js";
+import { renderRecs, usableItems } from "./recs.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -23,8 +24,11 @@ const el = {
   notes: $("notes-list"), stuck: $("stuck-list"), hint: $("hint-slot"), play: $("play-btn"),
   prev: $("prev-btn"), next: $("next-btn"), mic: $("mic-btn"), askForm: $("ask-form"), askInput: $("ask-input"),
   offline: $("offline-banner"), voiceMode: $("voice-mode"), themeBtn: $("theme-btn"),
-  viewAsHome: $("view-as-home"), viewAsReader: $("view-as-reader"), map: $("map-panel"),
+  viewAsHome: $("view-as-home"), viewAsReader: $("view-as-reader"), map: $("map-panel"), nextPanel: $("next-panel"),
+  findForm: $("find-form"), findInput: $("find-input"), findStatus: $("find-status"), findResults: $("find-results"),
+  find: $("find"),
 };
+let recsOn = false; // health: YouTube or web search has a key
 
 // Wispr Flow desktop app dictation: v-wispr's autosend.js sends a box's text 1.5 s after it
 // stops changing. Imported optionally so a missing file never breaks the page.
@@ -221,7 +225,7 @@ async function pickPersona(id, { fromHome }) {
   session.open(currentSample, prefs, { knowledge: buildKnowledge(currentSample), at });
 }
 
-const session = createSession({ el, bindAutoSend, setStatus, focusAsk, onMark });
+const session = createSession({ el, bindAutoSend, setStatus, focusAsk, onMark, recsEnabled: () => recsOn });
 
 // ---------- voice ----------
 async function onVoiceError(err, engineName) {
@@ -365,6 +369,48 @@ function showHome() {
 
 el.start.addEventListener("click", start);
 
+// ---------- "Or find something to learn": topic search (only the typed words are sent) ----------
+let findSeq = 0;
+async function find(q) {
+  const query = q.trim().slice(0, 80);
+  if (!query) {
+    el.findStatus.textContent = "Type a topic first.";
+    el.findInput.focus();
+    return;
+  }
+  const seq = ++findSeq;
+  el.findStatus.textContent = "";
+  renderRecs(el.findResults, { loading: true });
+  try {
+    const res = await api.search({ q: query, lang: prefs.thinkLang });
+    if (seq !== findSeq) return;
+    const items = usableItems(res.items);
+    renderRecs(el.findResults, { items }, { max: 8 });
+    el.findStatus.textContent = items.length ? `${items.length} suggestions for “${query}”` : `Nothing found for “${query}” right now. Try other words.`;
+  } catch (err) {
+    if (seq !== findSeq) return;
+    renderRecs(el.findResults, { items: [] });
+    el.findStatus.textContent = err.code === "rate_limited" ? MESSAGES.busy
+      : err.code === "invalid_request" ? "Type a topic of up to 80 characters."
+      : "Search isn't available right now. You can still read a sample or paste your own text.";
+  }
+}
+el.findForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  find(el.findInput.value);
+});
+
+/** No YouTube or web search key: say which keys are missing instead of offering a dead search box. */
+function setupFind(health) {
+  el.find.hidden = false;
+  const missing = [!health.web_search && "TAVILY_API_KEY", !health.youtube && "YOUTUBE_API_KEY"].filter(Boolean);
+  const off = missing.length === 2;
+  el.findInput.disabled = off;
+  el.findForm.querySelector("button").disabled = off;
+  el.findStatus.textContent = off ? `Key not set: ${missing.join(", ")}` : "";
+  el.find.classList.toggle("is-off", off);
+}
+
 // ---------- theme (light by default; dark only through this toggle) ----------
 function applyTheme(theme) {
   const dark = theme === "dark";
@@ -391,7 +437,25 @@ window.addEventListener("offline", updateOnline);
 const dock = document.querySelector(".dock");
 new ResizeObserver(() => {
   if (dock.offsetHeight) document.documentElement.style.setProperty("--dock-h", `${dock.offsetHeight}px`);
+  fitSide();
 }).observe(dock);
+
+// Desktop: the sticky answer column must end above the dock from wherever it starts (before the page
+// scrolls it sits lower than its sticky top), or the dock covers the card's buttons.
+const side = document.querySelector(".side");
+const SIDE_GAP = 16;
+let sideFrame = 0;
+function fitSide() {
+  if (sideFrame) return;
+  sideFrame = requestAnimationFrame(() => {
+    sideFrame = 0;
+    const top = Math.max(side.getBoundingClientRect().top, SIDE_GAP);
+    const room = window.innerHeight - (dock.offsetHeight || 0) - top - SIDE_GAP;
+    document.documentElement.style.setProperty("--side-max", `${Math.max(room, 240)}px`);
+  });
+}
+window.addEventListener("scroll", fitSide, { passive: true });
+window.addEventListener("resize", fitSide);
 
 // ---------- boot ----------
 async function boot() {
@@ -406,6 +470,8 @@ async function boot() {
   }
   // No natural voice on this server (e.g. local docker without Google credentials): browser voice only.
   if (health.tts === false) disableTts();
+  recsOn = Boolean(health.youtube || health.web_search);
+  if (health.ok) setupFind(health); // server down: the home error already says so
   el.aiBadge.textContent = health.gemini ? "Answers: Gemini" : "Key not set: GEMINI_API_KEY";
   el.aiBadge.dataset.ok = String(Boolean(health.gemini));
   if (isMock) el.aiBadge.textContent += " · mock";

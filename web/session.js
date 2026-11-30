@@ -8,6 +8,7 @@ import { isNoise, isResume, isSimpler, isSkip } from "./intents.js";
 import * as panelView from "./panel.js";
 import { createKnowledge } from "./knowledge.js";
 import { renderMap } from "./persona.js";
+import { renderRecs } from "./recs.js";
 import { applyMarks, flatten, markCurrent, markNotes, renderInlineHint, renderNotes, renderPassage, renderStuck, setActiveTerm } from "./reader.js";
 import * as say from "./speech/say.js";
 import { addNote, bumpStuck, loadAudio, loadNotes, loadStuck, saveAudio, stuckTerms, topStuckTopics } from "./store.js";
@@ -17,7 +18,7 @@ const MIN_RECHECK_SENTENCES = 3;
 const RETRY_CODES = new Set(["empty_question", "empty_said"]);
 const BUSY_CODES = new Set(["rate_limited", "daily_cap"]);
 
-export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = () => {} }) {
+export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = () => {}, recsEnabled = () => false }) {
   let s = null;
   let requestSeq = 0;
   let playGen = 0;
@@ -57,6 +58,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
     markCurrent(el.body, i, { scroll });
     if (sectionChanged) renderInlineHint(el.body, null);
     checkHint();
+    maybeShowNext();
   }
 
   // ---------- read aloud ----------
@@ -261,6 +263,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
       set({ notes });
       if (!simpler) bumpStuck(res.topic, res.english_term || res.term);
       renderSide();
+      if (el.nextPanel && !el.nextPanel.hidden) maybeShowNext(); // a new gap: refresh What's next if it's showing
     }
   }
 
@@ -294,6 +297,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
       audio: audioControls(res.speak || res.meaning),
     });
     if (!quiet && !revisit) speakLine(res.speak || res.meaning);
+    loadLearnMore(res.english_term || res.term);
   }
 
   /** A saved note opens its full card again (older notes without the answer show their summary). */
@@ -314,6 +318,64 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
   function openPinned(index) {
     const here = s.notes.filter((n) => n.sentenceIndex === index).sort((a, b) => (b.at || 0) - (a.at || 0));
     openNote(here[0]);
+  }
+
+  // ---------- suggestions: Learn more (note card), What's next (end of lesson, after a recheck) ----------
+  const learnCache = new Map();
+  let nextKey = null;
+  let nextPromise = null;
+  const NEXT_INTRO = "For the ideas you found new in this lesson.";
+  const recsLang = () => s.prefs.thinkLang || "en";
+  const isPasted = () => String(s.sample.id || "").startsWith("paste-");
+
+  async function loadLearnMore(term) {
+    const slot = el.panel.querySelector(".learn-more");
+    if (!slot || !term || !recsEnabled()) return;
+    const key = `${term.toLowerCase()}|${recsLang()}`;
+    if (!learnCache.has(key)) {
+      const p = api.learnMore({ term, lang: recsLang(), persona: s.kn.persona?.id })
+        .then((r) => r.items || [])
+        .catch(() => {
+          learnCache.delete(key); // a 429 or network blip: try again next time
+          return [];
+        });
+      learnCache.set(key, p);
+    }
+    const items = await learnCache.get(key);
+    if (slot.isConnected) renderRecs(slot, { items }, { title: "Learn more", compact: true, max: 3, headingLevel: "h3" });
+  }
+
+  /** Terms only (never question text): what they asked about, newest first, then what they marked "This is new". */
+  function nextTerms() {
+    const asked = [...s.notes].sort((a, b) => (b.at || 0) - (a.at || 0)).map((n) => n.term);
+    const hard = s.sample.sections.flatMap((sec) => sec.hard_terms || []);
+    const markedNew = hard.filter((t) => {
+      const concept = s.kn.conceptFor(t);
+      return concept && s.kn.markOf(concept) === "new";
+    });
+    return [...new Set([...asked, ...markedNew])].slice(0, 6);
+  }
+
+  /** Loads (once per reader, language and set of terms) and shows What's next at the end of the passage. */
+  async function showNext() {
+    if (!recsEnabled() || !el.nextPanel || isPasted()) return [];
+    const terms = nextTerms();
+    const key = [s.sample.id, s.kn.persona?.id || "", recsLang(), terms.join(",")].join("|");
+    if (key === nextKey) return nextPromise;
+    nextKey = key;
+    nextPromise = api.next({ sample: s.sample.id, persona: s.kn.persona?.id, terms, lang: recsLang() })
+      .then((r) => r.items || [])
+      .catch(() => []);
+    if (!el.nextPanel.dataset.key) renderRecs(el.nextPanel, { loading: true }, { title: "What's next" });
+    const items = await nextPromise;
+    if (!s || key !== nextKey) return items;
+    el.nextPanel.dataset.key = key;
+    renderRecs(el.nextPanel, { items }, { title: "What's next", intro: NEXT_INTRO });
+    return items;
+  }
+
+  function maybeShowNext() {
+    if (s.flat[s.current].sectionIndex === s.sample.sections.length - 1) showNext();
   }
 
   function explainTerm(term, index) {
@@ -440,6 +502,10 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
       if (req !== requestSeq) return;
       set({ mode: "recheck-reply" });
       panelView.showRecheckReply(el.panel, reply, { lang: vl(), contentLang: s.sample.language, onContinue: finishRecheck, audio: audioControls(reply.speak) });
+      showNext().then((items) => {
+        const slot = el.panel.querySelector(".next-inline");
+        if (slot?.isConnected) renderRecs(slot, { items }, { title: "What's next", compact: true, max: 3, headingLevel: "h3" });
+      });
       speakLine(reply.speak);
     } catch (err) {
       if (req === requestSeq) apiFailed(err, finishRecheck);
@@ -543,6 +609,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
     set({ kn: knowledge });
     applyMarks(el.body, (t) => s.kn.isGap(t));
     renderSide();
+    if (el.nextPanel && !el.nextPanel.hidden) maybeShowNext();
   }
 
   function jumpTo(index) {
@@ -565,6 +632,12 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
     el.title.textContent = sample.title;
     el.title.lang = sample.language;
     renderPassage(el.body, sample, flat, jumpTo, { onTerm: explainTerm });
+    nextKey = null;
+    if (el.nextPanel) {
+      el.nextPanel.hidden = true;
+      el.nextPanel.replaceChildren();
+      delete el.nextPanel.dataset.key;
+    }
     applyMarks(el.body, (t) => s.kn.isGap(t));
     renderSide();
     panelView.showIdle(el.panel);

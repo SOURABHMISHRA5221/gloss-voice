@@ -36,6 +36,11 @@ export function missingKeyName(error, fallback = "GEMINI_API_KEY") {
   return found ? found[0] : fallback;
 }
 
+/** Query string from an object, leaving out empty values. */
+function query(params) {
+  return new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "")).toString();
+}
+
 export const api = {
   health: () => request("/api/health"),
   samples: () => request("/api/samples"),
@@ -44,6 +49,10 @@ export const api = {
   personas: () => request("/api/personas"),
   graph: () => request("/api/graph"),
   explain: (body) => request("/api/explain", body),
+  // Suggestions: always 200 from the server (empty items when no key / cap / upstream error).
+  next: ({ sample, persona, terms, lang }) => request(`/api/next?${query({ sample, persona, terms: (terms || []).join(","), lang })}`),
+  learnMore: ({ term, lang, persona }) => request(`/api/learn-more?${query({ term, lang, persona })}`),
+  search: ({ q, lang }) => request(`/api/search?${query({ q, lang })}`),
   recheck: (body) => request("/api/recheck", body),
 };
 

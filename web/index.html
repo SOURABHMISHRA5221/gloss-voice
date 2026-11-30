@@ -74,6 +74,19 @@
           <button id="start-btn" class="btn primary big" type="button" disabled>Start reading <span aria-hidden="true">→</span></button>
           <p id="home-error" class="error-text" role="alert"></p>
         </div>
+
+        <!-- Topic search over YouTube and the web (v-core /api/search); results open in a new tab. -->
+        <section id="find" class="step find" aria-labelledby="find-heading" hidden>
+          <h2 id="find-heading" class="step-title">Or find something to learn</h2>
+          <form id="find-form" class="find-form" role="search">
+            <label for="find-input" class="sr-only">Topic to learn about</label>
+            <input id="find-input" type="search" maxlength="80" enterkeyhint="search" autocomplete="off"
+              placeholder="A topic, e.g. compound interest or photosynthesis">
+            <button type="submit" class="btn ghost">Search</button>
+          </form>
+          <p id="find-status" class="find-status" role="status"></p>
+          <div id="find-results" class="find-results rec-slot" hidden></div>
+        </section>
       </div>
     </section>
 
@@ -86,6 +99,8 @@
           <h1 id="passage-title" tabindex="-1"></h1>
           <p class="passage-help">The highlighted sentence is where you are. Tap any sentence to move there.</p>
           <div id="passage-body"></div>
+          <!-- What's next: shown from the last section on, for this reader's gaps in this lesson. -->
+          <section id="next-panel" class="next-panel rec-slot" hidden></section>
         </article>
 
         <aside class="side" aria-label="Answers and notes">

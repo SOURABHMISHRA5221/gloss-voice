@@ -140,8 +140,7 @@ export function renderInlineHint(container, hint) {
   const chip = h(
     "span",
     { class: "hint-chip" },
-    h("button", { type: "button", class: "hint-chip-yes", lang: hint.lang, onclick: hint.onYes },
-      h("span", { class: "hint-spark", "aria-hidden": "true" }, "✦"), hint.text),
+    h("button", { type: "button", class: "hint-chip-yes", lang: hint.lang, onclick: hint.onYes }, hint.text),
     h("button", { type: "button", class: "hint-chip-x", "aria-label": "Dismiss hint", onclick: hint.onDismiss }, "×"),
   );
   sentence.after(" ", chip);

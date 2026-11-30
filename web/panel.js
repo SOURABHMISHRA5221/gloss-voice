@@ -10,6 +10,9 @@ function setState(panel, state, ...children) {
   document.body.classList.toggle("sheet-open", state !== "idle");
   syncSheetInert();
   panel.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
+  // A new card (e.g. a reopened note on the phone sheet) starts at its heading. Only after the sheet
+  // class is on: before that the panel isn't a scroll container and Chrome restores the old offset.
+  panel.scrollTop = 0;
   return panel;
 }
 
@@ -229,6 +232,7 @@ export function showAnswer(panel, answer, { lang, contentLang, simpler, sayHint,
     answer.quoted_sentence
       ? h("figure", { class: "quote" }, h("figcaption", {}, "From the text"), h("blockquote", { lang: contentLang }, answer.quoted_sentence))
       : null,
+    h("section", { class: "learn-more rec-slot", hidden: true }), // filled by session (Learn more)
     actions(button(revisit ? "Back to reading" : "Got it, continue", onResume, "primary"), onSimpler ? button("Simpler", onSimpler) : null),
     h(
       "footer",
@@ -332,6 +336,7 @@ export function showRecheckReply(panel, reply, { lang, contentLang, onContinue, 
       : null,
     !caught.length && !also.length && reply.speak ? h("p", { class: "message", lang }, reply.speak) : null,
     audioBar(audio),
+    h("section", { class: "next-inline rec-slot", hidden: true }), // filled by session (What's next)
     actions(button("Continue reading", onContinue, "primary")),
   );
 }

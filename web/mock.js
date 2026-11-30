@@ -140,10 +140,55 @@ function recheck(body) {
   };
 }
 
+// Suggestions (What's next, Learn more, search). Obviously fake example.com links, marked (mock).
+function recItem(type, term, i, ready = true) {
+  const provider = type === "video" ? "youtube" : "web";
+  return {
+    type,
+    title: `${term}: ${type === "video" ? "explained in 10 minutes" : type === "podcast" ? "a podcast episode" : "a plain guide"} (mock)`,
+    url: `https://example.com/mock/${type}/${encodeURIComponent(term)}/${i}`,
+    source: provider === "youtube" ? "YouTube · Mock Channel" : "example.com",
+    duration_s: type === "article" ? null : 540 + i * 60,
+    lang: i % 2 ? "hi" : "en",
+    covers: [term],
+    readiness: ready ? { ready: true, prerequisite: null, text: "Ready for you" } : { ready: false, prerequisite: "interest rate", text: "A stretch: read up on interest rate first" },
+    provider,
+  };
+}
+
+function recs(path) {
+  const url = new URL(path, "http://mock");
+  if (url.pathname === "/api/next") {
+    const terms = (url.searchParams.get("terms") || "repo rate,inflation").split(",").filter(Boolean).slice(0, 3);
+    const top = terms[0] || "repo rate";
+    return {
+      terms,
+      items: [recItem("video", top, 0), recItem("video", top, 1, false), ...terms.map((t, i) => recItem("article", t, i + 2)), recItem("podcast", top, 9)].slice(0, 6),
+    };
+  }
+  if (url.pathname === "/api/learn-more") {
+    const term = url.searchParams.get("term") || "repo rate";
+    return { items: [recItem("video", term, 0), recItem("article", term, 1), recItem("article", term, 2)] };
+  }
+  const q = (url.searchParams.get("q") || "").trim();
+  if (!q || q.length > 80) throw new ApiError("invalid_request", "Type a topic of up to 80 characters", 422);
+  return { items: [recItem("video", q, 0), recItem("video", q, 1), recItem("article", q, 2), recItem("article", q, 3)] };
+}
+
 export async function handle(path, body, params) {
-  globalThis.__glossMockLast = { path, body }; // lets browser tests check what was sent
+  // Lets browser tests check what was sent. Suggestions (GETs that follow an answer) are kept apart
+  // so __glossMockLast still shows the explain / recheck request.
+  if (/^\/api\/(next|learn-more|search)\?/.test(path)) globalThis.__glossMockRecs = { path };
+  else globalThis.__glossMockLast = { path, body };
   await delay(params.has("slow") ? 2500 : 600);
-  if (path === "/api/health") return { ok: true, gemini: !params.has("nokey"), wispr: params.has("wispr") };
+  if (path === "/api/health") {
+    const recsOn = !params.has("norecs");
+    return { ok: true, gemini: !params.has("nokey"), wispr: params.has("wispr"), tts: false, youtube: recsOn, web_search: recsOn };
+  }
+  if (/^\/api\/(next|learn-more|search)\?/.test(path)) {
+    if (params.has("norecs")) return { items: [] };
+    return recs(path);
+  }
   if (path === "/api/samples") return SAMPLES.map(({ id, title, language, kind }) => ({ id, title, language, kind }));
   if (path === "/api/personas") return PERSONAS;
   if (path === "/api/graph") return GRAPH;

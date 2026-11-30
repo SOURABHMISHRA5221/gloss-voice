@@ -97,8 +97,8 @@ reader on a phone. Both are real captures.</sub>
 
 ## Personas and the knowledge map
 
-Gloss doesn't underline every hard word. It keeps a map of 48 finance concepts in five areas, and
-marks only the ones a reader is likely to miss. Three sample readers ship with the app, and **View
+Gloss doesn't underline every hard word. It keeps a map of 56 concepts in six areas (five in
+finance, one in plant science), and marks only the ones a reader is likely to miss. Three sample readers ship with the app, and **View
 as** switches between them:
 
 - **Asha · commerce student** (thinks in Hindi; cricket analogies) knows inflation and the RBI's
@@ -280,7 +280,7 @@ set.
 <details>
 <summary>Sample content and browser support</summary>
 
-Five passages, written for this project and free to share, in `samples/` as JSON (add your own in
+Six passages, written for this project and free to share, in `samples/` as JSON (add your own in
 the same format):
 
 - **Hindi (Hinglish-friendly) exam-prep lecture:** repo rate and inflation.
@@ -288,6 +288,8 @@ the same format):
 - **English business-news article:** mutual funds and the expense ratio.
 - **Tamil lecture:** savings, simple and compound interest.
 - **Telugu lecture:** savings, compound interest and the rule of 72.
+- **English science lesson (NCERT-style):** how plants make their food, photosynthesis, so the same
+  flow works beyond finance.
 
 Each has 3 or 4 sections with key points (used by the recheck) and hard terms (used for anchoring,
 marks, hints, and as context for the Wispr API).
@@ -369,14 +371,15 @@ Telugu 7. The landing map test runs against the real server with no key: the liv
 focus, "Knew this", and contrast, tap-target and overflow checks at 390 and 768 px (light) and 390
 and 1440 px (dark). The others run against the app's mock mode.
 
-**Knowledge graph:** `python tools/check_graph.py` prints OK: 48 concepts in 5 domains, all 55 distinct
-hard terms across the 5 samples matched to exactly one concept, no prerequisite cycles, and on every
+**Knowledge graph:** `python tools/check_graph.py` prints OK: 56 concepts in 6 domains, all 63 distinct
+hard terms across the 6 samples matched to exactly one concept, no prerequisite cycles, and on every
 sample the three personas see different gaps:
 
 | Sample | Hard terms | Asha | Ravi | Meena |
 |---|---:|---:|---:|---:|
 | English lecture: repo rate and your EMI | 11 | 5 | 4 | 8 |
 | English news: mutual funds | 19 | 15 | 3 | 19 |
+| English science: photosynthesis | 8 | 3 | 2 | 5 |
 | Hindi lecture: repo rate and inflation | 19 | 8 | 13 | 16 |
 | Tamil lecture: savings and interest | 11 | 1 | 1 | 3 |
 | Telugu lecture: savings and the rule of 72 | 10 | 3 | 2 | 4 |

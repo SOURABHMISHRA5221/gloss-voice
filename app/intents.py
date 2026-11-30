@@ -2,8 +2,8 @@
 reading", not a question. The browser checks these too (web/intents.js); this is the server's
 safety net, so such a phrase never reaches the model or comes back as an empty answer card.
 
-A real question that contains these words is still a question: anything with a question mark or
-a question word, or more than two words left once the carry-on phrases are removed.
+A real question that contains these words is still a question: anything with a question mark,
+a question word or a negation, or any word left that isn't a filler once they are removed.
 """
 
 import re
@@ -15,6 +15,7 @@ RESUME_PHRASES = (
     "done", "fine", "understood", "understand", "i understand", "i understood", "makes sense",
     "that makes sense", "alright", "all right", "cool", "great", "nice", "perfect", "clear", "yes",
     "yeah", "yep", "sure", "i see", "noted", "let's continue", "lets continue", "move on",
+    "i get it", "get it", "can we continue", "please continue", "no thanks", "no thank you",
     # Hindi, romanised and Devanagari
     "theek hai", "thik hai", "theek h", "thik h", "theek", "thik", "samajh gaya", "samajh gayi",
     "samajh gai", "samajh aa gaya", "samajh aaya", "samjh gaya", "samjh gayi", "samjha", "samjhi",
@@ -43,6 +44,7 @@ THANKS_PHRASES = (
 FILLERS = frozenset({
     "uh", "um", "umm", "hmm", "hm", "ah", "so", "and", "very", "much", "ji", "sir", "maam", "madam",
     "bhai", "yaar", "now", "then", "please", "हम्म", "जी", "ம்ம்", "andi", "అండి",
+    "it", "that", "this", "reading", "a", "lot", "you", "i", "we", "the", "one",
 })
 
 QUESTION_WORDS = frozenset({
@@ -55,12 +57,13 @@ QUESTION_WORDS = frozenset({
 
 # "I don't understand", "samajh nahi aaya", "புரியல" are the opposite of carry on.
 NEGATIONS = frozenset({
-    "not", "no", "dont", "don", "didn", "didnt", "doesn", "cannot", "can", "couldn", "nahi", "nahin",
+    "not", "dont", "don", "didn", "didnt", "doesn", "cannot", "couldn", "isn", "t", "nahi", "nahin",
     "nhi", "na", "नहीं", "नही", "ना", "illa", "illai", "இல்லை", "puriyala", "puriyale", "புரியல",
     "புரியவில்லை", "ledu", "kaledu", "లేదు", "కాలేదు", "नाही", "না", "still", "confused", "lost",
 })
 
-MAX_EXTRA_WORDS = 2
+# Nothing but fillers may be left over: "ok inflation" or "nice example" is a question.
+MAX_EXTRA_WORDS = 0
 
 
 def normalize(text: str) -> str:

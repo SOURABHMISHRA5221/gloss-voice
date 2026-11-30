@@ -12,13 +12,14 @@ RESUMES = [
     "thanks", "theek hai", "theek hai, shukriya", "samajh gaya", "samajh gayi, thank you", "chalo aage",
     "aage", "ठीक है, धन्यवाद", "समझ गया", "புரிஞ்சுது", "புரிஞ்சுது, நன்றி", "puriñjidhu", "sari thanks",
     "అర్థమైంది", "ardham ayyindi", "ardham ayyindi, dhanyavadalu", "সমঝ".replace("সমঝ", "বুঝেছি"),
-    "hmm ok, makes sense",
+    "hmm ok, makes sense", "okay, can we continue", "no thanks", "I get it", "thank you so much",
 ]
 
 QUESTIONS = [
     "ok, what is repo rate?", "okay so what is repo rate", "got it but why does inflation rise",
     "theek hai par repo rate kya hai", "thanks, now explain EMI", "I don't understand", "samajh nahi aaya",
-    "புரியல", "అర్థం కాలేదు", "samajh aaya?", "ok repo rate",
+    "புரியல", "అర్థం కాలేదు", "samajh aaya?", "ok repo rate", "ok inflation", "yes the rate", "nice example",
+    "I can't follow",
 ]
 
 
@@ -27,7 +28,7 @@ def test_carry_on_phrases_are_resume(text):
     assert is_resume(text)
 
 
-@pytest.mark.parametrize("text", QUESTIONS[:-1])
+@pytest.mark.parametrize("text", QUESTIONS)
 def test_questions_containing_those_words_stay_questions(text):
     assert not is_resume(text)
 

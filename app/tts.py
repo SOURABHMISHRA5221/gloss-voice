@@ -26,7 +26,6 @@ log = logging.getLogger("gloss.tts")
 
 API = "https://texttospeech.googleapis.com/v1"
 SCOPE = "https://www.googleapis.com/auth/cloud-platform"
-MAX_TTS_CHARS = 600
 CACHE_BYTES = 32 * 1024 * 1024
 RETRY_AFTER_FAILURE_S = 300.0
 HTTP_TIMEOUT_S = 15.0
@@ -184,7 +183,7 @@ class Speaker:
         self._down_until = self._clock() + RETRY_AFTER_FAILURE_S
 
     async def _voice_for(self, language: str) -> str:
-        if self._voices is None:
+        if not self._voices:  # an empty list is not cached: ask again next time
             try:
                 self._voices = await self._client.list_voices()  # type: ignore[union-attr]
             except Exception as exc:  # noqa: BLE001 - any failure means "fall back to the browser"
@@ -197,6 +196,8 @@ class Speaker:
 
     async def speak(self, text: str, lang: str) -> tuple[bytes, str]:
         """MP3 bytes and the voice name, or ApiError tts_unavailable."""
+        if not any(ch.isalnum() for ch in text):  # punctuation or emoji only: Google would answer 400
+            raise ApiError("nothing_to_say", "There's nothing to read aloud in that text.", 422)
         if self._client is None or self._clock() < self._down_until:
             raise unavailable()
         language = language_code(text, lang)
@@ -210,12 +211,22 @@ class Speaker:
         try:
             audio = await self._client.synthesize(text, voice, voice_language(voice, language))
         except Exception as exc:  # noqa: BLE001
-            self._mark_down("synthesize", exc)
+            # A 400 is about this one text; only auth, quota, server or network trouble turns
+            # natural voice off for everyone for a while.
+            if not is_request_error(exc):
+                self._mark_down("synthesize", exc)
+            else:
+                log.warning("tts synthesize rejected one text: %s", type(exc).__name__)
             raise unavailable() from exc
         if not audio:
             raise unavailable()
         self._cache.put(key, audio)
         return audio, voice
+
+
+def is_request_error(exc: Exception) -> bool:
+    """Google refused this particular request (400/404/413/422), not the service as a whole."""
+    return isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code in (400, 404, 413, 422)
 
 
 def voice_language(voice: str, fallback: str) -> str:

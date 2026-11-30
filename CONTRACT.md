@@ -47,6 +47,7 @@ POST /api/tts (30 Nov, v-core): natural voice for answers and read-aloud.
        Cache-Control: private, max-age=86400. Play it through an <audio> element; change speed with
        audio.playbackRate (the server always synthesises at 1x).
   errors: 422 invalid_request (empty, or over 600 chars: split by sentence first),
+       422 nothing_to_say (only punctuation or emoji: skip it, don't fall back),
        429 rate_limited (60 TTS requests/min per client IP, separate from the question limit),
        503 tts_unavailable (no Google credentials, e.g. local docker compose; TTS_DAILY_CHAR_CAP
        reached; or any Google error). The front end falls back to speechSynthesis on ANY non-200,

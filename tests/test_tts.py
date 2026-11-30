@@ -170,3 +170,50 @@ def test_settings_turn_tts_on_only_with_credentials():
     assert load_settings({"GOOGLE_APPLICATION_CREDENTIALS": "/x.json"}).tts_enabled is True
     assert load_settings({}).tts_daily_char_cap == 200_000
     assert load_settings({"TTS_DAILY_CHAR_CAP": "5000"}).tts_daily_char_cap == 5000
+
+
+# ---- one bad text never switches natural voice off for everyone (review, 30 Nov) ----
+
+def _http_error(status: int) -> Exception:
+    import httpx
+
+    request = httpx.Request("POST", "https://texttospeech.googleapis.com/v1/text:synthesize")
+    return httpx.HTTPStatusError("err", request=request, response=httpx.Response(status, request=request))
+
+
+def test_punctuation_only_text_is_422_and_never_reaches_google():
+    fake = FakeTTS()
+    client = client_with(fake)
+    resp = client.post("/api/tts", json={"text": "... !!", "lang": "en"})
+    assert (resp.status_code, resp.json()["code"]) == (422, "nothing_to_say")
+    assert fake.calls == []
+    assert client.post("/api/tts", json={"text": "fine", "lang": "en"}).status_code == 200
+
+
+def test_google_400_for_one_text_does_not_back_off():
+    class OneBad(FakeTTS):
+        async def synthesize(self, text, voice, language):
+            if text == "bad":
+                self.calls.append((text, voice, language))
+                raise _http_error(400)
+            return await super().synthesize(text, voice, language)
+
+    client = client_with(OneBad())
+    assert client.post("/api/tts", json={"text": "bad", "lang": "en"}).status_code == 503
+    assert client.post("/api/tts", json={"text": "good", "lang": "en"}).status_code == 200
+
+
+def test_google_429_backs_off():
+    fake = FakeTTS(fail=_http_error(429))
+    client = client_with(fake)
+    assert client.post("/api/tts", json={"text": "one", "lang": "en"}).status_code == 503
+    assert client.post("/api/tts", json={"text": "two", "lang": "en"}).status_code == 503
+    assert len(fake.calls) == 1
+
+
+def test_empty_voices_list_is_not_cached():
+    fake = FakeTTS(voices=[])
+    client = client_with(fake)
+    assert client.post("/api/tts", json={"text": "one", "lang": "en"}).status_code == 503
+    fake.voices = VOICES
+    assert client.post("/api/tts", json={"text": "two", "lang": "en"}).status_code == 200

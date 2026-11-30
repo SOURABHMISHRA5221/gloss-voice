@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <title>Gloss Voice: talk to your content in the language you think in</title>
-  <meta name="description" content="Stuck on &quot;repo rate&quot; halfway through a lecture? Ask out loud, the way you'd ask a friend, and Gloss explains that exact sentence in your language.">
+  <title>Gloss Voice: consume content in the language you think in</title>
+  <meta name="description" content="Gloss explains what you'd miss with examples from your world, and Gloss Voice lets you ask out loud about the exact sentence you're stuck on, in the language you think in.">
   <link rel="icon" href="/brand/gloss-mascot.svg" type="image/svg+xml">
   <link rel="preload" href="/brand/fonts/schibsted-grotesk-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/landing.css">
@@ -25,10 +25,8 @@
       </a>
       <nav class="nav" aria-label="Main">
         <a class="nav-link nav-keep" href="#how">How it works</a>
-        <a class="nav-link" href="#wispr">Wispr Flow</a>
         <a class="nav-link" href="#trust">Privacy</a>
-        <a class="nav-link nav-gh" href="https://github.com/SOURABHMISHRA5221/gloss-voice" rel="noopener"><svg class="gh-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
-        <a class="btn btn-solid btn-sm nav-cta" href="/app">Try it now</a>
+        <a class="btn btn-solid btn-sm nav-cta" href="/app">Try with a sample lecture</a>
         <button class="icon-btn" id="theme-btn" type="button" aria-pressed="false" aria-label="Dark theme">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         </button>
@@ -37,87 +35,69 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- 1. Hero -->
+    <!-- 1. Hero: the promise on the left, a real answer from the app on the right -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
-        <h1 id="hero-title" class="display">
-          <span class="line">Talk to your content,</span>
-          <span class="line"><span class="underlined">in the language you think in.</span></span>
-        </h1>
         <div class="hero-copy">
+          <h1 id="hero-title" class="display">
+            <span class="line">Consume anything.</span>
+            <span class="line">Understand all of it.</span>
+            <span class="line"><span class="underlined">In your language.</span></span>
+          </h1>
           <p class="lead">
-            Stuck on “repo rate” halfway through a lecture? Ask out loud, the way you'd ask a friend, and
-            Gloss explains that exact sentence in your language, without taking you off the page.
+            Lectures, articles, anything you read or watch. Gloss explains what you'd miss, and Gloss Voice
+            lets you ask out loud, in the language you think in.
           </p>
-          <ul class="features">
-            <li class="feature">
-              <img src="/brand/margo-idle.svg" alt="" width="22" height="25">
-              <div><p class="feature-title">Only what you'd miss.</p>
-                <p class="feature-line">Gloss marks only the terms that are new to you, and skips what you know.</p></div>
-            </li>
-            <li class="feature">
-              <img src="/brand/margo-think.svg" alt="" width="22" height="25">
-              <div><p class="feature-title">Explained in your world.</p>
-                <p class="feature-line">Cricket, software or running a home: examples come from what you know.</p></div>
-            </li>
-            <li class="feature">
-              <img src="/brand/margo-happy.svg" alt="" width="22" height="25">
-              <div><p class="feature-title">In the language you think in.</p>
-                <p class="feature-line">Answers in Hindi, Tamil, Telugu, English or a mix, with the English term kept beside.</p></div>
-            </li>
-          </ul>
-          <a class="proof" href="#miss-title">48 concepts · 3 sample readers · 5 passages · a <span class="nowrap">120-term</span> Wispr dictionary</a>
           <div class="cta-row">
-            <a class="btn btn-solid" href="/app">Try it now</a>
-            <a class="btn btn-outline" href="#how">How it works</a>
+            <a class="btn btn-solid" href="/app">Try with a sample lecture</a>
+            <a class="btn btn-outline" href="#how">How it works <span aria-hidden="true">&nbsp;↓</span></a>
           </div>
-          <ul class="chips" aria-label="Languages">
-            <li class="chip"><span class="dot" aria-hidden="true"></span>Hindi</li>
-            <li class="chip"><span class="dot" aria-hidden="true"></span>Hinglish</li>
-            <li class="chip"><span class="dot" aria-hidden="true"></span>Tamil</li>
-            <li class="chip"><span class="dot" aria-hidden="true"></span>Telugu</li>
-            <li class="chip"><span class="dot" aria-hidden="true"></span>English</li>
-          </ul>
+          <p class="fine">Voice by the Wispr Flow app · Answers by Gemini</p>
         </div>
 
-        <div class="hero-demo" role="img" aria-label="Example: a reader asks “ruko, ye kya hai?” about “repo rate” in a lecture, and Gloss's note explains it in Hinglish with a cricket analogy.">
-          <div class="demo-card" aria-hidden="true">
+        <div class="hero-demo">
+          <p class="problem">You understand the idea in Hindi. The lecture is in English. One word breaks the sentence.</p>
+          <div class="lang-row" role="group" aria-labelledby="answer-in-label">
+            <span class="lang-label" id="answer-in-label">Answer in</span>
+            <div class="lang-chips" id="lang-chips">
+              <button type="button" class="lang-chip" data-lang="hi" aria-pressed="false">Hindi</button>
+              <button type="button" class="lang-chip" data-lang="hi-Latn" aria-pressed="true">Hinglish</button>
+              <button type="button" class="lang-chip" data-lang="ta" aria-pressed="false">Tamil</button>
+              <button type="button" class="lang-chip" data-lang="te" aria-pressed="false">Telugu</button>
+              <button type="button" class="lang-chip" data-lang="en" aria-pressed="false">English</button>
+            </div>
+          </div>
+          <div class="demo-card hero-card">
             <p class="demo-source">From our English repo-rate lecture · the words are unchanged</p>
             <p class="demo-text">
               When inflation runs too high, the committee tends to raise the
               <span class="term is-active">repo rate</span>, and when growth needs support, it tends to cut it.
             </p>
-            <p class="bubble">
-              <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm6-3a6 6 0 0 1-12 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              <span>“ruko, ye kya hai?”</span>
-            </p>
+            <div class="ask-box">
+              <span class="ask-mic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm6-3a6 6 0 0 1-12 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+              <span class="ask-text"><span class="sr-only">Question: </span>“ruko, ye repo rate kya hai?”</span>
+              <span class="typed-tag">Typed by Wispr Flow</span>
+            </div>
 
-            <div class="note">
-              <img class="margo-peek" src="/brand/margo-hero-idle.svg" alt="" width="104" height="96">
+            <article class="note" aria-labelledby="note-term" aria-live="polite">
+              <img class="margo-peek" src="/brand/margo-hero-happy.svg" alt="" width="104" height="96">
               <p class="note-domain">Monetary policy</p>
-              <p class="note-term">repo rate</p>
-              <p class="note-progress"><span class="dashes"><i></i><i></i><i></i><i></i><i></i></span>New to you, so this note starts from zero</p>
-              <div class="note-bg">
+              <p class="note-term" id="note-term">repo rate</p>
+              <p class="note-progress"><span class="dashes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>New to Asha, so this note starts from zero</p>
+              <div class="note-bg" id="note-body" lang="hi-Latn">
                 <p class="note-bg-head"><span>Background</span><span class="pill-outline">Analogy · cricket</span></p>
-                <p class="part-label">What it means</p>
-                <p>Repo rate, yaani woh rate jis par RBI banks ko thode samay ke liye paisa udhaar deta hai.</p>
-                <p class="part-label">In your world <span class="gk">General knowledge · not from the text</span></p>
-                <p>Jaise auction mein base price badh jaaye toh har team ka kharcha badhta hai, waise hi repo rate
-                  badhne par banks ka udhaar mehenga hota hai, aur aapki EMI bhi.</p>
-              </div>
-              <div class="note-says">
-                <p class="note-says-head">What the speaker is saying</p>
-                <p class="note-says-body">Mehngai zyada ho toh committee repo rate badhati hai, aur growth ko sahara chahiye toh ghata deti hai.</p>
-              </div>
-              <div class="note-quote">
-                <p class="note-quote-head">From the text</p>
-                <p class="note-quote-body">When inflation runs too high, the committee tends to raise the repo rate, and when growth needs support, it tends to cut it.</p>
+                <p class="part-label">What it means <span class="tag tag-gk" data-part-tag="meaning">General knowledge</span></p>
+                <p data-part="meaning">repo rate, yaani woh rate jis par RBI banks ko short term ke liye paisa udhaar deta hai.</p>
+                <p class="part-label">Why it matters here <span class="tag tag-text" data-part-tag="why_here">From the text</span></p>
+                <p data-part="why_here">Yahan bataya gaya hai ki inflation control karne ke liye committee repo rate ko badhati hai.</p>
+                <p class="part-label">In your world <span class="tag tag-gk" data-part-tag="example">General knowledge</span></p>
+                <p data-part="example">Jaise cricket match mein captain run rate control karne ke liye bowling pace badhata ya ghataata hai.</p>
               </div>
               <div class="note-foot">
-                <span class="note-actions"><span>Knew this</span><span>This is new</span></span>
+                <span class="real-tag"><span class="dot" aria-hidden="true"></span>Real answer from the app, viewed as Asha</span>
                 <span class="note-disclaimer">Explanation — not the speaker's words</span>
               </div>
-            </div>
+            </article>
           </div>
         </div>
       </div>
@@ -126,190 +106,113 @@
     <!-- Knowledge map: filled by v-web (landing-map.js / landing-map.css) -->
     <section id="knowledge-map" aria-labelledby="map-title"></section>
 
-    <!-- 2. See it in action -->
-    <section class="section alt" aria-labelledby="action-title">
+    <!-- 2. Two layers of context -->
+    <section class="section alt" id="layers" aria-labelledby="layers-title">
       <div class="wrap">
-        <h2 id="action-title" class="heading">See it in action</h2>
-        <div class="devices">
-          <figure class="laptop">
-            <div class="laptop-screen">
-              <img src="/landing/app-laptop.jpg" width="1920" height="1200" loading="lazy"
-                   alt="Gloss Voice on a laptop, viewed as Ravi, a software engineer: the repo-rate lecture with his gap terms marked, and a note on the Monetary Policy Committee with a software analogy labelled general knowledge.">
-            </div>
-            <div class="laptop-base" aria-hidden="true"></div>
-          </figure>
-          <figure class="phone">
-            <div class="phone-screen">
-              <img src="/landing/app-phone.jpg" width="780" height="1688" loading="lazy"
-                   alt="The same lecture on a phone: View as with Ravi selected, a marked term, a hint offering a quick explanation, and the mic and question box.">
-            </div>
-          </figure>
+        <h2 id="layers-title" class="heading">Understanding is context. <span class="heading-soft">Gloss gives you both kinds.</span></h2>
+        <div class="layers">
+          <div class="layer">
+            <p class="layer-kicker">Gloss</p>
+            <h3 class="layer-title">Context from your world</h3>
+            <ul class="ticks">
+              <li>Marks only the terms you'd miss, and skips what you know.</li>
+              <li>Examples from your world: cricket, software, running a home.</li>
+              <li>Same passage, different readers: in our repo-rate lecture Asha sees 5 terms marked, Ravi 4, Meena 8. <a class="text-link" href="#knowledge-map">Try it on the map above</a>.</li>
+            </ul>
+          </div>
+          <div class="layer">
+            <p class="layer-kicker">Gloss Voice</p>
+            <h3 class="layer-title">Context in your language</h3>
+            <ul class="ticks">
+              <li>Ask out loud, the way you'd ask a friend: “ruko, ye repo rate kya hai?”</li>
+              <li>Answers in Hindi, Hinglish, Tamil, Telugu or English, with the English term kept beside it.</li>
+              <li>About the exact sentence you're on, not the internet. A note pins there so you can jump back.</li>
+            </ul>
+          </div>
         </div>
-        <div class="captions-2">
-          <p><strong>Ask the moment you're lost.</strong> Press Space and Gloss pauses the reading and opens the question box. Hold your Wispr Flow key and ask: “ruko, ye repo rate kya hai?”</p>
-          <p><strong>An answer about this sentence, not the internet.</strong> What it means, why it matters here, and one familiar example, with the English term kept beside your language and the sentence quoted.</p>
-        </div>
-        <ul class="shots">
-          <li class="shot">
-            <img src="/landing/app-choices.jpg" width="600" height="363" loading="lazy" alt="Gloss asking which term you meant, with basis points and repo rate as choices.">
-            <p><strong>Not sure which term you meant? Gloss asks.</strong> When “this” could mean two things, you get two or three choices to tap instead of a guess.</p>
-          </li>
-          <li class="shot">
-            <img src="/landing/app-notes.jpg" width="600" height="317" loading="lazy" alt="The notes panel with a note pinned to the sentence where the question was asked.">
-            <p><strong>Your notes stay where you got stuck.</strong> Every answer pins a note to its sentence. Tap it to jump back.</p>
-          </li>
-          <li class="shot">
-            <img src="/landing/app-recheck.jpg" width="600" height="446" loading="lazy" alt="The recheck at the end of a section, asking what you understood.">
-            <p><strong>Say what you understood.</strong> At the end of a section, tell Gloss in your own words. It tells you what you got and what the text also says.</p>
-          </li>
-        </ul>
+        <p class="layers-close">Same lecture. Your level, your world, your language.</p>
       </div>
     </section>
 
-    <!-- 3. What happens when you ask -->
+    <!-- 3. How it works -->
     <section class="section" id="how" aria-labelledby="how-title">
+      <div class="wrap split">
+        <div>
+          <h2 id="how-title" class="heading">How it works</h2>
+          <ol class="steps">
+            <li class="step">
+              <span class="step-num" aria-hidden="true">1</span>
+              <div>
+                <h3 class="step-title">Ask out loud in your language.</h3>
+                <p class="step-body">Wispr Flow types your words into the question box, and Gloss sends them after a short pause. On a laptop, Space pauses the reading and opens the box.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-num" aria-hidden="true">2</span>
+              <div>
+                <h3 class="step-title">Get an answer about this sentence.</h3>
+                <p class="step-body">What it means, why it matters here, and an example from your world. Anything not from the text is labelled general knowledge.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-num" aria-hidden="true">3</span>
+              <div>
+                <h3 class="step-title">Keep your place.</h3>
+                <p class="step-body">A note pins to the sentence. Tap it to jump back.</p>
+              </div>
+            </li>
+          </ol>
+          <p class="aside">Say it back in your own words at the end of a section: no score, no right or wrong, skip anytime.</p>
+        </div>
+        <figure class="screen">
+          <img src="/landing/app-laptop.jpg" width="1920" height="1200" loading="lazy"
+               alt="Gloss Voice in the browser, viewed as Ravi, a software engineer: the repo-rate lecture with his gap terms marked, a note on the Monetary Policy Committee with a software analogy labelled general knowledge, and the question box waiting for Wispr Flow at the bottom.">
+          <figcaption>The real app, viewed as Ravi: his gap terms marked, a note with a software analogy, and the question box at the bottom.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 4. Why Wispr Flow (claims cited in docs/landing-copy.md) -->
+    <section class="section alt" id="wispr" aria-labelledby="wispr-title">
+      <div class="wrap split">
+        <div>
+          <p class="layer-kicker">Why Wispr Flow</p>
+          <h2 id="wispr-title" class="heading">Voice that understands how India actually talks</h2>
+          <p class="lead">Wispr Flow made voice work for Hinglish. Gloss Voice makes that voice useful for learning: ask about the exact sentence you're stuck on, in the language you think in.</p>
+          <div class="dict">
+            <p class="dict-title">A 120-term finance dictionary for Wispr Flow</p>
+            <p class="dict-body">Repo rate, CRR, expense ratio, SIP and more, from Gloss's concept map. In Wispr Flow open <strong>Dictionary</strong>, click <strong>Import</strong> and choose the file.</p>
+            <a class="btn btn-outline btn-sm" href="/wispr-dictionary.csv" download="gloss-voice-wispr-dictionary.csv">Download the dictionary (.csv)</a>
+          </div>
+        </div>
+        <ul class="ruled">
+          <li><strong>Hinglish, as it's spoken.</strong> Choose Hinglish in Wispr Flow and it writes Hindi in Latin letters and formats English normally, so “ruko, ye repo rate kya hai?” comes out the way you said it.</li>
+          <li><strong>Ask anywhere, even whispering.</strong> Wispr says Flow “can handle speech as quiet as a whisper”: a hostel room, a library, a late night.</li>
+          <li><strong>Change your mind mid-sentence.</strong> Say “5… actually 6” and Flow keeps what you meant.</li>
+          <li><strong>100+ languages.</strong> Tamil is one setting away in Wispr Flow's language list. Telugu isn't on that list, so for Telugu Gloss uses your browser's speech recognition instead, or you can type.</li>
+          <li class="ruled-fine">Wispr Flow runs on Mac, Windows, iPhone and Android. Gloss Voice is tested in Chrome on desktop.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. Trust -->
+    <section class="section trust" id="trust" aria-labelledby="trust-title">
       <div class="wrap">
-        <h2 id="how-title" class="heading">What happens when you ask</h2>
-        <ol class="flow">
-          <li class="flow-step">
-            <span class="flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm6-3a6 6 0 0 1-12 0M12 18v3"/></svg></span>
-            <p class="flow-num">Step 1</p>
-            <h3 class="flow-title">You ask aloud.</h3>
-            <p class="flow-line">Press Space, hold your Wispr Flow key and speak. Wispr Flow types your words into the question box, and Gloss sends them 1.5 seconds after the text stops changing.</p>
-          </li>
-          <li class="flow-step">
-            <span class="flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M8.5 11h5"/></svg></span>
-            <p class="flow-num">Step 2</p>
-            <h3 class="flow-title">Gloss finds “this”.</h3>
-            <p class="flow-line">It looks at the sentence you're on and the two before it. A term you name wins; “this” or “ye” means the latest hard word there. If two terms are equally likely, you get choices instead of a guess.</p>
-          </li>
-          <li class="flow-step">
-            <span class="flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="12" cy="17" r="2"/><path d="M7.7 8.3 10.6 15.3M15.5 7.4 13 15.2M8 7h7"/></svg></span>
-            <p class="flow-num">Step 3</p>
-            <h3 class="flow-title">Your map shapes it.</h3>
-            <p class="flow-line">The answer comes in the language you chose, the example becomes an analogy from your world (cricket, software, running a household), and it can lean on concepts your map says you already know.</p>
-          </li>
-          <li class="flow-step">
-            <span class="flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></span>
-            <p class="flow-num">Step 4</p>
-            <h3 class="flow-title">Gemini writes the answer.</h3>
-            <p class="flow-line">Three short parts: what it means, why it matters here, and the analogy. The English term stays beside your language, and the whole answer is written to be heard in under 20 seconds.</p>
-          </li>
-          <li class="flow-step">
-            <span class="flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8H6a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h3v3l-2 2M19 8h-3a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h3v3l-2 2"/></svg></span>
-            <p class="flow-num">Step 5</p>
-            <h3 class="flow-title">Kept honest.</h3>
-            <p class="flow-line">The answer quotes the sentence it's about. Gloss gives Gemini its own definition from the map and asks the meaning to agree with it, and any part that isn't from the text is labelled general knowledge, part by part.</p>
-          </li>
-          <li class="flow-step">
-            <span class="flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6-5.5 6-11a6 6 0 0 0-12 0c0 5.5 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg></span>
-            <p class="flow-num">Step 6</p>
-            <h3 class="flow-title">It remembers.</h3>
-            <p class="flow-line">A note is pinned at that sentence. Tap “Knew this” or “This is new” and your map updates, and the marks in the passage change straight away.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- 4. Only what you'd miss -->
-    <section class="section alt" aria-labelledby="miss-title">
-      <div class="wrap split">
-        <div>
-          <h2 id="miss-title" class="heading">Only what you'd miss</h2>
-          <p class="lead">Gloss doesn't underline every hard word. It marks the ones you're likely to miss, so the same passage looks different for different readers.</p>
-          <p class="body">Try it with three sample readers:</p>
-          <ul class="readers">
-            <li><strong>Asha · commerce student.</strong> Knows inflation and the RBI's committee from class, but the repo rate and how it reaches a loan are new. Examples come as cricket analogies.</li>
-            <li><strong>Ravi · software engineer.</strong> Knows funds, home loans, EMIs and the repo rate itself, but not how the RBI sets it or how a change reaches his loan. Examples come from software.</li>
-            <li><strong>Meena · first-time investor.</strong> Knows deposits and EMIs from running a household; funds, home loans and policy rates are new. Examples come from home.</li>
-          </ul>
-        </div>
-        <div class="persona-demo">
-          <div class="view-as" role="group" aria-labelledby="view-as-label">
-            <span class="view-as-label" id="view-as-label">View as</span>
-            <div class="segmented" id="persona-switch">
-              <button type="button" class="seg" data-persona="asha" aria-pressed="true"><span class="seg-name">Asha</span><span class="seg-role">commerce student</span></button>
-              <button type="button" class="seg" data-persona="ravi" aria-pressed="false"><span class="seg-name">Ravi</span><span class="seg-role">software engineer</span></button>
-              <button type="button" class="seg" data-persona="meena" aria-pressed="false"><span class="seg-name">Meena</span><span class="seg-role">first-time investor</span></button>
-            </div>
-          </div>
-          <div class="demo-card">
-            <p class="demo-source">From our English repo-rate lecture<span class="sr-only"> · viewed as <span id="persona-role">Asha · commerce student</span></span></p>
-            <p class="demo-text" id="persona-text">
-              Most home loans in India are on a <span class="term">floating rate</span>, which means the interest rate can change during the life of the loan.
-              Most banks chose the <span class="term">repo rate</span> as that <span class="term">external benchmark</span> and add a fixed margin on top of it.
-              So if your bank charges the <span class="term">repo rate</span> plus 2.75%, and the <span class="term">repo rate</span> rises by 25 basis points, your loan rate rises by the same 25 basis points.
-            </p>
-            <p class="fine" id="persona-note" aria-live="polite">In these lines: 3 terms marked for Asha.</p>
-          </div>
-          <p class="body">In our English repo-rate lecture, Asha sees 5 marked terms, Ravi 4 and Meena 8.
-            Mark a note “Knew this” or “This is new”, and the marks update straight away.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Built on Wispr Flow -->
-    <section class="section" id="wispr" aria-labelledby="wispr-title">
-      <div class="wrap split">
-        <div>
-          <h2 id="wispr-title" class="heading">Built on Wispr Flow</h2>
-          <p class="lead">Gloss uses the Wispr Flow app for voice. It types what you say into Gloss's question box, so you speak the way you think.</p>
-        </div>
-        <ul class="ruled">
-          <li><strong>Hindi and Hinglish.</strong> Choose Hinglish in Wispr Flow and it writes Hindi in Latin letters and formats English normally, so “ruko, repo rate kya hai?” comes out the way you said it. Tamil and 100+ other languages are a click away in Wispr Flow's language list.</li>
-          <li><strong>Speak softly.</strong> Wispr says Flow “can handle speech as quiet as a whisper”: useful in a hostel room or a library.</li>
-          <li><strong>Change your mind mid-sentence.</strong> Say “actually” or “scratch that” and Wispr Flow's Backtrack keeps only what you meant: “the repo rate is 6, actually 5.5” comes out as “the repo rate is 5.5”.</li>
-          <li><strong>A dictionary pack for finance words.</strong> We made a list of 120 finance terms from Gloss's concept map: repo rate, CRR, expense ratio, SIP and more. <a class="text-link" href="/wispr-dictionary.csv" download="gloss-voice-wispr-dictionary.csv">Download it</a>, then in Wispr Flow open <strong>Dictionary</strong>, click <strong>Import</strong> and choose <span class="nowrap">gloss-voice-wispr-dictionary.csv</span>, or add words one at a time with <strong>Add new</strong>.</li>
+        <h2 id="trust-title" class="heading heading-sm">Privacy and trust</h2>
+        <ul class="trust-row">
+          <li><strong>The original never changes.</strong> Gloss explains beside the text, never over it.</li>
+          <li><strong>Your audio stays out.</strong> Gloss Voice never receives your audio. Voice is handled by Wispr Flow under its own policy; only the words of your question reach our server.</li>
+          <li><strong>General knowledge is labelled.</strong> If part of an answer isn't from the text, the note says so.</li>
         </ul>
       </div>
     </section>
 
-    <!-- 6. Check what you understood -->
-    <section class="section alt" aria-labelledby="recheck-title">
-      <div class="wrap split">
-        <div>
-          <h2 id="recheck-title" class="heading">Check what you understood</h2>
-          <p class="lead">At the end of each section, Gloss asks: “Want to tell me what you understood?” Say it in your own words. Gloss replies with what you got and what the text also says, quoting the passage. No score, no right or wrong, and you can always skip.</p>
-        </div>
-        <div class="demo-card recheck-card" role="img" aria-label="Example recheck: the reader's own words, what they got, and a quote of what the text also says.">
-          <div aria-hidden="true">
-            <p class="demo-source">Example · English repo-rate lecture</p>
-            <p class="recheck-said">“RBI banks ko jis rate pe paisa deta hai, mehngai zyada ho toh woh badhta hai.”</p>
-            <p class="recheck-label">You got</p>
-            <p class="recheck-point">The repo rate is the rate at which the RBI lends money to banks for short periods</p>
-            <p class="recheck-label">The text also says</p>
-            <p class="recheck-quote">“Changes are announced in basis points, where one basis point is one hundredth of a percent, so a rise of 25 basis points means the rate goes up by 0.25%.”</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. Trust -->
-    <section class="section" id="trust" aria-labelledby="trust-title">
-      <div class="wrap split">
-        <div class="side">
-          <h2 id="trust-title" class="heading">Trust</h2>
-          <img class="side-margo" src="/brand/margo-hero-happy.svg" alt="" width="104" height="96" loading="lazy">
-        </div>
-        <ul class="ruled">
-          <li><strong>The original never changes.</strong> Gloss explains beside the text; it never rewrites what you're reading.</li>
-          <li><strong>No audio stored.</strong> Gloss never records your voice. Only the words of your question reach our server.</li>
-          <li><strong>General knowledge is labelled.</strong> If part of an answer isn't in the text, Gloss says so.</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- 8. Final CTA -->
+    <!-- 6. Close -->
     <section class="section alt final" aria-labelledby="final-title">
       <div class="wrap final-row">
-        <img src="/brand/margo-happy.svg" alt="" width="96" height="108" loading="lazy">
-        <div>
-          <h2 id="final-title" class="heading">Next time you're lost, ask.</h2>
-          <div class="cta-row">
-            <a class="btn btn-solid" href="/app">Try it now</a>
-            <a class="btn btn-outline" href="https://github.com/SOURABHMISHRA5221/gloss-voice" rel="noopener"><svg class="gh-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>See the code on GitHub</a>
-          </div>
-        </div>
+        <img src="/brand/margo-happy.svg" alt="" width="80" height="90" loading="lazy">
+        <h2 id="final-title" class="heading">Next time you're lost, ask.</h2>
+        <a class="btn btn-solid" href="/app">Try with a sample lecture</a>
       </div>
     </section>
   </main>
@@ -318,8 +221,12 @@
     <div class="wrap footer-row">
       <span class="brand brand-small"><img src="/brand/margo-idle.svg" alt="" width="20" height="23"><span class="wordmark">gloss <span class="wordmark-soft">voice</span></span></span>
       <div class="footer-text">
-        <p>Gloss Voice · built for <strong>India Runs on Voice</strong>, a Scaler × Wispr Flow hackathon (Round 2 · Inclusive education) · Voice by the Wispr Flow app, answers by Gemini · <a class="text-link" href="https://github.com/SOURABHMISHRA5221/gloss-voice" rel="noopener">Source on GitHub</a></p>
-        <p>Gloss Voice is an independent project and isn't made by Scaler or Wispr Flow. Fonts: Schibsted Grotesk and Source Serif 4 (<a class="text-link" href="/brand/fonts/OFL.txt">SIL OFL</a>).</p>
+        <p>Built for India Runs on Voice, a Scaler × Wispr Flow hackathon (Round 2, Inclusive education). Gloss Voice is an independent project.</p>
+        <p class="footer-links">
+          <a class="text-link" href="https://github.com/SOURABHMISHRA5221/gloss-voice" rel="noopener"><svg class="gh-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Source on GitHub</a>
+          <span aria-hidden="true">·</span>
+          Fonts: Schibsted Grotesk and Source Serif 4 (<a class="text-link" href="/brand/fonts/OFL.txt">SIL OFL</a>)
+        </p>
       </div>
     </div>
   </footer>

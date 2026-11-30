@@ -16,7 +16,7 @@ Built for **India Runs on Voice** · a Scaler × Wispr Flow hackathon · Round 2
 <img alt="Answers: Gemini" src="https://img.shields.io/badge/Answers-Gemini-134e4a">
 <img alt="Run: docker compose up" src="https://img.shields.io/badge/Run-docker%20compose%20up-134e4a">
 <img alt="Languages: Hindi · Hinglish · Tamil · Telugu · English" src="https://img.shields.io/badge/Languages-Hindi%20%C2%B7%20Hinglish%20%C2%B7%20Tamil%20%C2%B7%20Telugu%20%C2%B7%20English-134e4a">
-<img alt="Tests: 167 + 62 + 120 passing" src="https://img.shields.io/badge/Tests-167%20%2B%2062%20%2B%20120%20passing-15803d">
+<img alt="Tests: 280 + 64 + 120 passing" src="https://img.shields.io/badge/Tests-280%20%2B%2064%20%2B%20120%20passing-15803d">
 
 [Live demo](https://gloss-voice-1039654112969.asia-south1.run.app) ·
 Demo video: coming soon ·
@@ -84,10 +84,11 @@ along and give up.
    again. Say "theek hai" or "understood, thanks" to carry on, or "aur simple" for a simpler answer.
 8. **A recheck after each section**: say what you understood, and Gloss tells you what you got and
    what the text also says. No score, no right or wrong.
-9. **What's next.** A few videos, articles and podcasts for the terms you asked about or marked
+9. **What's next.** At the end of the lesson, after the recheck: a few videos, articles and podcasts for the terms you asked about or marked
    "This is new", each labelled "Suggested from YouTube" or "Suggested from the web", and marked
    "Ready for you" or "A stretch: read up on interest rate first" from the concept map (no model
-   involved). A note's **Learn more** and a small search box use the same sources.
+   involved). A note's **Learn more** and the home screen's "Or find something to learn" search
+   box use the same sources.
 
 <table border="0">
   <tr>
@@ -341,10 +342,10 @@ instead, or just type.
 
 ## How we tested it
 
-Measured on 29 Nov 2026 at commit `23eb479`, with no keys (the model and Wispr are faked in the
+Measured on 30 Nov 2026 at commit `de48b61`, with no keys (the model and Wispr are faked in the
 automated tests).
 
-**API tests (pytest): 167 passed**, in under 2 seconds.
+**API tests (pytest): 280 passed**, in a few seconds.
 
 - `test_api.py`: routes, the `{error, code}` shape, sample loading (broken and misnamed files
   skipped, unsafe ids refused), static files and security headers.
@@ -367,9 +368,17 @@ automated tests).
 - `test_brand.py`: `/brand/` content types and caching, no directory listing, no path traversal, no
   `.env` through it.
 - `test_downloads.py`: the Wispr dictionary downloads, and that nothing else in `data/` is served.
+- `test_tts.py`: `/api/tts` against a faked Google client: voice choice (Chirp 3 HD first), the
+  cache, the daily character cap, the rate limit and the 503 fallback.
+- `test_round3.py`: "understood, thanks", "theek hai, shukriya" and similar resume in every language
+  while real questions containing those words still get answered; no answer card with an empty body;
+  clicked terms get a full note.
+- `test_recs.py`: What's next, Learn more and Search against faked YouTube and Tavily: caps, the
+  24-hour cache, readiness from the graph, and that only term labels and typed words are sent.
+- `test_files_readable.py`: every served file is readable by the app's non-root user.
 
-**Front-end logic (node --test): 62 passed.** `tests/js` (48): auto-send after 1.5 s, the Wispr
-message protocol and audio encoding, the audio worklet. `tests/web` (14): resume, simpler and skip
+**Front-end logic (node --test): 64 passed.** `tests/js` (48): auto-send after 1.5 s, the Wispr
+message protocol and audio encoding, the audio worklet. `tests/web` (16): resume, simpler and skip
 words (Hindi, Tamil, Telugu, English), questions not mistaken for commands, the default voice mode,
 language codes, general-knowledge labels per part, Telugu voice detection, paste parsing and hints.
 
@@ -409,9 +418,9 @@ to 0 and small tap targets from 70 to 0.
 **Reproduce it:**
 
 ```bash
-docker compose run --rm app pytest            # 167 API tests (or: pip install -r requirements-dev.txt && pytest)
+docker compose run --rm app pytest            # 280 API tests (or: pip install -r requirements-dev.txt && pytest)
 node --test tests/js/*.test.mjs               # 48 (Node 22+, on the host)
-node --test tests/web/*.test.mjs              # 14
+node --test tests/web/*.test.mjs              # 16
 python tools/check_graph.py                   # graph and personas against the samples
 # Browser tests need Playwright and Google Chrome on the host, and the app on :8000:
 python tests/web/e2e_landing_map.py

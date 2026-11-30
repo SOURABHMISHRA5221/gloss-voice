@@ -55,6 +55,35 @@ Sentence = Annotated[str, Field(max_length=MAX_SENTENCE)]
 Term = Annotated[str, Field(max_length=MAX_TERM)]
 
 
+def _tail(limit: int):
+    """Dictation into a box that wasn't cleared runs on ("what is repo rate ... and EMI ..."). The
+    latest words are the question, so over-long text keeps its end (from a word boundary) instead of
+    failing the request (a 422 the reader saw as "no answer")."""
+
+    def keep(value: Any) -> Any:
+        if not isinstance(value, str):
+            return value
+        text = value.strip()
+        if len(text) <= limit:
+            return text
+        cut = text[-limit:]
+        space = cut.find(" ")
+        return cut[space + 1 :] if 0 <= space < limit // 4 else cut
+
+    return BeforeValidator(keep)
+
+
+def _first(limit: int):
+    """Extra list items (hard terms, stuck topics) are dropped, not rejected; over-long ones too."""
+
+    def keep(value: Any) -> Any:
+        if not isinstance(value, list):
+            return value
+        return [v for v in value if not isinstance(v, str) or len(v.strip()) <= MAX_TERM][:limit]
+
+    return BeforeValidator(keep)
+
+
 def _keep_latest(value: Any) -> Any:
     """Context is oldest first, so extra sentences are cut from the front instead of failing."""
     return value[-MAX_CONTEXT:] if isinstance(value, list) else value
@@ -65,12 +94,12 @@ class _In(BaseModel):
 
 
 class ExplainRequest(_In):
-    question: str = Field(default="", max_length=MAX_QUESTION)
+    question: Annotated[str, _tail(MAX_QUESTION)] = Field(default="", max_length=MAX_QUESTION)
     question_lang: QuestionLang = "auto"
     explain_lang: ExplainLang = "en"
     context: Annotated[list[Sentence], BeforeValidator(_keep_latest)] = Field(min_length=1, max_length=MAX_CONTEXT)
-    hard_terms: list[Term] = Field(default_factory=list, max_length=40)
-    stuck_topics: list[Term] = Field(default_factory=list, max_length=30)
+    hard_terms: Annotated[list[Term], _first(40)] = Field(default_factory=list, max_length=40)
+    stuck_topics: Annotated[list[Term], _first(30)] = Field(default_factory=list, max_length=30)
     simpler: bool = False
     persona: str | None = Field(default=None, max_length=64)
     # A term note: the reader clicked this underlined term. "question" may then be empty.
@@ -95,7 +124,7 @@ class ExplainResponse(BaseModel):
 
 
 class RecheckRequest(_In):
-    said: str = Field(max_length=MAX_SAID)
+    said: Annotated[str, _tail(MAX_SAID)] = Field(max_length=MAX_SAID)
     lang: QuestionLang = "auto"
     explain_lang: ExplainLang = "en"
     key_points: list[Annotated[str, Field(max_length=MAX_KEY_POINT)]] = Field(min_length=1, max_length=5)

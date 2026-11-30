@@ -137,3 +137,27 @@ def test_science_lesson_is_served_and_personas_see_different_gaps():
         gaps[who] = frozenset(t for sec in out["sections"] for t in sec["gaps"])
     assert len(set(gaps.values())) == 3
     assert "stomata" in gaps["asha"] and "starch" not in gaps["meena"]
+
+
+# ---- "Wispr Flow sometimes gives no answer": run-on dictation is trimmed, not rejected ----
+
+def test_run_on_dictation_keeps_the_latest_words_instead_of_failing():
+    llm = FakeLLM(answer())
+    long_question = "so basically " * 80 + "repo rate kya hai"
+    r = post(llm, question=long_question)
+    assert r.status_code == 200
+    _, prompt, _ = llm.calls[0]
+    assert "repo rate kya hai" in prompt
+
+
+def test_too_many_hard_terms_are_dropped_not_rejected():
+    llm = FakeLLM(answer())
+    r = post(llm, hard_terms=["repo rate"] + [f"term {i}" for i in range(60)] + ["x" * 200])
+    assert r.status_code == 200
+
+
+def test_long_recheck_keeps_its_end():
+    from app.models import MAX_SAID, RecheckRequest
+
+    req = RecheckRequest(said="word " * 1000 + "the end", key_points=["a"], section_text="b")
+    assert len(req.said) <= MAX_SAID and req.said.endswith("the end")

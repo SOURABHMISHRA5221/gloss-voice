@@ -10,6 +10,7 @@ DEFAULT_WISPR_API_BASE = "https://platform-api.wisprflow.ai/api/v1/dash"
 DEFAULT_WISPR_TOKEN_SECONDS = 300
 DEFAULT_GEMINI_DAILY_CAP = 2000
 DEFAULT_RATE_LIMIT_PER_MINUTE = 20
+DEFAULT_TTS_DAILY_CHAR_CAP = 200_000
 DEFAULT_PORT = 8000
 
 
@@ -24,6 +25,10 @@ class Settings:
     rate_limit_per_minute: int = DEFAULT_RATE_LIMIT_PER_MINUTE
     # True on Cloud Run (it sets K_SERVICE): the client IP is then read from X-Forwarded-For.
     trust_forwarded_for: bool = False
+    tts_daily_char_cap: int = DEFAULT_TTS_DAILY_CHAR_CAP
+    # Natural voice (Google Cloud TTS) needs Application Default Credentials: on Cloud Run (K_SERVICE)
+    # or with GOOGLE_APPLICATION_CREDENTIALS. Elsewhere /api/tts answers 503 and browsers fall back.
+    tts_enabled: bool = False
 
     @property
     def has_gemini(self) -> bool:
@@ -70,4 +75,6 @@ def load_settings(env: Mapping[str, str] = os.environ) -> Settings:
         gemini_daily_cap=_int(env.get("GEMINI_DAILY_CAP"), DEFAULT_GEMINI_DAILY_CAP, 1, 1_000_000),
         rate_limit_per_minute=_int(env.get("RATE_LIMIT_PER_MINUTE"), DEFAULT_RATE_LIMIT_PER_MINUTE, 1, 1000),
         trust_forwarded_for=bool(env.get("K_SERVICE")),
+        tts_daily_char_cap=_int(env.get("TTS_DAILY_CHAR_CAP"), DEFAULT_TTS_DAILY_CHAR_CAP, 1, 100_000_000),
+        tts_enabled=bool(env.get("K_SERVICE") or _clean(env.get("GOOGLE_APPLICATION_CREDENTIALS"))),
     )

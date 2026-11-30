@@ -7,12 +7,12 @@ EXPLAIN = {"question": "repo rate kya hai", "context": ["इस बार commit
 
 
 def test_health_with_no_keys(no_key_client):
-    assert no_key_client.get("/api/health").json() == {"ok": True, "gemini": False, "wispr": False}
+    assert no_key_client.get("/api/health").json() == {"ok": True, "gemini": False, "wispr": False, "tts": False}
 
 
 def test_health_reports_keys():
     client = make_client(FakeLLM(), Settings(gemini_api_key="k", wispr_api_key="w"))
-    assert client.get("/api/health").json() == {"ok": True, "gemini": True, "wispr": True}
+    assert client.get("/api/health").json() == {"ok": True, "gemini": True, "wispr": True, "tts": False}
 
 
 def test_placeholder_keys_from_env_example_count_as_unset(monkeypatch):
@@ -63,7 +63,8 @@ def test_unknown_api_route_and_wrong_method_use_error_shape(no_key_client):
 
 def test_validation_error_never_echoes_input(no_key_client):
     secret_words = "mera naam xyz hai " * 60
-    r = no_key_client.post("/api/explain", json={**EXPLAIN, "question": secret_words})
+    # Long questions are trimmed, not rejected (round 3); an over-long content sentence still fails.
+    r = no_key_client.post("/api/explain", json={**EXPLAIN, "context": [secret_words]})
     assert r.status_code == 422
     assert r.json()["code"] == "invalid_request"
     assert "xyz" not in r.text

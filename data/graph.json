@@ -4,7 +4,8 @@
     {"id": "monetary-policy", "label": "Monetary policy"},
     {"id": "banking-loans", "label": "Banking and loans"},
     {"id": "saving", "label": "Saving and deposits"},
-    {"id": "investing", "label": "Investing"}
+    {"id": "investing", "label": "Investing"},
+    {"id": "plant-science", "label": "Science: how plants make food"}
   ],
   "concepts": [
     {"id": "inflation", "label": "inflation", "domain": "economy",
@@ -154,6 +155,30 @@
      "prerequisites": ["mutual-fund", "fund-manager"], "aliases": ["actively managed funds", "active fund"]},
     {"id": "sebi", "label": "SEBI", "domain": "investing",
      "definition": "Securities and Exchange Board of India: the regulator for stock markets and mutual funds, which also caps how much funds can charge.",
-     "prerequisites": [], "aliases": ["Securities and Exchange Board of India"]}
+     "prerequisites": [], "aliases": ["Securities and Exchange Board of India"]},
+    {"id": "photosynthesis", "label": "photosynthesis", "domain": "plant-science",
+     "definition": "The process by which green plants make their own food from carbon dioxide and water, using the energy of sunlight. Oxygen is given out.",
+     "prerequisites": ["chlorophyll", "carbon-dioxide", "stomata"], "aliases": ["प्रकाश संश्लेषण", "ஒளிச்சேர்க்கை", "కిరణజన్య సంయోగక్రియ"]},
+    {"id": "autotroph", "label": "autotroph", "domain": "plant-science",
+     "definition": "A living thing that makes its own food, like a green plant. Animals, which eat plants or other animals, are not autotrophs.",
+     "prerequisites": ["photosynthesis"], "aliases": ["autotrophs", "स्वपोषी"]},
+    {"id": "chlorophyll", "label": "chlorophyll", "domain": "plant-science",
+     "definition": "The green pigment in leaves that traps the energy of sunlight for photosynthesis. It is why leaves look green.",
+     "prerequisites": [], "aliases": ["पर्णहरित", "क्लोरोफिल"]},
+    {"id": "chloroplast", "label": "chloroplast", "domain": "plant-science",
+     "definition": "A tiny green part inside a leaf cell where photosynthesis happens. It holds the chlorophyll.",
+     "prerequisites": ["chlorophyll"], "aliases": ["chloroplasts"]},
+    {"id": "stomata", "label": "stomata", "domain": "plant-science",
+     "definition": "Very small pores, mostly on the underside of a leaf, that open and close to let carbon dioxide in and oxygen and water vapour out.",
+     "prerequisites": [], "aliases": ["stoma", "रंध्र"]},
+    {"id": "carbon-dioxide", "label": "carbon dioxide", "domain": "plant-science",
+     "definition": "A gas in the air that we breathe out. Plants take it in through their leaves and use it to make food.",
+     "prerequisites": [], "aliases": ["CO2", "कार्बन डाइऑक्साइड"]},
+    {"id": "glucose", "label": "glucose", "domain": "plant-science",
+     "definition": "A simple sugar that plants make during photosynthesis. Living things break it down to get energy.",
+     "prerequisites": ["photosynthesis"], "aliases": ["ग्लूकोज़"]},
+    {"id": "starch", "label": "starch", "domain": "plant-science",
+     "definition": "The form in which plants store extra glucose, found in potatoes, rice and wheat. Iodine turns it blue-black.",
+     "prerequisites": ["glucose"], "aliases": ["मंड", "स्टार्च"]}
   ]
 }

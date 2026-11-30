@@ -85,6 +85,20 @@
             "index-fund",
             "actively-managed-fund"
           ]
+        },
+        "plant-science": {
+          "known": [
+            "photosynthesis",
+            "chlorophyll",
+            "carbon-dioxide",
+            "glucose",
+            "starch"
+          ],
+          "unknown": [
+            "autotroph",
+            "chloroplast",
+            "stomata"
+          ]
         }
       }
     },
@@ -173,6 +187,20 @@
             "distributor",
             "commission"
           ]
+        },
+        "plant-science": {
+          "known": [
+            "photosynthesis",
+            "chlorophyll",
+            "chloroplast",
+            "carbon-dioxide",
+            "glucose",
+            "starch"
+          ],
+          "unknown": [
+            "autotroph",
+            "stomata"
+          ]
         }
       }
     },
@@ -259,6 +287,20 @@
             "index-fund",
             "actively-managed-fund",
             "sebi"
+          ]
+        },
+        "plant-science": {
+          "known": [
+            "carbon-dioxide",
+            "glucose",
+            "starch"
+          ],
+          "unknown": [
+            "photosynthesis",
+            "autotroph",
+            "chlorophyll",
+            "chloroplast",
+            "stomata"
           ]
         }
       }

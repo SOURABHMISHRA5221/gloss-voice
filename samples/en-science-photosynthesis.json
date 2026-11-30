@@ -1,0 +1,56 @@
+{
+  "id": "en-science-photosynthesis",
+  "title": "How plants make their food: photosynthesis",
+  "language": "en",
+  "kind": "lecture",
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Plants make their own food",
+      "sentences": [
+        {"id": "s1-1", "text": "Every living thing needs food for energy, but plants do not have to look for it."},
+        {"id": "s1-2", "text": "Green plants make their own food from water, air and sunlight, so they are called autotrophs."},
+        {"id": "s1-3", "text": "The process by which plants make food using sunlight is called photosynthesis."},
+        {"id": "s1-4", "text": "A green pigment called chlorophyll traps the energy of sunlight, which is why leaves look green."}
+      ],
+      "key_points": [
+        "Green plants make their own food, so they are called autotrophs",
+        "Photosynthesis is the process by which plants make food using sunlight",
+        "Chlorophyll is the green pigment that traps the energy of sunlight"
+      ],
+      "hard_terms": ["autotrophs", "photosynthesis", "chlorophyll"]
+    },
+    {
+      "id": "s2",
+      "heading": "The leaf is the plant's kitchen",
+      "sentences": [
+        {"id": "s2-1", "text": "Most photosynthesis happens in the leaves, inside tiny green parts of the cells called chloroplasts."},
+        {"id": "s2-2", "text": "The underside of a leaf has very small pores called stomata, which open and close."},
+        {"id": "s2-3", "text": "Through the stomata the leaf takes in carbon dioxide from the air and lets out oxygen and water vapour."},
+        {"id": "s2-4", "text": "Water and minerals reach the leaf from the soil, carried up through the roots and the stem."}
+      ],
+      "key_points": [
+        "Photosynthesis happens mostly in leaves, inside chloroplasts",
+        "Stomata are tiny pores on the leaf that take in carbon dioxide and let out oxygen",
+        "Water and minerals come up from the soil through the roots and stem"
+      ],
+      "hard_terms": ["chloroplasts", "stomata", "carbon dioxide"]
+    },
+    {
+      "id": "s3",
+      "heading": "What the plant does with the food",
+      "sentences": [
+        {"id": "s3-1", "text": "With the sun's energy, the plant joins carbon dioxide and water to make a simple sugar called glucose."},
+        {"id": "s3-2", "text": "Oxygen is given out as a by-product, and this is the oxygen that animals and people breathe."},
+        {"id": "s3-3", "text": "The plant stores extra glucose as starch, which is why potatoes and rice are rich in starch."},
+        {"id": "s3-4", "text": "You can test a leaf for starch with a few drops of iodine: the leaf turns blue-black where starch is present."}
+      ],
+      "key_points": [
+        "The plant joins carbon dioxide and water to make glucose, using the sun's energy",
+        "Oxygen is given out as a by-product of photosynthesis",
+        "Extra glucose is stored as starch, which iodine turns blue-black"
+      ],
+      "hard_terms": ["glucose", "starch"]
+    }
+  ]
+}

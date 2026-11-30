@@ -121,3 +121,19 @@ def test_term_note_uses_the_persona_frame_and_returns_the_gloss_shape():
         assert key in out
     system, prompt, _ = llm.calls[0]
     assert "cricket" in prompt
+
+
+# ---- the non-finance sample ----
+
+def test_science_lesson_is_served_and_personas_see_different_gaps():
+    from app.main import DATA_DIR, SAMPLES_DIR
+
+    client = make_client(samples_dir=SAMPLES_DIR, data_dir=DATA_DIR)
+    assert "en-science-photosynthesis" in [s["id"] for s in client.get("/api/samples").json()]
+    gaps = {}
+    for who in ("asha", "ravi", "meena"):
+        out = client.get(f"/api/samples/en-science-photosynthesis?persona={who}").json()
+        assert len(out["sections"]) == 3
+        gaps[who] = frozenset(t for sec in out["sections"] for t in sec["gaps"])
+    assert len(set(gaps.values())) == 3
+    assert "stomata" in gaps["asha"] and "starch" not in gaps["meena"]

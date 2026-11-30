@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="/landing-map.css">
   <script src="/theme-init.js"></script>
   <script type="module" src="/landing.js"></script>
+  <!-- Without scripts the hero demo is a static, complete note (no loop, no controls) -->
+  <noscript><style>.hero-card.is-looping [data-show] { opacity: 1; transform: none; } .loop-bar { display: none; }</style></noscript>
   <script type="module" src="/landing-map.js"></script>
 </head>
 <body>
@@ -67,8 +69,8 @@
               <button type="button" class="lang-chip" data-lang="en" aria-pressed="false">English</button>
             </div>
           </div>
-          <!-- Looping demo controls: shown by landing.js only when motion is allowed -->
-          <div class="loop-bar" id="loop-bar" hidden>
+          <!-- Looping demo controls: hidden under reduced motion (CSS) and without scripts (noscript) -->
+          <div class="loop-bar" id="loop-bar">
             <button type="button" class="loop-btn" id="loop-btn" aria-controls="hero-card">
               <svg class="icon-pause" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
               <svg class="icon-play" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 5l12 7-12 7Z" fill="currentColor"/></svg>
@@ -77,7 +79,7 @@
             <p class="loop-caption" id="loop-caption"><span class="loop-step" id="loop-step">1/5</span> <span id="loop-text">Asha asks out loud in Wispr Flow.</span></p>
           </div>
           <p class="sr-only" id="lang-status" aria-live="polite"></p>
-          <div class="demo-card hero-card" id="hero-card">
+          <div class="demo-card hero-card is-looping" id="hero-card">
             <p class="demo-source">From our English repo-rate lecture · the words are unchanged</p>
             <p class="demo-text">
               When inflation runs too high, the committee tends to raise the
@@ -94,8 +96,8 @@
               <p class="note-domain" data-show="2">Monetary policy</p>
               <p class="note-term" id="note-term" data-show="2">repo rate</p>
               <p class="note-progress" data-show="2"><span class="dashes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>New to Asha, so this note starts from zero</p>
-              <div class="note-bg" id="note-body" lang="hi-Latn">
-                <p class="note-bg-head" data-show="2"><span>Background</span><span class="pill-outline">Analogy · cricket</span></p>
+              <div class="note-bg" id="note-body" lang="hi-Latn" data-show="2">
+                <p class="note-bg-head"><span>Background</span><span class="pill-outline">Analogy · cricket</span></p>
                 <p class="part-label" data-show="3">What it means <span class="tag tag-gk" data-part-tag="meaning">General knowledge</span></p>
                 <p data-part="meaning" data-show="3">repo rate, yaani woh rate jis par RBI banks ko short term ke liye paisa udhaar deta hai.</p>
                 <p class="part-label" data-show="4">Why it matters here <span class="tag tag-text" data-part-tag="why_here">From the text</span></p>

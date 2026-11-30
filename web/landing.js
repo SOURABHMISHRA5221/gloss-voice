@@ -66,7 +66,7 @@ export function renderAnswer(body, answer, lang) {
 
 // Step n reveals every [data-show] <= n. Step 0 is the empty card; 5 is the full note, then a hold.
 const LOOP_STEPS = [
-  { ms: 700, caption: "Asha asks out loud; Wispr Flow types it into the question box.", margo: "idle" },
+  { ms: 500, caption: "Asha asks out loud; Wispr Flow types it into the question box.", margo: "idle" },
   { ms: 1800, caption: "Asha asks out loud; Wispr Flow types it into the question box.", margo: "idle" },
   { ms: 1400, caption: "Gloss finds the term in the sentence she's on.", margo: "think" },
   { ms: 2200, caption: "What it means, in the language she chose.", margo: "think" },
@@ -150,10 +150,9 @@ function initLoop() {
   applyMotionPreference();
 
   return {
-    /** A chip was chosen: show that answer in full straight away, then carry on looping. */
+    /** A chip was chosen: pause on that answer, in full, so the reader can take it in. */
     showAnswerNow() {
-      setStep(FULL_STEP);
-      schedule();
+      if (card.classList.contains("is-looping")) setPaused(true);
     },
   };
 }

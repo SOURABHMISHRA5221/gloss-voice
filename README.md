@@ -23,10 +23,10 @@ Demo video: coming soon ·
 [Deck](docs/deck.md) ·
 [Quick start](#quick-start)
 
-<img src="web/landing/app-laptop.jpg" alt="The Gloss Voice reader: the English repo-rate lecture viewed as Ravi, with Monetary Policy Committee and basis points underlined, and a note card explaining the committee with a software analogy" width="900">
+<img src="docs/images/app-note.png" alt="The Gloss Voice reader: the English repo-rate lecture viewed as Asha, with repo rate underlined, and a note card for repo rate in Hindi with a cricket analogy, labelled general knowledge, and Listen and speed controls" width="900">
 
-<sub>A real capture of the app with a real Gemini answer: Ravi asked about the Monetary Policy
-Committee, and the note explains it with a software analogy.</sub>
+<sub>A real capture of the live app with a real Gemini answer: Asha clicked the underlined "repo
+rate", and the note explains it in Hindi with a cricket analogy, the English term kept.</sub>
 
 </div>
 
@@ -92,13 +92,13 @@ along and give up.
 
 <table border="0">
   <tr>
-    <td valign="top"><img src="docs/images/landing-hero.png" alt="The Gloss Voice landing page: the headline 'Talk to your content, in the language you think in.' beside a sample note card for repo rate with a cricket analogy" width="620"></td>
-    <td valign="top"><img src="web/landing/app-phone.jpg" alt="The Gloss Voice reader on a phone, with the passage and the ask bar at the bottom" width="220"></td>
+    <td valign="top"><img src="docs/images/landing-hero.png" alt="The Gloss Voice landing page: the headline 'Consume anything. Understand all of it. In your language.' beside a real Hinglish answer card for repo rate with a cricket analogy and a 'Typed by Wispr Flow' tag on the question" width="620"></td>
+    <td valign="top"><img src="docs/images/app-phone.png" alt="The Gloss Voice reader on a phone: the repo rate note card in Hindi with a cricket analogy, above the ask bar" width="220"></td>
   </tr>
 </table>
 
 <sub>Left: the landing page at <code>/</code> (the app itself is at <code>/app</code>). Right: the
-reader on a phone. Both are real captures.</sub>
+same note on a phone. Both are real captures of the live app, 30 Nov.</sub>
 
 ## Personas and the knowledge map
 
@@ -113,16 +113,17 @@ as** switches between them:
 - **Meena · first-time investor** (Tamil; running-a-household analogies) knows deposits and EMIs
   but is new to funds, home loans and policy rates.
 
-<img src="docs/images/personas.png" alt="The first section of the English repo-rate lecture three times: for Asha only repo rate is underlined; for Ravi Monetary Policy Committee and basis points; for Meena all three" width="760">
+<img src="docs/images/personas.png" alt="The first section of the English repo-rate lecture three times: for Asha only repo rate is underlined; for Ravi Monetary Policy Committee and basis points; for Meena all three. Each shows a small inline hint chip in the reader's language" width="620">
 
-<sub>The same section of the English lecture as Asha (1 marked term), Ravi (2) and Meena (3).
+<sub>The same section of the English lecture, top to bottom, as Asha (1 marked term), Ravi (2) and
+Meena (3), each with a small hint chip in their own language.
 Across the whole lecture: Asha 5, Ravi 4, Meena 8.</sub>
 
 Each note has **Knew this** / **This is new**. The choice is saved per persona in your browser, and
 the marks and the map update at once. Asking a question pins a note; only these two buttons move
 the map.
 
-<img src="docs/images/knowledge-map.png" alt="The knowledge map section of the landing page: concept dots grouped into five areas, filled for known and hollow for new, with a View as control and a sample line marked for Asha" width="900">
+<img src="docs/images/knowledge-map.png" alt="The knowledge map section of the landing page: concept dots grouped into six areas, filled for known and hollow for new, with a View as control and a sample line marked for Asha" width="900">
 
 <sub>The knowledge map on the landing page: filled dots are known, hollow dots are new to the
 chosen reader.</sub>

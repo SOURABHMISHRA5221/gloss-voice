@@ -44,6 +44,16 @@ def base_lang(lang: str) -> str:
     return code if code in LANG_NAMES or code == "en" else "en"
 
 
+def fit_videos(hits: list[Hit], lang: str) -> list[Hit]:
+    """relevanceLanguage is only a hint (live 30 Nov: a Malayalam video for an English reader, a
+    Hindi one for a Tamil reader). Keep a video only if its detected language is the reader's or
+    English, the reader's first; drop unknown-language videos. Other results pass unchanged."""
+    allowed = {lang, "en"}
+    videos = [h for h in hits if h["type"] == "video" and h.get("lang") in allowed]
+    videos.sort(key=lambda h: h.get("lang") != lang)  # stable: the reader's language first
+    return videos + [h for h in hits if h["type"] != "video"]
+
+
 def video_query(label: str) -> str:
     return f"{label} explained"
 
@@ -209,10 +219,13 @@ class Recommender:
         return {**hit, "covers": covers, "readiness": self.readiness(target, persona)}
 
     # ---- routes ----
+    async def _find(self, source: Source, query: str, lang: str, spend: Spend, *, typed: bool = False) -> list[Hit]:
+        return fit_videos(await source.find(query, lang, spend, typed=typed), lang)
+
     async def _articles(self, label: str, lang: str, spend: Spend) -> list[Hit]:
-        hits = await self.web.find(article_query(label, lang), lang, spend)
+        hits = await self._find(self.web, article_query(label, lang), lang, spend)
         if lang != "en" and not any(h["type"] == "article" for h in hits):  # English only when nothing came back
-            hits = hits + await self.web.find(article_query(label, "en"), "en", spend)
+            hits = hits + await self._find(self.web, article_query(label, "en"), "en", spend)
         return [h for h in hits if h["type"] == "article"]
 
     async def next(self, sample: dict[str, Any], persona: Persona | None, asked: list[str], lang: str) -> tuple[list[dict], list[str], Spend]:
@@ -222,8 +235,8 @@ class Recommender:
             return [], [], spend
         top = targets[0]
         videos, podcasts, *articles = await asyncio.gather(
-            self.youtube.find(video_query(top.label), lang, spend),
-            self.web.find(podcast_query(top.label), lang, spend),
+            self._find(self.youtube, video_query(top.label), lang, spend),
+            self._find(self.web, podcast_query(top.label), lang, spend),
             *(self._articles(t.label, lang, spend) for t in targets),
         )
         seen: set[str] = set()
@@ -260,7 +273,7 @@ class Recommender:
         if target is None:
             return [], spend
         videos, articles = await asyncio.gather(
-            self.youtube.find(video_query(target.label), lang, spend), self._articles(target.label, lang, spend)
+            self._find(self.youtube, video_query(target.label), lang, spend), self._articles(target.label, lang, spend)
         )
         hits = [h for h in videos if h["type"] == "video"][:1] + articles[:2]
         return [self.item(h, target, persona, [target]) for h in hits], spend
@@ -269,7 +282,7 @@ class Recommender:
         lang, spend = base_lang(lang), Spend()
         topic = " ".join(query.split())
         videos, web = await asyncio.gather(
-            self.youtube.find(topic, lang, spend, typed=True), self.web.find(topic, lang, spend, typed=True)
+            self._find(self.youtube, topic, lang, spend, typed=True), self._find(self.web, topic, lang, spend, typed=True)
         )
         hits = [h for h in videos if h["type"] == "video"][:3] + web[:5]
         return [self.item(h, None, None, []) for h in hits], spend

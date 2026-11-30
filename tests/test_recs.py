@@ -237,6 +237,8 @@ def transport(monkeypatch):
         return httpx.Response(200, json={"results": [
             {"title": "रेपो रेट क्या है", "url": "https://www.example.in/repo"},
             {"title": "Money talk", "url": "https://open.spotify.com/episode/xyz"},
+            {"title": "Repo rate explained in Malayalam", "url": "https://www.youtube.com/watch?v=T0rtnOtiBAM"},
+            {"title": "Repo rate short", "url": "https://youtu.be/abcDEF12345"},
             {"title": "bad", "url": "javascript:alert(1)"}]})
 
     monkeypatch.setattr(search_clients.httpx, "AsyncClient",
@@ -259,7 +261,9 @@ async def test_youtube_client_parses_and_keeps_the_key_out_of_urls(transport):
 @pytest.mark.anyio
 async def test_tavily_client_parses_types_language_and_drops_unsafe_urls(transport):
     hits = await TavilyClient("TV-KEY").search("repo rate explained in Hindi", "hi")
-    assert [(h["type"], h["lang"], h["source"]) for h in hits] == [("article", "hi", "example.in"), ("podcast", "en", "open.spotify.com")]
+    assert [(h["type"], h["lang"], h["source"]) for h in hits] == [
+        ("article", "hi", "example.in"), ("podcast", "en", "open.spotify.com"),
+        ("video", "ml", "YouTube"), ("video", "en", "YouTube")]
     assert transport[0].headers["authorization"] == "Bearer TV-KEY" and "TV-KEY" not in str(transport[0].url)
 
 
@@ -304,3 +308,61 @@ def test_prewarm_counts_searches_and_stops_at_the_budget(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "fresh searches spent: YouTube 3" in out
     assert calls.count("/api/next") == 2 and calls.count("/api/learn-more") == 1
+
+
+# ---- live bug 30 Nov 20:10: wrong-language videos (relevanceLanguage is only a hint) ----
+
+def _video(vid: str, lang: str | None) -> dict:
+    return {"type": "video", "title": f"video {vid}", "url": f"https://www.youtube.com/watch?v={vid}",
+            "source": "YouTube · X", "duration_s": 300, "lang": lang, "provider": "youtube"}
+
+
+class MixedLanguageYouTube(FakeSearch):
+    """What YouTube really sent: Malayalam and Hindi videos mixed into other readers' results."""
+
+    async def search(self, query, lang):
+        self.queries.append((query, lang))
+        return [_video("T0rtnOtiBAM", "ml"), _video("cosjtcWyWlI", "hi"), _video("enVideo0001", "en"),
+                _video("taVideo0001", "ta"), _video("unknown0001", None)]
+
+
+def test_english_reader_never_gets_a_malayalam_or_hindi_video():
+    out = client(MixedLanguageYouTube("youtube"), FakeSearch("web")).get(
+        "/api/learn-more", params={"term": "repo rate", "lang": "en"}).json()
+    videos = [i for i in out["items"] if i["type"] == "video"]
+    assert [v["url"][-11:] for v in videos] == ["enVideo0001"]
+
+
+def test_tamil_reader_gets_tamil_first_then_english_never_hindi():
+    c = client(MixedLanguageYouTube("youtube"), FakeSearch("web"))
+    out = c.get("/api/learn-more", params={"term": "repo rate", "lang": "ta"}).json()
+    assert [i["url"][-11:] for i in out["items"] if i["type"] == "video"] == ["taVideo0001"]
+    nxt = c.get("/api/next", params={"sample": "ta-savings-interest", "persona": "meena", "lang": "ta"}).json()
+    langs = [i["lang"] for i in nxt["items"] if i["type"] == "video"]
+    assert langs and set(langs) <= {"ta", "en"} and langs[0] == "ta"
+
+
+def test_wrong_language_youtube_links_from_the_web_are_dropped_too():
+    class WebWithVideos(FakeSearch):
+        async def search(self, query, lang):
+            self.queries.append((query, lang))
+            return [{**_video("T0rtnOtiBAM", "ml"), "provider": "web", "source": "YouTube"},
+                    {"type": "article", "title": "Repo rate", "url": "https://rbi.example/a", "source": "rbi.example",
+                     "duration_s": None, "lang": "en", "provider": "web"}]
+
+    out = client(None, WebWithVideos("web")).get("/api/learn-more", params={"term": "repo rate", "lang": "en"}).json()
+    assert all("T0rtnOtiBAM" not in i["url"] for i in out["items"])
+
+
+def test_fit_videos_and_language_detection():
+    from app.recs import fit_videos
+    from app.search_clients import video_lang
+
+    hits = [_video("a", "ml"), _video("b", "en"), _video("c", "hi"), _video("d", "hi"), _video("e", None)]
+    assert [h["url"][-1] for h in fit_videos(hits, "hi")] == ["c", "d", "b"]
+    assert [h["url"][-1] for h in fit_videos(hits, "en")] == ["b"]
+    assert video_lang("ml", "Repo rate explained") == "ml"  # YouTube's audio language wins
+    assert video_lang("en-IN", "anything") == "en"
+    assert video_lang("", "Repo rate explained in Malayalam") == "ml"
+    assert video_lang("", "റിപ്പോ നിരക്ക്") == "ml" and video_lang("", "ರೆಪೊ ದರ") == "kn"
+    assert video_lang("", "Repo rate explained") == "en"

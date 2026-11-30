@@ -28,7 +28,19 @@ PODCAST_HOSTS = (
     "audioboom.com", "anchor.fm", "podbean.com", "buzzsprout.com", "castbox.fm", "jiosaavn.com/shows",
     "gaana.com/podcast", "ivm.today", "podcast",
 )
-SCRIPTS = (((0x0900, 0x097F), "hi"), ((0x0980, 0x09FF), "bn"), ((0x0B80, 0x0BFF), "ta"), ((0x0C00, 0x0C7F), "te"))
+SCRIPTS = (
+    ((0x0900, 0x097F), "hi"), ((0x0980, 0x09FF), "bn"), ((0x0A00, 0x0A7F), "pa"), ((0x0A80, 0x0AFF), "gu"),
+    ((0x0B00, 0x0B7F), "or"), ((0x0B80, 0x0BFF), "ta"), ((0x0C00, 0x0C7F), "te"), ((0x0C80, 0x0CFF), "kn"),
+    ((0x0D00, 0x0D7F), "ml"), ((0x0600, 0x06FF), "ur"),
+)
+# A Latin title that names its language ("Repo rate explained in Malayalam") is in that language.
+LANGUAGE_WORDS = {
+    "hindi": "hi", "tamil": "ta", "telugu": "te", "malayalam": "ml", "kannada": "kn", "marathi": "mr",
+    "bengali": "bn", "bangla": "bn", "gujarati": "gu", "punjabi": "pa", "odia": "or", "oriya": "or",
+    "urdu": "ur", "हिंदी": "hi", "हिन्दी": "hi",
+}
+_LANGUAGE_WORD = re.compile(r"(?<![\w])(" + "|".join(LANGUAGE_WORDS) + r")(?![\w])", re.IGNORECASE)
+YOUTUBE_HOSTS = ("youtube.com", "m.youtube.com", "youtu.be")
 _ISO_DURATION = re.compile(r"^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$")
 
 
@@ -37,13 +49,27 @@ class SearchClient(Protocol):
 
 
 def script_lang(text: str, hint: str = "") -> str | None:
-    """The language a title is written in, from its script; Latin letters mean English."""
+    """The language a title is written in: a non-Latin script first, then a language named in the
+    title ("... in Malayalam"), then Latin letters mean English; None if it can't tell."""
     for ch in text:
         cp = ord(ch)
         for (low, high), code in SCRIPTS:
             if low <= cp <= high:
                 return "mr" if code == "hi" and hint == "mr" else code
+    named = _LANGUAGE_WORD.search(text)
+    if named:
+        return LANGUAGE_WORDS[named.group(1).lower()]
     return "en" if re.search(r"[A-Za-z]{3}", text) else None
+
+
+def video_lang(audio: str, title: str, hint: str = "") -> str | None:
+    """YouTube's own audio language wins (it is what the viewer hears); else the title tells."""
+    code = (audio or "").strip().lower().replace("_", "-").split("-")[0]
+    return code or script_lang(title, hint)
+
+
+def is_youtube(url: str) -> bool:
+    return domain(url) in YOUTUBE_HOSTS
 
 
 def iso_seconds(value: str) -> int | None:
@@ -94,14 +120,14 @@ class YouTubeClient:
             snippet = item.get("snippet", {})
             more = info.get(vid, {})
             title = html.unescape(snippet.get("title", "")).strip()
-            audio = (more.get("snippet", {}).get("defaultAudioLanguage") or "").split("-")[0].lower()
+            audio = more.get("snippet", {}).get("defaultAudioLanguage") or ""
             if not title or not re.fullmatch(r"[\w-]{6,20}", vid):
                 continue
             hits.append({
                 "type": "video", "title": title, "url": f"https://www.youtube.com/watch?v={vid}",
                 "source": f"YouTube · {html.unescape(snippet.get('channelTitle', '')).strip()}".rstrip(" ·"),
                 "duration_s": iso_seconds(more.get("contentDetails", {}).get("duration", "")),
-                "lang": audio or script_lang(title, lang), "provider": "youtube",
+                "lang": video_lang(audio, title, lang), "provider": "youtube",
             })
         return hits
 
@@ -121,8 +147,12 @@ class TavilyClient:
             title = (result.get("title") or "").strip()
             if not url or not title:
                 continue
+            if is_youtube(url):  # a YouTube page found on the web is a video, held to the same language rule
+                kind, source = "video", "YouTube"
+            else:
+                kind, source = ("podcast" if is_podcast(url) else "article"), domain(url)
             hits.append({
-                "type": "podcast" if is_podcast(url) else "article", "title": title[:200], "url": url,
-                "source": domain(url), "duration_s": None, "lang": script_lang(title, lang), "provider": "web",
+                "type": kind, "title": title[:200], "url": url,
+                "source": source, "duration_s": None, "lang": script_lang(title, lang), "provider": "web",
             })
         return hits

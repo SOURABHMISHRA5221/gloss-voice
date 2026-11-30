@@ -7,12 +7,12 @@ EXPLAIN = {"question": "repo rate kya hai", "context": ["इस बार commit
 
 
 def test_health_with_no_keys(no_key_client):
-    assert no_key_client.get("/api/health").json() == {"ok": True, "gemini": False, "wispr": False, "tts": False}
+    assert no_key_client.get("/api/health").json() == {"ok": True, "gemini": False, "wispr": False, "tts": False, "tts_error": "", "youtube": False, "web_search": False}
 
 
 def test_health_reports_keys():
     client = make_client(FakeLLM(), Settings(gemini_api_key="k", wispr_api_key="w"))
-    assert client.get("/api/health").json() == {"ok": True, "gemini": True, "wispr": True, "tts": False}
+    assert client.get("/api/health").json() == {"ok": True, "gemini": True, "wispr": True, "tts": False, "tts_error": "", "youtube": False, "web_search": False}
 
 
 def test_placeholder_keys_from_env_example_count_as_unset(monkeypatch):

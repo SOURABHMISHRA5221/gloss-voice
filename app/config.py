@@ -11,6 +11,9 @@ DEFAULT_WISPR_TOKEN_SECONDS = 300
 DEFAULT_GEMINI_DAILY_CAP = 2000
 DEFAULT_RATE_LIMIT_PER_MINUTE = 20
 DEFAULT_TTS_DAILY_CHAR_CAP = 200_000
+# One YouTube search costs 100 of the key's 10,000 daily units, and the key is shared.
+DEFAULT_YOUTUBE_DAILY_SEARCHES = 40
+DEFAULT_TAVILY_DAILY_SEARCHES = 150
 DEFAULT_PORT = 8000
 
 
@@ -26,9 +29,16 @@ class Settings:
     # True on Cloud Run (it sets K_SERVICE): the client IP is then read from X-Forwarded-For.
     trust_forwarded_for: bool = False
     tts_daily_char_cap: int = DEFAULT_TTS_DAILY_CHAR_CAP
-    # Natural voice (Google Cloud TTS) needs Application Default Credentials: on Cloud Run (K_SERVICE)
-    # or with GOOGLE_APPLICATION_CREDENTIALS. Elsewhere /api/tts answers 503 and browsers fall back.
+    # Natural voice (Google Cloud TTS) uses Application Default Credentials. It is on only on Cloud
+    # Run (K_SERVICE: our own service account and project) or with an explicit TTS_ENABLED=true. A
+    # machine-wide GOOGLE_APPLICATION_CREDENTIALS is deliberately NOT enough: it may belong to some
+    # other project, which this app must never call or bill. Elsewhere /api/tts answers 503.
     tts_enabled: bool = False
+    # What's next / Learn more / Search sources. A missing key removes that source.
+    youtube_api_key: str = ""
+    tavily_api_key: str = ""
+    youtube_daily_searches: int = DEFAULT_YOUTUBE_DAILY_SEARCHES
+    tavily_daily_searches: int = DEFAULT_TAVILY_DAILY_SEARCHES
 
     @property
     def has_gemini(self) -> bool:
@@ -76,5 +86,9 @@ def load_settings(env: Mapping[str, str] = os.environ) -> Settings:
         rate_limit_per_minute=_int(env.get("RATE_LIMIT_PER_MINUTE"), DEFAULT_RATE_LIMIT_PER_MINUTE, 1, 1000),
         trust_forwarded_for=bool(env.get("K_SERVICE")),
         tts_daily_char_cap=_int(env.get("TTS_DAILY_CHAR_CAP"), DEFAULT_TTS_DAILY_CHAR_CAP, 1, 100_000_000),
-        tts_enabled=bool(env.get("K_SERVICE") or _clean(env.get("GOOGLE_APPLICATION_CREDENTIALS"))),
+        tts_enabled=bool(env.get("K_SERVICE")) or _clean(env.get("TTS_ENABLED")).lower() in ("1", "true", "yes"),
+        youtube_api_key=_clean(env.get("YOUTUBE_API_KEY")),
+        tavily_api_key=_clean(env.get("TAVILY_API_KEY")),
+        youtube_daily_searches=_int(env.get("YOUTUBE_DAILY_SEARCHES"), DEFAULT_YOUTUBE_DAILY_SEARCHES, 0, 100),
+        tavily_daily_searches=_int(env.get("TAVILY_DAILY_SEARCHES"), DEFAULT_TAVILY_DAILY_SEARCHES, 0, 10_000),
     )

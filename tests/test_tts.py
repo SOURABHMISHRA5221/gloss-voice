@@ -167,7 +167,10 @@ def test_audio_cache_evicts_least_recent_by_size():
 def test_settings_turn_tts_on_only_with_credentials():
     assert load_settings({}).tts_enabled is False
     assert load_settings({"K_SERVICE": "gloss"}).tts_enabled is True
-    assert load_settings({"GOOGLE_APPLICATION_CREDENTIALS": "/x.json"}).tts_enabled is True
+    # A machine-wide credentials file may belong to another project: never enough on its own.
+    assert load_settings({"GOOGLE_APPLICATION_CREDENTIALS": "/x.json"}).tts_enabled is False
+    assert load_settings({"TTS_ENABLED": "true"}).tts_enabled is True
+    assert load_settings({"TTS_ENABLED": "false"}).tts_enabled is False
     assert load_settings({}).tts_daily_char_cap == 200_000
     assert load_settings({"TTS_DAILY_CHAR_CAP": "5000"}).tts_daily_char_cap == 5000
 
@@ -209,6 +212,17 @@ def test_google_429_backs_off():
     assert client.post("/api/tts", json={"text": "one", "lang": "en"}).status_code == 503
     assert client.post("/api/tts", json={"text": "two", "lang": "en"}).status_code == 503
     assert len(fake.calls) == 1
+
+
+def test_health_names_the_failure_without_any_text():
+    client = client_with(FakeTTS(fail=_http_error(403)))
+    assert client.get("/api/health").json()["tts_error"] == ""
+    client.post("/api/tts", json={"text": "secret words here", "lang": "en"})
+    assert client.get("/api/health").json()["tts_error"] == "synthesize:HTTPStatusError:403"
+
+    no_auth = client_with(FakeTTS(voices=RuntimeError("secret")))
+    no_auth.post("/api/tts", json={"text": "hi", "lang": "en"})
+    assert no_auth.get("/api/health").json()["tts_error"] == "voices:RuntimeError"
 
 
 def test_empty_voices_list_is_not_cached():

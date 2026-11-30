@@ -26,7 +26,9 @@ from app.graph import load_knowledge
 from app.llm import LLM, GeminiLLM
 from app.models import ExplainRequest, ExplainResponse, RecheckRequest, RecheckResponse, TTSRequest
 from app.ratelimit import PerClientLimiter, client_ip
+from app.recs_routes import build_recommender, recs_router
 from app.samples import get_sample, list_samples
+from app.search_clients import SearchClient
 from app.tts import GoogleTTSClient, Speaker, TTSClient
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -135,6 +137,8 @@ def create_app(
     data_dir: Path = DATA_DIR,
     daily_cap: DailyCap | None = None,
     tts_client: TTSClient | None = None,
+    youtube_client: SearchClient | None = None,
+    web_client: SearchClient | None = None,
 ) -> FastAPI:
     settings = settings or load_settings()
     app = FastAPI(title="Gloss Voice", docs_url=None, redoc_url=None, openapi_url=None)
@@ -148,6 +152,7 @@ def create_app(
         tts_client = GoogleTTSClient()
     app.state.speaker = Speaker(tts_client, DailyCap(settings.tts_daily_char_cap, label="TTS characters"))
     app.state.knowledge = load_knowledge(data_dir)  # None = personas off
+    app.state.recs = build_recommender(settings, app.state.knowledge, youtube_client, web_client)
     headers = security_headers(settings)
     _install_error_handlers(app)
 
@@ -176,7 +181,9 @@ def create_app(
 
     @app.get("/api/health")
     async def health() -> dict:
-        return {"ok": True, "gemini": app.state.llm is not None, "wispr": settings.has_wispr, "tts": app.state.speaker.enabled}
+        return {"ok": True, "gemini": app.state.llm is not None, "wispr": settings.has_wispr, "tts": app.state.speaker.enabled,
+                "tts_error": app.state.speaker.last_error,
+                "youtube": app.state.recs.youtube.enabled, "web_search": app.state.recs.web.enabled}
 
     @app.get("/api/samples")
     async def samples() -> list[dict]:
@@ -223,6 +230,7 @@ def create_app(
         audio, voice = await app.state.speaker.speak(req.text, req.lang)
         return Response(audio, media_type="audio/mpeg", headers={"X-TTS-Voice": voice, "Cache-Control": TTS_CACHE_CONTROL})
 
+    app.include_router(recs_router(settings, app.state.recs, samples_dir))
     _include_wispr_route(app)
 
     @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)

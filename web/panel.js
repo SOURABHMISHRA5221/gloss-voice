@@ -232,8 +232,8 @@ export function showAnswer(panel, answer, { lang, contentLang, simpler, sayHint,
     answer.quoted_sentence
       ? h("figure", { class: "quote" }, h("figcaption", {}, "From the text"), h("blockquote", { lang: contentLang }, answer.quoted_sentence))
       : null,
-    h("section", { class: "learn-more rec-slot", hidden: true }), // filled by session (Learn more)
     actions(button(revisit ? "Back to reading" : "Got it, continue", onResume, "primary"), onSimpler ? button("Simpler", onSimpler) : null),
+    h("section", { class: "learn-more rec-slot", hidden: true }), // filled by session (Learn more)
     h(
       "footer",
       { class: "note-foot" },

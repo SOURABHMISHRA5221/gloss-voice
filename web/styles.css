@@ -550,7 +550,7 @@ body:not(.is-listening):not(.no-voice):not(.voice-app) .when-idle,
 .hint-chip button { position: relative; background: none; border: 0; color: var(--ink-soft); font-weight: 600; }
 /* about 30px visual, 44px reachable: the hit area reaches past the chip edge */
 .hint-chip button::before { content: ""; position: absolute; inset: -10px -2px; }
-.hint-chip .hint-chip-x::before { inset: -10px -10px -10px -4px; }
+.hint-chip .hint-chip-x::before { inset: -10px -14px -10px -6px; }
 .hint-chip-yes { display: inline-flex; align-items: center; gap: 5px; padding: 5px 4px 5px 10px; text-align: left; }
 .hint-chip-yes:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
 .hint-chip-x { padding: 5px 9px 5px 5px; font-size: 14px; line-height: 1; color: var(--muted); }
@@ -641,6 +641,7 @@ h3.rec-heading { font-size: 12px; text-transform: uppercase; letter-spacing: var
 .find-form input { flex: 1; min-width: 0; min-height: 46px; border-radius: 999px; padding: 10px 18px; font-size: 15px; border: 1px solid var(--rule); background: var(--wash); color: var(--ink); }
 .find-form input:focus { outline: none; border-color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--ink); }
 .find-form input:disabled { opacity: 0.6; cursor: not-allowed; }
+.find-form input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; } /* no off-brand blue × */
 .find-status { margin: 0; font-size: var(--text-small); color: var(--ink-soft); min-height: 1em; }
 .find.is-off .find-status { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 600; color: var(--ink); }
 .find-status:empty { display: none; }

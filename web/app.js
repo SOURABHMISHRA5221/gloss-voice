@@ -402,6 +402,8 @@ el.findForm.addEventListener("submit", (e) => {
 
 /** No YouTube or web search key: say which keys are missing instead of offering a dead search box. */
 function setupFind(health) {
+  // A server without the suggestions API at all (no youtube / web_search in health): no search box.
+  if (!("youtube" in health) && !("web_search" in health)) return;
   el.find.hidden = false;
   const missing = [!health.web_search && "TAVILY_API_KEY", !health.youtube && "YOUTUBE_API_KEY"].filter(Boolean);
   const off = missing.length === 2;

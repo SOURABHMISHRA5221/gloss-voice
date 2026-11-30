@@ -75,11 +75,27 @@ function initLanguages() {
       answers = data.answers || {};
       // A chip without a captured answer is dropped rather than faked.
       chips().forEach((b) => { if (!answers[b.dataset.lang]) b.remove(); });
+      reserveHeight();
+      window.addEventListener("resize", reserveHeight);
     })
     .catch(() => {
       // The static Hinglish answer stays; without the other answers the chips would mislead.
       group.closest(".lang-row")?.remove();
     });
+
+  // Hold the note at its tallest answer so switching languages never moves the page below it.
+  function reserveHeight() {
+    const current = chips().find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.lang;
+    if (!current || !answers?.[current]) return;
+    body.style.minHeight = "";
+    let tallest = 0;
+    for (const b of chips()) {
+      renderAnswer(body, answers[b.dataset.lang], b.dataset.lang);
+      tallest = Math.max(tallest, body.offsetHeight);
+    }
+    renderAnswer(body, answers[current], current);
+    body.style.minHeight = `${tallest}px`;
+  }
 
   function show(lang) {
     if (!answers?.[lang]) return;

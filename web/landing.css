@@ -173,11 +173,11 @@ main:focus { outline: none; }
 .lang-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .lang-chip {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
-  border: 1px solid var(--hairline); border-radius: 999px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 999px; background: var(--surface);
   color: var(--ink-soft); font: 500 0.9rem/1 var(--sans); cursor: pointer;
   transition: background-color var(--dur), border-color var(--dur), color var(--dur);
 }
-.lang-chip:hover { border-color: var(--rule); color: var(--ink); }
+.lang-chip:hover { border-color: var(--ink); color: var(--ink); }
 .lang-chip[aria-pressed="true"] {
   background: var(--accent-wash); border-color: var(--accent-line); color: var(--accent-ink); font-weight: 700;
 }
@@ -231,6 +231,7 @@ main:focus { outline: none; }
 .note-bg { background: var(--accent-wash); border-radius: 8px; padding: 14px; margin-top: 12px; }
 .note-bg p { font-size: 0.9rem; line-height: 1.6; color: var(--ink-soft); }
 .note-bg p:lang(hi), .note-bg p:lang(ta), .note-bg p:lang(te) { line-height: 1.75; }
+.note-bg p:lang(hi-Latn) { line-height: 1.6; }
 .note-bg-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
 .note-bg-head span:first-child { font-weight: 600; color: var(--ink); font-size: 0.82rem; }
 .pill-outline {
@@ -321,7 +322,7 @@ main > #knowledge-map { padding-block: var(--space-section); border-top: 1px sol
 .brand-small .wordmark { font-size: 1.05rem; }
 .footer-text { display: grid; gap: 6px; font-size: 0.85rem; color: var(--muted); flex: 1 1 320px; }
 .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.footer-links .text-link { display: inline-flex; align-items: center; min-height: 32px; }
+.footer-links .text-link { display: inline-flex; align-items: center; min-height: 44px; }
 .gh-icon { flex: none; margin-right: 6px; }
 
 /* ---------- responsive ---------- */
@@ -332,6 +333,7 @@ main > #knowledge-map { padding-block: var(--space-section); border-top: 1px sol
   .wordmark { font-size: 1.25rem; }
   .brand img { width: 24px; height: auto; }
   .display { line-height: 1.1; }
+  .note { margin-top: 44px; }
   .margo-peek { right: -6px; width: 68px; top: -50px; }
   .ask-box { max-width: 100%; border-radius: 20px; }
 }

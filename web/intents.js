@@ -4,7 +4,9 @@
 
 const RESUME = [
   "ok", "okay", "okey", "got it", "continue", "go on", "carry on", "resume", "next", "done", "fine",
-  "understood", "makes sense", "alright", "all right",
+  "understood", "makes sense", "alright", "all right", "thanks", "thank you", "ok thanks", "okay thanks",
+  "shukriya", "dhanyavaad", "dhanyavad", "nandri", "शुक्रिया", "धन्यवाद", "நன்றி", "ధన్యవాదాలు", "thanks a lot",
+  "ardham ayyindi", "ardhamayyindi", "puriñjidhu", "samajh gayi", "samajh aa gayi", "समझ आ गई",
   "theek hai", "thik hai", "theek h", "samajh gaya", "samajh gayi", "samajh aa gaya", "aage chalo",
   "aage badho", "chalo", "accha", "achha",
   "ठीक है", "ठीक", "समझ गया", "समझ गई", "समझ गयी", "समझ आ गया", "आगे चलो", "आगे बढ़ो", "चलो", "अच्छा", "ओके",
@@ -57,6 +59,8 @@ const prepare = (list) => list.map((p) => normalize(p)).sort((a, b) => b.length 
 const RESUME_N = prepare(RESUME);
 const SIMPLER_N = prepare(SIMPLER);
 const SKIP_N = prepare(SKIP);
+// "no thanks" declines; it must never read as "thanks" = carry on.
+const DECLINE_N = prepare(["no thanks", "no thank you", "nahi shukriya", "नहीं शुक्रिया", "vendam nandri"]);
 
 // A command if it contains a phrase and, once every phrase is removed, at most two words remain
 // ("theek hai, samajh gaya, aage chalo" yes; "okay so what is repo rate" no).
@@ -79,6 +83,8 @@ export function isSimpler(text) {
 }
 
 export function isResume(text) {
+  const norm = ` ${normalize(text)} `;
+  if (DECLINE_N.some((p) => norm.includes(` ${p} `))) return false;
   return !isSimpler(text) && matches(text, RESUME_N);
 }
 

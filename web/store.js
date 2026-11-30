@@ -6,7 +6,20 @@ const KEYS = {
   theme: "gloss.theme.v1", // read early by theme-init.js too
   persona: "gloss.persona.v1",
   marks: "gloss.marks.v1",
+  audio: "gloss.audio.v1",
 };
+
+const RATES = [0.9, 1, 1.15];
+
+/** Read-aloud settings: answers spoken automatically (default on) and the speed (0.9 | 1 | 1.15). */
+export function loadAudio() {
+  const a = read(KEYS.audio, {}) || {};
+  return { readAnswers: a.readAnswers !== false, rate: RATES.includes(a.rate) ? a.rate : 1 };
+}
+
+export function saveAudio(patch) {
+  return write(KEYS.audio, { ...loadAudio(), ...patch });
+}
 
 /** The "View as" persona chosen in this browser, or null. */
 export function loadPersonaId() {
@@ -30,7 +43,15 @@ export function saveMark(personaId, conceptId, value) {
   write(KEYS.marks, { ...all, [personaId]: mine });
   return mine;
 }
-const MAX_NOTES = 300;
+const MAX_NOTES = 200;
+// The parts of an answer a note keeps, so the full card can open again later.
+const NOTE_FIELDS = ["status", "term", "english_term", "meaning", "why_here", "example", "quoted_sentence",
+  "general_knowledge", "general_knowledge_parts", "speak", "topic", "frame", "concept"];
+
+function compactAnswer(answer) {
+  if (!answer || typeof answer !== "object") return null;
+  return Object.fromEntries(NOTE_FIELDS.filter((k) => answer[k] !== undefined && answer[k] !== null).map((k) => [k, answer[k]]));
+}
 const SUMMARY_CHARS = 160;
 
 function read(key, fallback) {
@@ -87,8 +108,8 @@ function summarize(text) {
   return t.length > SUMMARY_CHARS ? `${t.slice(0, SUMMARY_CHARS - 1)}…` : t;
 }
 
-export function addNote({ passageId, sentenceIndex, sentenceId, term, meaning }) {
-  const note = { passageId, sentenceIndex, sentenceId, term, summary: summarize(meaning), at: Date.now() };
+export function addNote({ passageId, sentenceIndex, sentenceId, term, meaning, answer = null }) {
+  const note = { passageId, sentenceIndex, sentenceId, term, summary: summarize(meaning), answer: compactAnswer(answer), at: Date.now() };
   const others = read(KEYS.notes, []).filter(
     (n) => !(n.passageId === passageId && n.sentenceIndex === sentenceIndex && n.term === term),
   );

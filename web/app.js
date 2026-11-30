@@ -12,6 +12,7 @@ import { createKnowledge } from "./knowledge.js";
 import { renderPersonaControl } from "./persona.js";
 import { loadMarks, loadPersonaId, loadPrefs, loadTheme, loadVoiceMode, saveMark, savePersonaId, savePrefs, saveTheme, saveVoiceMode } from "./store.js";
 import { bindPushToTalk } from "./voice.js";
+import { disableTts } from "./speech/say.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -103,8 +104,48 @@ el.voiceMode.addEventListener("change", () => {
 function focusDictationBox() {
   setStatus("");
   session.holdPlayback();
+  dictation.armed = true;
   (session.dictationBox() || el.askInput).focus();
 }
+
+// "Typed by Wispr Flow": only when we can tell. In app mode, after the mic or Space armed the box,
+// text that arrives as a multi-character insert (not single key presses) came from dictation.
+const dictation = { armed: false, lastKey: 0, dictated: false };
+const dictatedTag = document.getElementById("dictated-tag");
+function setDictated(on) {
+  dictation.dictated = on;
+  dictatedTag.hidden = !on;
+}
+el.askInput.addEventListener("keydown", (e) => {
+  if (e.key.length === 1 && !e.metaKey && !e.ctrlKey) dictation.lastKey = performance.now();
+});
+el.askInput.addEventListener("input", (e) => {
+  if (!el.askInput.value.trim()) return setDictated(false);
+  const typedKey = performance.now() - dictation.lastKey < 100 && (e.data || "").length <= 1;
+  const bulkInsert = e.inputType === "insertFromPaste" || e.inputType === "insertReplacementText" || (e.data || "").length > 1;
+  if (engine.name === "wispr-app" && dictation.armed && bulkInsert && !typedKey) setDictated(true);
+  else if (typedKey && !dictation.dictated) setDictated(false);
+});
+el.askInput.addEventListener("blur", () => {
+  dictation.armed = false;
+});
+
+// Focus guard: Wispr Flow pastes into whatever has focus. If the reader started dictating with
+// nothing focused (or a button focused), the text would vanish; catch the paste and put it in the
+// box it was meant for, where auto-send picks it up as usual.
+document.addEventListener("paste", (e) => {
+  if (engine.name !== "wispr-app" || !session.isActive()) return;
+  const t = e.target;
+  if (t instanceof HTMLElement && t.closest("input, textarea, select, [contenteditable]")) return;
+  const text = e.clipboardData?.getData("text/plain")?.trim();
+  if (!text) return;
+  e.preventDefault();
+  const box = session.dictationBox() || el.askInput;
+  box.focus();
+  box.value = text.slice(0, Number(box.maxLength) > 0 ? Number(box.maxLength) : 600);
+  if (box === el.askInput) setDictated(true);
+  box.dispatchEvent(new Event("input", { bubbles: true }));
+});
 
 const isDictationBox = (t) => t instanceof HTMLElement && (t.id === "ask-input" || t.id === "recheck-input");
 document.addEventListener("focusin", (e) => {
@@ -231,7 +272,9 @@ function submitTyped(text) {
   const value = (text || "").trim();
   if (!value) return;
   el.askInput.value = "";
-  session.handleUtterance({ text: value, lang: null, confidence: null }, { typed: true });
+  const dictated = dictation.dictated;
+  setDictated(false);
+  session.handleUtterance({ text: value, lang: null, confidence: null }, { typed: true, dictated });
 }
 
 el.askForm.addEventListener("submit", (e) => {
@@ -361,6 +404,8 @@ async function boot() {
   } catch {
     el.homeError.textContent = MESSAGES.serverDown;
   }
+  // No natural voice on this server (e.g. local docker without Google credentials): browser voice only.
+  if (health.tts === false) disableTts();
   el.aiBadge.textContent = health.gemini ? "Answers: Gemini" : "Key not set: GEMINI_API_KEY";
   el.aiBadge.dataset.ok = String(Boolean(health.gemini));
   if (isMock) el.aiBadge.textContent += " · mock";

@@ -8,9 +8,9 @@ import { isNoise, isResume, isSimpler, isSkip } from "./intents.js";
 import * as panelView from "./panel.js";
 import { createKnowledge } from "./knowledge.js";
 import { renderMap } from "./persona.js";
-import { applyMarks, flatten, markCurrent, markNotes, renderNotes, renderPassage, renderStuck, setActiveTerm } from "./reader.js";
+import { applyMarks, flatten, markCurrent, markNotes, renderInlineHint, renderNotes, renderPassage, renderStuck, setActiveTerm } from "./reader.js";
 import * as say from "./speech/say.js";
-import { addNote, bumpStuck, loadNotes, loadStuck, stuckTerms, topStuckTopics } from "./store.js";
+import { addNote, bumpStuck, loadAudio, loadNotes, loadStuck, saveAudio, stuckTerms, topStuckTopics } from "./store.js";
 
 const LOW_CONFIDENCE = 0.45;
 const MIN_RECHECK_SENTENCES = 3;
@@ -22,6 +22,12 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
   let requestSeq = 0;
   let playGen = 0;
   let unbindRecheck = null;
+  let audioPrefs = loadAudio();
+  say.setRate(audioPrefs.rate);
+  // The card's read-aloud buttons follow the speech state (natural voice or browser voice).
+  say.onState((state) => {
+    if (s) panelView.updateAudioBar(el.panel, state);
+  });
 
   const set = (patch) => {
     s = { ...s, ...patch };
@@ -49,7 +55,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
     const sectionChanged = s.flat[i].sectionIndex !== s.flat[s.current].sectionIndex;
     set({ current: i });
     markCurrent(el.body, i, { scroll });
-    if (sectionChanged) panelView.renderHint(el.hint);
+    if (sectionChanged) renderInlineHint(el.body, null);
     checkHint();
   }
 
@@ -71,8 +77,9 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
       setStatus("This browser can't read aloud; the highlighted sentence still shows where you are.");
       return;
     }
+    const noVoice = () => setStatus(`${noVoiceLine(s.sample.language)}, so read aloud is off. The highlight still shows where you are.`);
     if (!say.hasVoice(s.sample.language)) {
-      setStatus(`${noVoiceLine(s.sample.language)}, so read aloud is off. The highlight still shows where you are.`);
+      noVoice();
       return;
     }
     pause();
@@ -81,10 +88,12 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
     updatePlayButton();
     const gen = playGen;
     while (gen === playGen) {
-      const finished = await say.speak(s.flat[s.current].text, s.sample.language);
+      say.prefetch(s.flat[s.current + 1]?.text, s.sample.language); // next sentence plays without a gap
+      const result = await say.speak(s.flat[s.current].text, s.sample.language);
       if (gen !== playGen) return;
-      if (!finished) {
+      if (result !== "done") {
         pause();
+        if (result === "novoice") noVoice();
         return;
       }
       // advance() may start a recheck, which pauses (bumping playGen) and speaks its prompt;
@@ -120,16 +129,40 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
 
   // ---------- asking ----------
   // Speaks in the explanation language; with no voice for it, a small note says so (text is on screen).
-  function speakLine(text) {
+  // `force` = the reader pressed Listen; otherwise only when "Read answers aloud" is on.
+  async function speakLine(text, { force = false } = {}) {
     if (!text) return;
     // Stop read-aloud first (remembering it was on): otherwise the play loop sees its sentence
     // cancelled by this speech and pauses, which cancels this speech too.
     holdPlayback();
+    if (!force && !audioPrefs.readAnswers) return;
     if (say.canSpeak() && !say.hasVoice(vl())) {
       panelView.noteNoVoice(el.panel, noVoiceLine(vl()));
       return;
     }
-    say.speak(text, vl());
+    const result = await say.speak(text, vl());
+    if (result === "novoice" && s) panelView.noteNoVoice(el.panel, noVoiceLine(vl()));
+  }
+
+  /** The card's read-aloud controls; `text` is what Listen reads. */
+  function audioControls(text) {
+    return {
+      speech: say.speechState(),
+      readAnswers: audioPrefs.readAnswers,
+      rate: audioPrefs.rate,
+      onListen: () => speakLine(text, { force: true }),
+      onPause: () => say.pause(),
+      onResume: () => say.resume(),
+      onStop: () => say.cancel(),
+      onAuto: (on) => {
+        audioPrefs = saveAudio({ readAnswers: on });
+        if (!on) say.cancel();
+      },
+      onRate: (r) => {
+        audioPrefs = saveAudio({ rate: r });
+        say.setRate(r);
+      },
+    };
   }
 
   // "Didn't catch that". Doesn't move focus into the text box, so Space keeps working as push-to-talk.
@@ -157,14 +190,15 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
     return b;
   }
 
-  async function ask(question, { simpler = false, anchor = s.current, questionLang = "auto", heard = question } = {}) {
+  // `term` = a term note (the reader clicked an underlined term): quiet, explained for that sentence.
+  async function ask(question, { simpler = false, anchor = s.current, questionLang = "auto", heard = question, term = null, dictated = false } = {}) {
     holdPlayback(); // a question pauses reading at once, not when the answer arrives
     const req = ++requestSeq;
-    panelView.renderHint(el.hint);
+    renderInlineHint(el.body, null);
     // Never "auto": unknown means the reader's think-language (see handleUtterance).
     const qLang = apiLang(questionLang) === "auto" ? apiLang(s.prefs.thinkLang) : apiLang(questionLang);
-    set({ mode: "busy", lastQuestion: question, lastAnchor: anchor, lastQuestionLang: qLang });
-    panelView.showThinking(el.panel, heard);
+    set({ mode: "busy", lastQuestion: question, lastAnchor: anchor, lastQuestionLang: qLang, lastTerm: term });
+    panelView.showThinking(el.panel, heard, { label: term ? "Note for" : "You asked", dictated });
     try {
       const res = await api.explain({
         question,
@@ -174,9 +208,10 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
         hard_terms: hardTermsFor(anchor),
         stuck_topics: topStuckTopics(loadStuck()),
         simpler,
+        ...(term ? { term } : {}),
         ...(s.kn.persona ? { persona: s.kn.persona.id } : {}),
       });
-      if (req === requestSeq) showExplain(res, { simpler, anchor, heard });
+      if (req === requestSeq) showExplain(res, { simpler, anchor, heard, quiet: Boolean(term) && !simpler });
     } catch (err) {
       if (req === requestSeq) apiFailed(err, () => backToReading({ autoplay: false }));
     }
@@ -195,12 +230,43 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
     speakLine(chooseLine(vl()));
   }
 
-  function showExplain(res, { simpler, anchor, heard }) {
+  function showExplain(res, { simpler, anchor, heard, quiet = false }) {
     if (res.status === "choose" && res.choices?.length) {
       offerChoices(res.choices.slice(0, 3), heard, anchor);
       return;
     }
-    set({ mode: "answer", lastAnswer: res });
+    // "understood, thanks" caught by the server: same as our own resume intent.
+    if (res.status === "resume") {
+      backToReading({ autoplay: true });
+      return;
+    }
+    // Not in this text: a short message, never an empty note card.
+    if (res.status === "not_in_content" || !(res.meaning || res.why_here || res.example)) {
+      const text = res.speak || res.meaning || MESSAGES.notInContent;
+      set({ mode: "read" });
+      panelView.showMessage(el.panel, text, { lang: vl(), buttons: [textButton("Back to reading", () => backToReading({ autoplay: false }))] });
+      if (!quiet) speakLine(text);
+      return;
+    }
+    renderNote(res, { simpler, anchor, quiet });
+    if (res.status === "answer" && res.term) {
+      const notes = addNote({
+        passageId: s.sample.id,
+        sentenceIndex: anchor,
+        sentenceId: s.flat[anchor].id,
+        term: res.term,
+        meaning: res.meaning,
+        answer: res,
+      });
+      set({ notes });
+      if (!simpler) bumpStuck(res.topic, res.english_term || res.term);
+      renderSide();
+    }
+  }
+
+  /** The note card for an answer: fresh (spoken unless quiet) or a saved note opened again (silent). */
+  function renderNote(res, { simpler = false, anchor = s.current, quiet = false, revisit = false }) {
+    set({ mode: "answer", lastAnswer: res, lastAnchor: anchor });
     const termText = res.english_term || res.term || "";
     const concept = res.concept || s.kn.conceptFor(termText) || s.kn.conceptFor(res.term);
     const choose = (value) => () => {
@@ -221,29 +287,48 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
       lang: vl(),
       contentLang: s.sample.language,
       simpler,
+      revisit,
       sayHint: sayHint(vl()),
-      onResume: () => backToReading({ autoplay: true }),
-      onSimpler: askSimpler,
-      onReplay: () => speakLine(res.speak || res.meaning),
+      onResume: () => backToReading({ autoplay: !revisit }),
+      onSimpler: s.lastQuestion || s.lastTerm ? askSimpler : null,
+      audio: audioControls(res.speak || res.meaning),
     });
-    speakLine(res.speak || res.meaning);
-    if (res.status === "answer" && res.term) {
-      const notes = addNote({
-        passageId: s.sample.id,
-        sentenceIndex: anchor,
-        sentenceId: s.flat[anchor].id,
-        term: res.term,
-        meaning: res.meaning,
-      });
-      set({ notes });
-      if (!simpler) bumpStuck(res.topic, res.english_term || res.term);
-      renderSide();
-    }
+    if (!quiet && !revisit) speakLine(res.speak || res.meaning);
+  }
+
+  /** A saved note opens its full card again (older notes without the answer show their summary). */
+  function openNote(n) {
+    if (!n) return;
+    requestSeq += 1; // an answer still in flight must not replace this card
+    unbindRecheckBox();
+    const wasPlaying = s.playing;
+    pause();
+    if (wasPlaying) set({ wasPlaying: true });
+    renderInlineHint(el.body, null);
+    setCurrent(n.sentenceIndex);
+    const res = n.answer || { status: "answer", term: n.term, english_term: n.term, meaning: n.summary };
+    set({ lastQuestion: null, lastTerm: n.term, lastQuestionLang: apiLang(s.prefs.thinkLang) });
+    renderNote(res, { anchor: n.sentenceIndex, revisit: true });
+  }
+
+  function openPinned(index) {
+    const here = s.notes.filter((n) => n.sentenceIndex === index).sort((a, b) => (b.at || 0) - (a.at || 0));
+    openNote(here[0]);
+  }
+
+  function explainTerm(term, index) {
+    if (!term || s.mode === "recheck-busy") return;
+    unbindRecheckBox();
+    const wasPlaying = s.playing;
+    setCurrent(index, { scroll: false });
+    if (wasPlaying) set({ wasPlaying: true });
+    ask(term, { anchor: index, heard: term, term, questionLang: apiLang(s.prefs.thinkLang) });
   }
 
   function askSimpler() {
-    if (!s.lastQuestion) return;
-    ask(s.lastQuestion, { simpler: true, anchor: s.lastAnchor, questionLang: s.lastQuestionLang, heard: s.lastQuestion });
+    const question = s.lastQuestion || s.lastTerm;
+    if (!question) return;
+    ask(question, { simpler: true, anchor: s.lastAnchor, questionLang: s.lastQuestionLang, heard: question, term: s.lastTerm });
   }
 
   function apiFailed(err, onBack) {
@@ -266,7 +351,18 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
       : err.code === "server_down" ? MESSAGES.serverDown
       : err.code === "model_error" ? "The answer service had a problem. Try asking again."
       : "Couldn't get an answer just now. Try again in a moment.";
-    panelView.showMessage(el.panel, text, { kind: "error", buttons: [textButton("Back to reading", onBack)] });
+    // A question that failed can be sent again in one tap (also covers a dictation that got no answer).
+    const canRetry = !s.mode.startsWith("recheck") && (s.lastQuestion || s.lastTerm);
+    panelView.showMessage(el.panel, text, {
+      kind: "error",
+      buttons: [canRetry ? textButton("Try again", retryLast) : null, textButton("Back to reading", onBack)],
+    });
+  }
+
+  function retryLast() {
+    const question = s.lastQuestion || s.lastTerm;
+    if (!question) return;
+    ask(question, { anchor: s.lastAnchor, questionLang: s.lastQuestionLang, heard: question, term: s.lastTerm });
   }
 
   // ---------- resume ----------
@@ -292,7 +388,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
   function startRecheck(sectionIndex) {
     requestSeq += 1; // a question still in flight must not replace the recheck panel
     holdPlayback();
-    panelView.renderHint(el.hint);
+    renderInlineHint(el.body, null);
     set({ recheckSection: sectionIndex, rechecked: [...s.rechecked, sectionIndex] });
     renderRecheck();
     speakLine(recheckLine(vl()));
@@ -343,7 +439,7 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
       });
       if (req !== requestSeq) return;
       set({ mode: "recheck-reply" });
-      panelView.showRecheckReply(el.panel, reply, { lang: vl(), contentLang: s.sample.language, onContinue: finishRecheck });
+      panelView.showRecheckReply(el.panel, reply, { lang: vl(), contentLang: s.sample.language, onContinue: finishRecheck, audio: audioControls(reply.speak) });
       speakLine(reply.speak);
     } catch (err) {
       if (req === requestSeq) apiFailed(err, finishRecheck);
@@ -377,29 +473,32 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
     });
     if (!hint) return;
     set({ hinted: [...s.hinted, sectionIndex] });
-    const text = hintLine(vl(), hint.term);
-    panelView.renderHint(el.hint, {
-      text,
+    renderInlineHint(el.body, {
+      index: hint.index,
+      text: hintLine(vl(), hint.term),
       lang: vl(),
       onYes: () => {
         holdPlayback();
-        ask(hint.term, { anchor: hint.index, heard: hint.term });
+        ask(hint.term, { anchor: hint.index, heard: hint.term, term: hint.term });
       },
-      onDismiss: () => panelView.renderHint(el.hint),
+      onDismiss: () => renderInlineHint(el.body, null),
     });
   }
 
   // ---------- what was said ----------
   /** @param {{text: string, lang?: string|null, confidence?: number|null}} r */
-  function handleUtterance(r, { typed = false } = {}) {
+  function handleUtterance(r, { typed = false, dictated = false } = {}) {
     const text = (r.text || "").trim();
-    if (s.mode === "recheck-busy") return;
+    if (s.mode === "recheck-busy") {
+      if (text) setStatus("Still checking what you said; ask again in a moment.");
+      return;
+    }
     if (s.mode === "recheck") {
       submitRecheck(text, r.lang);
       return;
     }
     if (isNoise(text)) {
-      if (!typed) retry();
+      if (!typed || dictated) retry(); // dictation that came out empty says so, never silence
       return;
     }
     if ((s.mode === "answer" || s.mode === "choose" || s.mode === "recheck-reply" || s.mode === "read") && isResume(text)) {
@@ -429,11 +528,11 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
     }
     // Typed and Wispr-dictated text has no detected language: send the reader's think-language.
     // Sending "auto" with explain_lang "mix" made the server answer in Hinglish for every reader.
-    ask(text, { questionLang: typed ? apiLang(s.prefs.thinkLang) : apiLang(r.lang || s.prefs.thinkLang) });
+    ask(text, { questionLang: typed ? apiLang(s.prefs.thinkLang) : apiLang(r.lang || s.prefs.thinkLang), dictated });
   }
 
   function renderSide() {
-    renderNotes(el.notes, s.notes, jumpTo);
+    renderNotes(el.notes, s.notes, openNote);
     markNotes(el.body, s.notes);
     renderStuck(el.stuck, loadStuck());
     if (el.map) renderMap(el.map, { name: s.kn.persona?.name || "", domains: s.kn.hasPersona ? s.kn.mapData() : [] });
@@ -461,15 +560,16 @@ export function createSession({ el, bindAutoSend, setStatus, focusAsk, onMark = 
       kn: knowledge || createKnowledge({ persona: null, graph: null, sample }),
       sample, prefs, flat, current: 0, mode: "read", playing: false, wasPlaying: false,
       notes: loadNotes(sample.id), rechecked: [], hinted: [], recheckSection: null,
-      lastQuestion: null, lastAnchor: 0, lastQuestionLang: "auto", lastAnswer: null,
+      lastQuestion: null, lastTerm: null, lastAnchor: 0, lastQuestionLang: "auto", lastAnswer: null,
     };
     el.title.textContent = sample.title;
     el.title.lang = sample.language;
-    renderPassage(el.body, sample, flat, jumpTo);
+    renderPassage(el.body, sample, flat, jumpTo, { onTerm: explainTerm, onPin: openPinned });
     applyMarks(el.body, (t) => s.kn.isGap(t));
     renderSide();
     panelView.showIdle(el.panel);
     panelView.renderHint(el.hint);
+    renderInlineHint(el.body, null);
     updatePlayButton();
     setCurrent(Math.min(at, flat.length - 1), { scroll: at > 0 });
   }

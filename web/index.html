@@ -9,10 +9,9 @@
   <link rel="icon" href="/brand/gloss-mascot.svg" type="image/svg+xml">
   <!-- Saved theme before first paint (dark only by choice, never from the OS alone). -->
   <script src="theme-init.js"></script>
-  <!-- Latin fonts are the brand files (styles.css @font-face). Indic scripts use Noto, which the
-       browser downloads only for the scripts actually on the page (unicode-range subsets). -->
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Serif+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Serif+Telugu:wght@400;600&family=Noto+Sans+Bengali:wght@400;600&family=Noto+Serif+Bengali:wght@400;600&display=swap">
+  <!-- Latin fonts are the brand files (styles.css @font-face). Indic scripts use self-hosted Noto
+       subsets (web/fonts, OFL), downloaded only for the scripts actually on the page (unicode-range). -->
+  <link rel="stylesheet" href="/fonts/indic.css">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -46,25 +45,28 @@
       </div>
 
       <div class="home-steps">
-        <div id="view-as-home" class="view-as" hidden></div>
+        <!-- One card: who is reading and the language they think in (a reader also sets the language). -->
+        <section class="step step-card" aria-labelledby="you-heading">
+          <h2 id="you-heading" class="step-title"><span class="num" aria-hidden="true">1</span>Who's reading?</h2>
+          <div id="view-as-home" class="view-as" hidden></div>
+          <fieldset class="sub-step">
+            <legend>Thinks in</legend>
+            <div id="think-lang" class="chips"></div>
+          </fieldset>
+          <fieldset class="sub-step">
+            <legend>Explanations in</legend>
+            <div id="explain-mode" class="chips"></div>
+          </fieldset>
+        </section>
+
         <fieldset class="step">
-          <legend><span class="num" aria-hidden="true">1</span>Pick something to read</legend>
+          <legend><span class="num" aria-hidden="true">2</span>Pick something to read</legend>
           <div id="sample-list" class="samples"></div>
           <div id="paste-box" class="paste-box" hidden>
             <label for="paste-text">Your text <span class="hint-text">(lines starting with # become headings)</span></label>
             <textarea id="paste-text" rows="7" maxlength="20000"
               placeholder="Paste an article, exam notes or a lecture transcript."></textarea>
           </div>
-        </fieldset>
-
-        <fieldset class="step">
-          <legend><span class="num" aria-hidden="true">2</span>Which language do you think in?</legend>
-          <div id="think-lang" class="chips"></div>
-        </fieldset>
-
-        <fieldset class="step">
-          <legend><span class="num" aria-hidden="true">3</span>Explanations in</legend>
-          <div id="explain-mode" class="chips"></div>
         </fieldset>
 
         <div class="start-row">
@@ -91,11 +93,15 @@
             <h2 id="notes-heading" class="panel-title">Notes</h2>
             <ol id="notes-list" class="notes-list"></ol>
           </section>
-          <section id="map-panel" class="panel map-panel" aria-label="Knowledge map" hidden></section>
           <section class="panel" aria-labelledby="stuck-heading">
             <h2 id="stuck-heading" class="panel-title">Where you get stuck</h2>
             <ul id="stuck-list" class="stuck-list"></ul>
           </section>
+          <!-- Closed by default so it never pulls attention from reading. -->
+          <details id="map-panel" class="panel map-panel" hidden>
+            <summary class="map-summary"><span class="map-summary-title">Your map</span> <span class="map-summary-name"></span></summary>
+            <div class="map-body"></div>
+          </details>
         </aside>
       </div>
 
@@ -123,6 +129,7 @@
               <span class="when-app-ready">Hold your Wispr Flow key and ask · it sends itself after a short pause</span>
             </p>
             <div class="ask-row">
+              <span id="dictated-tag" class="dictated-tag" hidden>Typed by Wispr Flow</span>
               <label for="ask-input" class="sr-only">Type or dictate your question</label>
               <input id="ask-input" type="text" maxlength="600" enterkeyhint="send"
                 placeholder="Or type / dictate here">

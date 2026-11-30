@@ -137,6 +137,7 @@ export const MESSAGES = {
   micBlocked: "The microphone is blocked. Allow it from the address bar, or type your question below.",
   noVoice: "Browser speech needs Chrome. Switch to “Voice: Wispr Flow app” in the header, or type your question below; everything else works the same.",
   appHint: "Hold your Wispr Flow key and ask in any language",
+  notInContent: "That isn't in this text. Try asking about a word or line in the passage.",
   busy: "Gloss is busy right now, please try again in a minute. You can keep reading; your notes are safe.",
   offline: "You're offline. Reading works; voice and answers need the internet. You can still type.",
   network: "Speech recognition couldn't reach its service. Check your connection, or type below.",

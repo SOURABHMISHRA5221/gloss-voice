@@ -46,12 +46,18 @@ const STATE_LABEL = { known: "known", gap: "new to you", moved: "moved this sess
 
 /** Domain dot clusters: filled = known, hollow = gap, ringed = moved this session. */
 export function renderMap(section, { name, domains }) {
-  clear(section);
+  // In the reader the map is a <details> ("Your map", closed by default): fill its body, keep its
+  // open/closed state. Anywhere else it is a plain section with a heading.
+  const body = section.querySelector(".map-body");
+  const target = body || section;
+  clear(target);
   section.hidden = !domains.length;
   if (!domains.length) return;
   const moved = domains.reduce((n, d) => n + d.dots.filter((x) => x.state === "moved").length, 0);
-  section.append(
-    h("h2", { class: "panel-title" }, `${name}'s map`),
+  const nameEl = section.querySelector(".map-summary-name");
+  if (nameEl) nameEl.textContent = `· ${name}'s map${moved ? ` · ${moved} moved` : ""}`;
+  target.append(...[
+    body ? null : h("h2", { class: "panel-title" }, `${name}'s map`),
     h(
       "ul",
       { class: "map-grid" },
@@ -76,7 +82,7 @@ export function renderMap(section, { name, domains }) {
       h("span", {}, h("i", { class: "dot dot-gap" }), " New to you"),
       h("span", {}, h("i", { class: "dot dot-moved" }), " Moved"),
     ),
-  );
+  ].filter(Boolean));
 }
 
 function summary(d) {

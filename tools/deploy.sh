@@ -38,7 +38,10 @@ unreadable="$(git ls-files -z -- app web brand data samples | xargs -0 sh -c 'fi
 # keys for What's next / Learn more / Search are added only if BOTH secrets exist in this project;
 # otherwise the app deploys without them and those sources are simply absent.
 secrets='"GEMINI_API_KEY"=gemini-api-key:latest'
-if gcloud secrets describe tavily-api-key --project "$PROJECT" >/dev/null 2>&1 \
+# SKIP_SEARCH_SECRETS=1 deploys without them (e.g. if a revision can't read them and won't start).
+if [ "${SKIP_SEARCH_SECRETS:-}" = "1" ]; then
+  echo "deploy: SKIP_SEARCH_SECRETS=1: deploying without the search keys." >&2
+elif gcloud secrets describe tavily-api-key --project "$PROJECT" >/dev/null 2>&1 \
   && gcloud secrets describe youtube-api-key --project "$PROJECT" >/dev/null 2>&1; then
   secrets="$secrets"',"TAVILY_API_KEY"=tavily-api-key:latest,"YOUTUBE_API_KEY"=youtube-api-key:latest'
   echo "deploy: search keys found (tavily-api-key, youtube-api-key); What's next is on."

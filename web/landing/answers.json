@@ -1,0 +1,78 @@
+{
+  "source": "Captured from POST /api/explain on the live app, 30 Nov 2026: persona asha, question below, unedited.",
+  "question": "ruko, ye repo rate kya hai?",
+  "answers": {
+    "hi": {
+      "term": "repo rate",
+      "meaning": "repo rate, यानी वह दर जिस पर RBI बैंकों को कम समय के लिए कर्ज देता है।",
+      "why_here": "महंगाई को काबू में रखने के लिए RBI इस दर को ऊपर या नीचे करता है।",
+      "example": "जैसे क्रिकेट मैच में रन रेट गिरने पर कप्तान बल्लेबाजी तेज करने का निर्देश देता है।",
+      "english_term": "repo rate",
+      "quoted_sentence": "When inflation runs too high, the committee tends to raise the repo rate, and when growth needs support, it tends to cut it.",
+      "general_knowledge_parts": [
+        "meaning",
+        "example"
+      ],
+      "frame": "cricket",
+      "concept": "repo-rate"
+    },
+    "hi-Latn": {
+      "term": "repo rate",
+      "meaning": "repo rate, yaani woh rate jis par RBI banks ko short term ke liye paisa udhaar deta hai.",
+      "why_here": "Yahan bataya gaya hai ki inflation control karne ke liye committee repo rate ko badhati hai.",
+      "example": "Jaise cricket match mein captain run rate control karne ke liye bowling pace badhata ya ghataata hai.",
+      "english_term": "repo rate",
+      "quoted_sentence": "When inflation runs too high, the committee tends to raise the repo rate, and when growth needs support, it tends to cut it.",
+      "general_knowledge_parts": [
+        "meaning",
+        "example"
+      ],
+      "frame": "cricket",
+      "concept": "repo-rate"
+    },
+    "ta": {
+      "term": "repo rate",
+      "meaning": "repo rate, அதாவது RBI வங்கிகளுக்குக் குறுகிய காலத்திற்குக் கடன் தரும் வட்டி விகிதம்.",
+      "why_here": "பணவீக்கம் அதிகமாகும்போது இதைக் கூட்டி பொருளாதாரத்தைக் கட்டுப்படுத்துகிறார்கள்.",
+      "example": "கிரிக்கெட் அணியில் கேப்டன் சூழ்நிலைக்கு ஏற்ப ஃபீல்டிங்கை மாற்றுவது போல, RBI இந்த வட்டி விகிதத்தை மாற்றுகிறது.",
+      "english_term": "repo rate",
+      "quoted_sentence": "When inflation runs too high, the committee tends to raise the repo rate, and when growth needs support, it tends to cut it.",
+      "general_knowledge_parts": [
+        "meaning",
+        "why_here",
+        "example"
+      ],
+      "frame": "cricket",
+      "concept": "repo-rate"
+    },
+    "te": {
+      "term": "repo rate",
+      "meaning": "repo rate అంటే RBI బ్యాంకులకు స్వల్పకాలిక అప్పులు ఇచ్చే వడ్డీ రేటు.",
+      "why_here": "ధరలు పెరిగినప్పుడు ద్రవ్యోల్బణాన్ని నియంత్రించడానికి దీన్ని పెంచుతారు.",
+      "example": "క్రికెట్ జట్టులో కెప్టెన్ రన్ రేట్ పెంచి పరుగులను నియంత్రించినట్లే, RBI దీన్ని మారుస్తుంది.",
+      "english_term": "repo rate",
+      "quoted_sentence": "When inflation runs too high, the committee tends to raise the repo rate, and when growth needs support, it tends to cut it.",
+      "general_knowledge_parts": [
+        "meaning",
+        "why_here",
+        "example"
+      ],
+      "frame": "cricket",
+      "concept": "repo-rate"
+    },
+    "en": {
+      "term": "repo rate",
+      "meaning": "repo rate, the interest rate at which RBI lends money to commercial banks for short periods.",
+      "why_here": "It is mentioned here because the committee raises or cuts it to control inflation and support growth.",
+      "example": "Just like a team captain changes the bowling run-up speed based on the pitch, RBI changes this rate to control the market flow.",
+      "english_term": "repo rate",
+      "quoted_sentence": "When inflation runs too high, the committee tends to raise the repo rate, and when growth needs support, it tends to cut it.",
+      "general_knowledge_parts": [
+        "meaning",
+        "example"
+      ],
+      "frame": "cricket",
+      "concept": "repo-rate"
+    }
+  }
+}

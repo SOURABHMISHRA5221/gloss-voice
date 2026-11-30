@@ -43,3 +43,40 @@ Branch `worktree-v-wispr` (head in the message to the integrator). Main merged i
 - `WISPR_API_BASE` and `WISPR_TOKEN_SECONDS` are now used; keep them in `.env.example`.
 - Token route has no Origin check (fine on localhost; noted in docs/wispr.md for deployment).
 - Cost so far: zero; no paid calls made.
+
+## Round 3 (30 Nov): landing rewrite — READY FOR INTEGRATION
+Files: `web/landing.html`, `web/landing.css`, `web/landing.js`, new `web/landing/answers.json`.
+- Two-layer positioning. Hero: "Consume anything. Understand all of it. In your language.", CTA
+  "Try with a sample lecture" (→ /app; the app has no deep link to one sample), "Voice by the Wispr
+  Flow app · Answers by Gemini", problem line above the demo, question box with "Typed by Wispr Flow".
+- P1 language chips (Hindi / Hinglish / Tamil / Telugu / English) swap the note between five REAL
+  answers, captured 30 Nov from `POST /api/explain` on the live app (persona asha, question
+  "ruko, ye repo rate kya hai?"), stored unedited in `answers.json`, labelled "Real answer from the
+  app, viewed as Asha". Per-part pills follow `general_knowledge_parts` ("General knowledge" /
+  "From the text"). If the JSON can't load, the chips are removed and the static Hinglish answer
+  stays. Note: the vaguer "ruko, ye kya hai?" made the app ask "repo rate or inflation?", so the
+  hero uses the explicit question. One Hinglish capture was cut off mid-sentence; I used a second
+  capture (6 Gemini calls in all, well under ₹1).
+- Sections: hero → knowledge map (v-web, unchanged position) → "Understanding is context" two layers
+  → How it works (3 steps beside the real /app capture) → Why Wispr Flow (headline, four points,
+  dictionary download, platforms line) → Privacy and trust → close → footer (verbatim).
+  Nav: How it works · Privacy · Try with a sample lecture; GitHub is in the footer.
+- Truth rules: no Telugu-in-Wispr claim (Telugu → browser speech or typing), no "Backtrack", privacy
+  line verbatim, no goal numbers. "Asha 5, Ravi 4, Meena 8" re-checked against the API today.
+  Cut: the old persona demo (the knowledge map already has View as), the 6-step flow, the
+  "48 concepts" proof line, and the choices/notes/recheck screenshots.
+- Size: section padding 32 px (phone) to 64 px (desktop); 1440x900 = 4.5 scrolls.
+- One cross-stream touch: `landing.css` overrides `#knowledge-map` block padding (v-web's 96 px →
+  our 48–64 px) with `main > #knowledge-map`; nothing in v-web's files changed.
+- Screenshot `web/landing/app-laptop.jpg` is the 29 Nov capture of /app (still accurate, but before
+  v-web's round-3 changes). Recapture after the 21:30 deploy if time allows.
+- Not done: P2 looping demo (dropped). Indic fonts come from v-web's P1-1; until then Indic text uses
+  system fonts with +0.15 line height.
+- Checks: `tests/test_pages.py` + `tests/test_files_readable.py` pass; no console errors or
+  horizontal overflow at 390/768/1440, light and dark.
+- ux-reviewer: **PASS** (no P0/P1). P2s fixed: the note keeps its tallest height across languages
+  (no page jump), Hinglish no longer gets the Indic line height, Margo clears the question box on
+  phones, footer links 44 px, inactive chips have a visible border. Left as is: Tamil/Telugu label
+  "why it matters" as general knowledge while Hindi/English say "from the text" (real data, not edited).
+- For v-web (from the review, their files): the map's "Knew this" buttons share one accessible
+  name; `aria-label="Knew this: <term>"` would fix it.

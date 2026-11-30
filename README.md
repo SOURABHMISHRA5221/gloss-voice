@@ -4,8 +4,10 @@
 
 # Gloss Voice
 
-**Ask "ruko, ye kya hai?" in the middle of a lecture, in the language you think in, and get an
-answer about *that* sentence.**
+**Consume content in the language you think in.**
+
+Wispr Flow made voice work for Hinglish. Gloss Voice makes that voice useful for learning: ask
+about the exact sentence you're stuck on, in the language you think in.
 
 Built for **India Runs on Voice** · a Scaler × Wispr Flow hackathon · Round 2 · Inclusive education
 
@@ -30,6 +32,7 @@ Committee, and the note explains it with a software analogy.</sub>
 
 ## Contents
 
+[Two layers](#two-layers) ·
 [The problem](#the-problem) ·
 [What it does](#what-it-does) ·
 [Personas and the knowledge map](#personas-and-the-knowledge-map) ·
@@ -43,26 +46,43 @@ Committee, and the note explains it with a software analogy.</sub>
 [Team](#team) ·
 [Credits and licence](#credits-and-licence)
 
+## Two layers
+
+**Gloss is context from your world.** It doesn't underline every hard word, only the ones *you*
+would miss, and it explains them with examples from your world: cricket for a commerce student,
+software for an engineer, running a household for a first-time investor.
+
+**Gloss Voice is context in your language.** In the middle of a lecture, ask out loud the way you
+talk ("ruko, ye kya hai?") and get a short answer about *that* sentence, in kind: Hinglish in,
+Hinglish out; Tamil in, Tamil out.
+
 ## The problem
 
-Millions of students in India learn from content that isn't in the language they think in, or that
-assumes knowledge they don't have: a Hindi speaker in an English finance lecture, a first-time
-investor hearing "repo rate". Stopping to search breaks the flow, so people nod along and give up.
+You understand the idea in Hindi. The lecture is in English. One word breaks the sentence: "repo
+rate", "expense ratio", "chlorophyll". Stopping to search breaks the flow, the search result
+doesn't know which sentence you were on, and it explains the word for someone else. So people nod
+along and give up.
 
 ## What it does
 
-1. **Pick a passage** (five samples, or paste your own) and the language you think in.
-2. **Read or listen.** Gloss reads aloud sentence by sentence and always knows where you are.
-3. **Ask aloud.** Press Space, hold your Wispr Flow key and ask the way you talk, in Hinglish,
-   Tamil or English. Wispr Flow types it into the box, and Gloss sends it 1.5 seconds later.
-4. **Gloss finds "this".** It reads "this" or "ye" from the sentence you're on and the two before
+1. **Pick a passage and who's reading.** One card on the home screen sets the language you think in
+   and the reader you're viewing as. Six samples ship (finance in Hindi, English, Tamil and Telugu,
+   and a science lesson), or use **Paste your own text**.
+2. **Read or listen.** Gloss reads aloud sentence by sentence in a natural Google voice for your
+   language, with Pause, Resume, Stop and speed on the card, and always knows where you are.
+3. **Only your gaps are underlined.** Click or tap one (or Tab to it and press Enter) and a note
+   opens for that term. That's the quiet path; no microphone needed.
+4. **Or ask out loud.** Press Space, hold your Wispr Flow key and ask the way you talk, in Hinglish,
+   Hindi, Tamil or English. Wispr Flow types it into the box (the box shows "Typed by Wispr Flow"),
+   and Gloss sends it 1.5 seconds later. Telugu goes through the browser's speech recognition.
+5. **Gloss finds "this".** It reads "this" or "ye" from the sentence you're on and the two before
    it, and offers two or three choices when it isn't sure.
-5. **A short spoken answer in your language**: what it means, why it matters here, and an analogy
-   from your world, with the English term kept, the sentence quoted, and anything not in the text
-   labelled general knowledge.
-6. **A note is pinned at that sentence.** Say "theek hai" to carry on, or "aur simple" for a
-   simpler answer.
-7. **A recheck after each section**: say what you understood, and Gloss tells you what you got and
+6. **A short answer in your language**: what it means, why it matters in this sentence, and an
+   analogy from your world, with the English term kept, the sentence quoted, and anything not in
+   the text labelled general knowledge. It's spoken too, unless you turn "Read answers aloud" off.
+7. **A note is pinned at that sentence**, and every note in the Notes list opens its full card
+   again. Say "theek hai" or "understood, thanks" to carry on, or "aur simple" for a simpler answer.
+8. **A recheck after each section**: say what you understood, and Gloss tells you what you got and
    what the text also says. No score, no right or wrong.
 
 <table border="0">
@@ -125,6 +145,7 @@ flowchart TB
   end
   subgraph GG["Google"]
     GM[Gemini]
+    TTS[Cloud Text-to-Speech]
   end
   WA[Wispr Flow API]
 
@@ -137,6 +158,9 @@ flowchart TB
   API -->|"prompt"| GM
   GM -->|"three-part answer"| API
   API -->|"answer"| FE
+  FE -->|"POST /api/tts"| API
+  API -->|"text"| TTS
+  TTS -->|"audio"| API
   FE -->|"card, voice, note"| L
   FE <-->|"notes and marks"| LS
   FE -.->|"token: built, not live"| API
@@ -153,8 +177,10 @@ Solid arrows are the path the demo uses:
   the persona, and supply its frame (cricket, software, running a household), its known concepts and
   our definition of the term for the prompt.
 - **Gemini:** `gemini-3.5-flash-lite` by default. The answer comes back with the English term and the
-  quoted sentence; the front end shows the card, speaks it with `speechSynthesis`, and pins a note at
-  the line.
+  quoted sentence; the front end shows the card and pins a note at the line.
+- **Cloud Text-to-Speech:** the front end asks `POST /api/tts` for each sentence it reads aloud and
+  for spoken answers; the server picks a Chirp 3 HD voice for the language, caches the audio, and
+  answers 503 when it can't, so the browser falls back to `speechSynthesis`.
 - **localStorage:** notes, "where I get stuck" counts, and Knew this / This is new per persona.
 
 Dotted arrows are the fallback and the unused engine. "Voice: browser" uses Chrome's speech
@@ -245,6 +271,7 @@ set.
 | `GEMINI_MODEL` | Which Gemini model to use | Default `gemini-3.5-flash-lite` |
 | `GEMINI_DAILY_CAP` | Most Gemini calls (questions plus rechecks) the server makes per day. Past it, people see a friendly message starting "Gloss is busy right now" (reading and notes keep working) | Default 2000 |
 | `RATE_LIMIT_PER_MINUTE` | Questions and rechecks allowed per minute from one client IP address. Past it, the same friendly busy message | Default 20 |
+| `TTS_DAILY_CHAR_CAP` | Most characters sent to Google Cloud Text-to-Speech per day. Past it, read-aloud falls back to the browser's voice | Default 200000 |
 | `WISPR_API_KEY` | Optional. Turns on the Wispr Flow API engine (API access goes through the Wispr developer platform; see the [API docs](https://api-docs.wisprflow.ai)). The key stays on the server; the browser only gets a short-lived client token | The normal case: voice is the Wispr Flow app or the browser |
 | `WISPR_API_BASE`, `WISPR_TOKEN_SECONDS` | Wispr API endpoint and client-token lifetime | Sensible defaults |
 
@@ -429,21 +456,24 @@ signed in. No Wispr API key is needed. Open **http://localhost:8000/app**; the h
 
 | Dependency | Used for | Cost | Availability risk | If it fails |
 |---|---|---|---|---|
-| **Wispr Flow app** (Mac, Windows; also iPhone and Android, per [wisprflow.ai](https://wisprflow.ai)) | Voice input (primary) | Free plan: 2,000 words a week (FAQ on [wisprflow.ai](https://wisprflow.ai)). Pro in India: ₹400 per user a month, or ₹320 a month billed annually; students get 50% off; UPI and cards accepted ([India page](https://wisprflow.ai/india)). Elsewhere: $15 a month or $12 billed annually ([pricing](https://wisprflow.ai/pricing)) | Each learner has to install it and sign in; no Linux or Chromebook; needs internet; one language per dictation, so Hinglish or Tamil is chosen in the app; Telugu isn't listed in [Wispr's language guide](https://docs.wisprflow.ai/articles/3191899797-use-flow-with-multiple-languages) | Switch to "Voice: browser" (Telugu readers use this), or type |
+| **Wispr Flow app** (Mac, Windows, iPhone and Android 13+, per [wisprflow.ai](https://wisprflow.ai); Gloss is tested on desktop Chrome) | Voice input (primary) | Free plan: 2,000 words a week (FAQ on [wisprflow.ai](https://wisprflow.ai)). Pro in India: ₹400 per user a month, or ₹320 a month billed annually; students get 50% off; UPI and cards accepted ([India page](https://wisprflow.ai/india)). Elsewhere: $15 a month or $12 billed annually ([pricing](https://wisprflow.ai/pricing)) | Each learner has to install it and sign in; no Linux or Chromebook; needs internet; one language per dictation, so Hinglish or Tamil (supported, but chosen in settings) is picked in the app; Telugu isn't listed in [Wispr's language guide](https://docs.wisprflow.ai/articles/3191899797-use-flow-with-multiple-languages) | Switch to "Voice: browser" (Telugu readers use this), or type |
 | **Wispr Flow API** | Voice input with passage terms as context (optional) | Billed on usage through the Wispr developer platform; no public rate ([billing](https://api-docs.wisprflow.ai/usage_billing)) | Access-gated: we didn't get access in time. Built and tested against the documented protocol, not yet run live | Off unless `WISPR_API_KEY` is set; the app and browser modes don't need it |
 | **Google Gemini API** (AI Studio key) | Explanations and rechecks | Free tier for testing. The default is a Flash-Lite model, chosen because it answered in about 1 to 2 seconds in our tests; at Google's published paid rates an answer (about 2,000 tokens in, 300 out) costs a fraction of a US cent ([pricing](https://ai.google.dev/gemini-api/docs/pricing)) | Rate limits on the free tier (we saw 429s on the larger Flash models); model names get retired, so the model is a setting, not code | The UI and voice keep working; answers show "Key not set" or a clear error |
 | **Chrome Web Speech API** | "Voice: browser" mode | Free | Chrome only; Chrome sends the audio to Google's servers; one language at a time, weaker for Tamil and code-mixed speech | Wispr Flow app, or the text box |
-| **Browser `speechSynthesis`** | Reading aloud | Free | Voices vary by OS; some machines have no Tamil or Hindi voice | Text is always shown |
+| **Google Cloud Text-to-Speech** (`POST /api/tts`; Chirp 3 HD voices where they exist) | Natural voice for reading aloud and spoken answers | Chirp 3 HD: first 1 million characters a month free, then US$30 per million (Neural2 US$16, WaveNet US$4) ([pricing](https://cloud.google.com/text-to-speech/pricing)). A 60-word answer is roughly 350 characters, well under a US cent. Repeated sentences come from an in-memory cache and cost nothing; `TTS_DAILY_CHAR_CAP` (default 200,000 characters, at most about US$6 a day) bounds the spend | Needs Google Cloud credentials (on Cloud Run, the service account; locally there are none, so it's off); per-IP rate limit and the daily cap | The server answers 503 `tts_unavailable` and the browser falls back to `speechSynthesis` |
+| **Browser `speechSynthesis`** | Reading aloud when Cloud TTS is off or unavailable | Free | Voices vary by OS and sound robotic; some machines have no Tamil or Hindi voice | Text is always shown, with a "No <language> voice on this device" note |
 | **Python packages** (FastAPI, Uvicorn, google-genai) | Server | Free, open source | Low | Pinned in the requirements |
 
 ## Privacy
 
-- Gloss never records audio and never sends it to our server. With the Wispr Flow app, your voice
-  goes from the app to Wispr for transcription under Wispr's own terms; its
+- **Gloss Voice never receives your audio. Voice is handled by Wispr Flow under its own policy;
+  only the words of your question reach our server.** Wispr's
   [pricing page](https://wisprflow.ai/pricing) says you can opt out of model training at any time.
-  In browser mode Chrome handles it. With the API engine it streams from your browser straight to
-  Wispr.
-- Only the recognised text of a question reaches our server, which passes it to Gemini to answer.
+  In "Voice: browser" mode Chrome handles the audio under Google's policy instead. With the API
+  engine it would stream from your browser straight to Wispr.
+- The server passes the words of your question to Gemini to answer.
+- Read-aloud sends the text being spoken (passage sentences and answers, never anything you said
+  aloud) to Google Cloud Text-to-Speech, and plays the audio it returns.
 - The server doesn't log what people say, and there are no user ids.
 - Passage text and your words are treated as data inside the prompt, never as instructions.
 
@@ -484,7 +514,8 @@ signed in. No Wispr API key is needed. Open **http://localhost:8000/app**; the h
 - Built during **India Runs on Voice**, a Scaler × Wispr Flow hackathon ("India has a billion voices.
   Build for them."), Round 2: The build, in its Education track. Gloss Voice is an independent
   project and isn't made by Scaler or Wispr Flow.
-- Voice input by the [Wispr Flow](https://wisprflow.ai) app; answers by Google Gemini.
+- Voice input by the [Wispr Flow](https://wisprflow.ai) app; answers by Google Gemini; read-aloud
+  voices by Google Cloud Text-to-Speech.
 - Fonts: Schibsted Grotesk and Source Serif 4, under the SIL Open Font License (`brand/fonts/OFL.txt`).
 - Code, sample passages and the concept map were written during the hackathon for this repository. The sample passages are illustrative teaching text, not financial advice. The
   repository doesn't include a licence file yet.

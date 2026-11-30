@@ -156,3 +156,7 @@ Deployments). Nothing is pushed; Sourabh pushes.
   India Runs on Voice, a Scaler × Wispr Flow hackathon.
 - 30 Nov 20:06 IST, commit 7126170: https://gloss-voice-ken6podolq-el.a.run.app
 - 30 Nov 20:10 IST, commit de48b61: https://gloss-voice-ken6podolq-el.a.run.app
+- 30 Nov 20:15 IST, commit 735c6f0: https://gloss-voice-ken6podolq-el.a.run.app
+  Round 3 recording build. Live check: landing + map, /app, term note as Asha (Hindi, cricket analogy, 1.9 s),
+  "understood, thanks" resumes, natural voice hi-IN/en-IN Chirp 3 HD for notes and read-aloud, What's next 4 picks,
+  Learn more 3, no console errors. Known: YouTube picks can be off-language (fix ce53f87 deploys after recording).

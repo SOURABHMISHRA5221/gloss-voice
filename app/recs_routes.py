@@ -29,7 +29,7 @@ def build_recommender(
     cache = TTLCache()
     return Recommender(
         Source("youtube", youtube, DailyCap(settings.youtube_daily_searches, label="YouTube searches"),
-               settings.youtube_daily_searches, cache),
+               settings.youtube_daily_searches, cache, typed_share=4),
         Source("web", web, DailyCap(settings.tavily_daily_searches, label="Tavily searches"),
                settings.tavily_daily_searches, cache),
         knowledge,

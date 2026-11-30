@@ -29,7 +29,8 @@ CACHE_ENTRIES = 2000
 MAX_TERMS_IN = 10
 TOP_TERMS = 3
 MAX_NEXT = 6
-SEARCH_SHARE = 2  # typed search may use at most 1/SEARCH_SHARE of each day's cap
+FAILURE_TTL_S = 600  # a failed query is not retried for 10 minutes
+MIN_NEXT = 3
 LANG_NAMES = {"hi": "Hindi", "ta": "Tamil", "te": "Telugu", "mr": "Marathi", "bn": "Bengali"}
 READY = {"ready": True, "prerequisite": None, "text": "Ready for you"}
 
@@ -66,14 +67,14 @@ class TTLCache:
         entry = self._items.get(key)
         if entry is None:
             return None
-        if self._clock() - entry[0] >= self._ttl:
+        if self._clock() >= entry[0]:  # entry[0] is its expiry time
             del self._items[key]
             return None
         self._items.move_to_end(key)
         return entry[1]
 
-    def put(self, key: tuple[str, str, str], hits: list[Hit]) -> None:
-        self._items[key] = (self._clock(), list(hits))
+    def put(self, key: tuple[str, str, str], hits: list[Hit], ttl_s: float | None = None) -> None:
+        self._items[key] = (self._clock() + (self._ttl if ttl_s is None else ttl_s), list(hits))
         self._items.move_to_end(key)
         while len(self._items) > self._max:
             self._items.popitem(last=False)
@@ -100,8 +101,10 @@ class Target:
 class Source:
     """One upstream (YouTube or Tavily) with its cap and the shared cache."""
 
-    def __init__(self, name: str, client: SearchClient | None, cap: DailyCap, limit: int, cache: TTLCache) -> None:
+    def __init__(self, name: str, client: SearchClient | None, cap: DailyCap, limit: int, cache: TTLCache,
+                 typed_share: int = 2) -> None:
         self.name, self.client, self.cap, self.limit, self.cache = name, client, cap, limit, cache
+        self.typed_share = typed_share  # typed search may use at most 1/typed_share of the day's cap
 
     @property
     def enabled(self) -> bool:
@@ -114,7 +117,7 @@ class Source:
         cached = self.cache.get(key)
         if cached is not None:
             return cached
-        if typed and self.cap.used >= self.limit // SEARCH_SHARE:
+        if typed and self.cap.used >= self.limit // self.typed_share:
             return []  # typed search can't starve What's next
         if not self.cap.acquire():
             return []
@@ -123,6 +126,9 @@ class Source:
             hits = await self.client.search(query, lang)
         except Exception as exc:  # noqa: BLE001 - any failure means "fewer picks", never an error
             log.warning("%s search failed: %s", self.name, type(exc).__name__)
+            # Remember the failure briefly, so a broken key or quota error can't drain the cap
+            # one retry at a time.
+            self.cache.put(key, [], ttl_s=FAILURE_TTL_S)
             return []
         self.cache.put(key, hits)
         return hits
@@ -205,7 +211,7 @@ class Recommender:
     # ---- routes ----
     async def _articles(self, label: str, lang: str, spend: Spend) -> list[Hit]:
         hits = await self.web.find(article_query(label, lang), lang, spend)
-        if lang != "en" and len([h for h in hits if h["type"] == "article"]) < 2:
+        if lang != "en" and not any(h["type"] == "article" for h in hits):  # English only when nothing came back
             hits = hits + await self.web.find(article_query(label, "en"), "en", spend)
         return [h for h in hits if h["type"] == "article"]
 
@@ -237,6 +243,14 @@ class Recommender:
             picked += [(h, target) for h in take(hits, "article", 1)]
         picked += [(h, top) for h in take(podcasts, "podcast", 1)]
         picked += [(h, top) for h in video_hits[1:]]
+        # Thin topics: top up to MIN_NEXT from whatever else came back (any type, not shown yet).
+        leftovers = [(h, top) for h in [*videos, *podcasts]] + [(h, t) for t, hits in zip(targets, articles) for h in hits]
+        for h, t in leftovers:
+            if len(picked) >= MIN_NEXT:
+                break
+            if h["url"] not in seen:
+                seen.add(h["url"])
+                picked.append((h, t))
         items = [self.item(h, t, persona, targets) for h, t in picked[:MAX_NEXT]]
         return items, [t.term for t in targets], spend
 

@@ -149,14 +149,33 @@ def test_youtube_cap_serves_cached_or_nothing():
     assert cached["items"][0]["type"] == "video"
 
 
-def test_typed_search_may_use_only_half_the_cap():
+def test_typed_search_may_use_only_a_quarter_of_youtube_and_half_of_tavily():
     yt, web = FakeSearch("youtube"), FakeSearch("web")
-    c = client(yt, web, youtube_daily_searches=2, tavily_daily_searches=2)
+    c = client(yt, web, youtube_daily_searches=4, tavily_daily_searches=2)
     c.get("/api/search", params={"q": "black holes"})
     out = c.get("/api/search", params={"q": "volcanoes"}).json()
     assert out["items"] == [] and len(yt.queries) == 1
     # What's next can still use the rest.
     assert c.get("/api/learn-more", params={"term": "repo rate"}).json()["items"][0]["type"] == "video"
+
+
+def test_a_failed_query_is_not_retried_and_cannot_drain_the_cap():
+    yt = FakeSearch("youtube", fail=RuntimeError("quota"))
+    c = client(yt, FakeSearch("web"), youtube_daily_searches=40)
+    for _ in range(5):
+        c.get("/api/learn-more", params={"term": "repo rate"})
+    assert len(yt.queries) == 1
+
+
+def test_next_tops_up_to_three_when_only_one_source_answers():
+    class ArticlesOnlyOnce(FakeSearch):
+        async def search(self, query, lang):
+            hits = await super().search(query, lang)
+            return hits if "podcast" in query else hits[:1]  # thin: one article per term
+
+    out = client(None, ArticlesOnlyOnce("web")).get(
+        "/api/next", params={"sample": "en-lecture-repo-emi", "terms": "repo rate", "lang": "en"}).json()
+    assert len(out["items"]) >= 3
 
 
 def test_search_sends_the_typed_topic_and_validates_length():

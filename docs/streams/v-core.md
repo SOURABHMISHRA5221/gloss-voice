@@ -247,7 +247,8 @@ All of it is in CONTRACT.md ("Round 3 changes" and "POST /api/tts"). 243 tests p
 
 - P0-1 natural voice, `POST /api/tts` (app/tts.py). Google Cloud Text-to-Speech over REST with
   Application Default Credentials, no key. It turns on only on Cloud Run (K_SERVICE) or when
-  GOOGLE_APPLICATION_CREDENTIALS is set, so a plain `docker compose up` answers 503
+  TTS_ENABLED=true is set (never inferred from a machine-wide GOOGLE_APPLICATION_CREDENTIALS, which
+  may belong to another project), so a plain `docker compose up` answers 503
   tts_unavailable and the browser voice reads instead. The voice comes from the live voices list:
   Chirp 3 HD first, then Neural2, WaveNet, Standard; text in an Indian script gets that script's
   voice, Latin text (English, Hinglish) gets en-IN; a language with no voice falls back to en-IN.

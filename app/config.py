@@ -26,8 +26,10 @@ class Settings:
     # True on Cloud Run (it sets K_SERVICE): the client IP is then read from X-Forwarded-For.
     trust_forwarded_for: bool = False
     tts_daily_char_cap: int = DEFAULT_TTS_DAILY_CHAR_CAP
-    # Natural voice (Google Cloud TTS) needs Application Default Credentials: on Cloud Run (K_SERVICE)
-    # or with GOOGLE_APPLICATION_CREDENTIALS. Elsewhere /api/tts answers 503 and browsers fall back.
+    # Natural voice (Google Cloud TTS) uses Application Default Credentials. It is on only on Cloud
+    # Run (K_SERVICE: our own service account and project) or with an explicit TTS_ENABLED=true. A
+    # machine-wide GOOGLE_APPLICATION_CREDENTIALS is deliberately NOT enough: it may belong to some
+    # other project, which this app must never call or bill. Elsewhere /api/tts answers 503.
     tts_enabled: bool = False
 
     @property
@@ -76,5 +78,5 @@ def load_settings(env: Mapping[str, str] = os.environ) -> Settings:
         rate_limit_per_minute=_int(env.get("RATE_LIMIT_PER_MINUTE"), DEFAULT_RATE_LIMIT_PER_MINUTE, 1, 1000),
         trust_forwarded_for=bool(env.get("K_SERVICE")),
         tts_daily_char_cap=_int(env.get("TTS_DAILY_CHAR_CAP"), DEFAULT_TTS_DAILY_CHAR_CAP, 1, 100_000_000),
-        tts_enabled=bool(env.get("K_SERVICE") or _clean(env.get("GOOGLE_APPLICATION_CREDENTIALS"))),
+        tts_enabled=bool(env.get("K_SERVICE")) or _clean(env.get("TTS_ENABLED")).lower() in ("1", "true", "yes"),
     )

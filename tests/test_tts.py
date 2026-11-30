@@ -167,7 +167,10 @@ def test_audio_cache_evicts_least_recent_by_size():
 def test_settings_turn_tts_on_only_with_credentials():
     assert load_settings({}).tts_enabled is False
     assert load_settings({"K_SERVICE": "gloss"}).tts_enabled is True
-    assert load_settings({"GOOGLE_APPLICATION_CREDENTIALS": "/x.json"}).tts_enabled is True
+    # A machine-wide credentials file may belong to another project: never enough on its own.
+    assert load_settings({"GOOGLE_APPLICATION_CREDENTIALS": "/x.json"}).tts_enabled is False
+    assert load_settings({"TTS_ENABLED": "true"}).tts_enabled is True
+    assert load_settings({"TTS_ENABLED": "false"}).tts_enabled is False
     assert load_settings({}).tts_daily_char_cap == 200_000
     assert load_settings({"TTS_DAILY_CHAR_CAP": "5000"}).tts_daily_char_cap == 5000
 

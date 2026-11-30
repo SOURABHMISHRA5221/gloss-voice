@@ -16,17 +16,17 @@ Built for **India Runs on Voice** · a Scaler × Wispr Flow hackathon · Round 2
 <img alt="Answers: Gemini" src="https://img.shields.io/badge/Answers-Gemini-134e4a">
 <img alt="Run: docker compose up" src="https://img.shields.io/badge/Run-docker%20compose%20up-134e4a">
 <img alt="Languages: Hindi · Hinglish · Tamil · Telugu · English" src="https://img.shields.io/badge/Languages-Hindi%20%C2%B7%20Hinglish%20%C2%B7%20Tamil%20%C2%B7%20Telugu%20%C2%B7%20English-134e4a">
-<img alt="Tests: 167 + 62 + 120 passing" src="https://img.shields.io/badge/Tests-167%20%2B%2062%20%2B%20120%20passing-15803d">
+<img alt="Tests: 280 + 64 + 120 passing" src="https://img.shields.io/badge/Tests-280%20%2B%2064%20%2B%20120%20passing-15803d">
 
 [Live demo](https://gloss-voice-1039654112969.asia-south1.run.app) ·
 Demo video: coming soon ·
 [Deck](docs/deck.md) ·
 [Quick start](#quick-start)
 
-<img src="web/landing/app-laptop.jpg" alt="The Gloss Voice reader: the English repo-rate lecture viewed as Ravi, with Monetary Policy Committee and basis points underlined, and a note card explaining the committee with a software analogy" width="900">
+<img src="docs/images/app-note.png" alt="The Gloss Voice reader: the English repo-rate lecture viewed as Asha, with repo rate underlined, and a note card for repo rate in Hindi with a cricket analogy, labelled general knowledge, and Listen and speed controls" width="900">
 
-<sub>A real capture of the app with a real Gemini answer: Ravi asked about the Monetary Policy
-Committee, and the note explains it with a software analogy.</sub>
+<sub>A real capture of the live app with a real Gemini answer: Asha clicked the underlined "repo
+rate", and the note explains it in Hindi with a cricket analogy, the English term kept.</sub>
 
 </div>
 
@@ -68,13 +68,16 @@ along and give up.
 1. **Pick a passage and who's reading.** One card on the home screen sets the language you think in
    and the reader you're viewing as. Six samples ship (finance in Hindi, English, Tamil and Telugu,
    and a science lesson), or use **Paste your own text**.
-2. **Read or listen.** Gloss reads aloud sentence by sentence in a natural Google voice for your
-   language, with Pause, Resume, Stop and speed on the card, and always knows where you are.
+2. **Read or listen.** Gloss reads aloud sentence by sentence (Read aloud / Pause), in a natural
+   Google voice on the live demo and your browser's voice otherwise, and always knows where you
+   are. Answer cards have Listen, Pause, Resume, Stop, a 0.9× / 1× / 1.15× speed and a "Read
+   answers aloud" switch.
 3. **Only your gaps are underlined.** Click or tap one (or Tab to it and press Enter) and a note
    opens for that term. That's the quiet path; no microphone needed.
 4. **Or ask out loud.** Press Space, hold your Wispr Flow key and ask the way you talk, in Hinglish,
    Hindi, Tamil or English. Wispr Flow types it into the box (the box shows "Typed by Wispr Flow"),
-   and Gloss sends it 1.5 seconds later. Telugu goes through the browser's speech recognition.
+   and Gloss sends it 1.5 seconds later. For Telugu, switch the header to "Voice: browser" (Chrome's
+   speech recognition); Wispr Flow doesn't list Telugu.
 5. **Gloss finds "this".** It reads "this" or "ye" from the sentence you're on and the two before
    it, and offers two or three choices when it isn't sure.
 6. **A short answer in your language**: what it means, why it matters in this sentence, and an
@@ -84,20 +87,21 @@ along and give up.
    again. Say "theek hai" or "understood, thanks" to carry on, or "aur simple" for a simpler answer.
 8. **A recheck after each section**: say what you understood, and Gloss tells you what you got and
    what the text also says. No score, no right or wrong.
-9. **What's next.** A few videos, articles and podcasts for the terms you asked about or marked
+9. **What's next.** In the last section and after the recheck (not for pasted text): a few videos, articles and podcasts for the terms you asked about or marked
    "This is new", each labelled "Suggested from YouTube" or "Suggested from the web", and marked
    "Ready for you" or "A stretch: read up on interest rate first" from the concept map (no model
-   involved). A note's **Learn more** and a small search box use the same sources.
+   involved). A note's **Learn more** and the home screen's "Or find something to learn" search
+   box use the same sources.
 
 <table border="0">
   <tr>
-    <td valign="top"><img src="docs/images/landing-hero.png" alt="The Gloss Voice landing page: the headline 'Talk to your content, in the language you think in.' beside a sample note card for repo rate with a cricket analogy" width="620"></td>
-    <td valign="top"><img src="web/landing/app-phone.jpg" alt="The Gloss Voice reader on a phone, with the passage and the ask bar at the bottom" width="220"></td>
+    <td valign="top"><img src="docs/images/landing-hero.png" alt="The Gloss Voice landing page: the headline 'Consume anything. Understand all of it. In your language.' beside a real Hinglish answer card for repo rate with a cricket analogy and a 'Typed by Wispr Flow' tag on the question" width="620"></td>
+    <td valign="top"><img src="docs/images/app-phone.png" alt="The Gloss Voice reader on a phone: the repo rate note card in Hindi with a cricket analogy, above the ask bar" width="220"></td>
   </tr>
 </table>
 
 <sub>Left: the landing page at <code>/</code> (the app itself is at <code>/app</code>). Right: the
-reader on a phone. Both are real captures.</sub>
+same note on a phone. Both are real captures of the live app, 30 Nov.</sub>
 
 ## Personas and the knowledge map
 
@@ -112,16 +116,17 @@ as** switches between them:
 - **Meena · first-time investor** (Tamil; running-a-household analogies) knows deposits and EMIs
   but is new to funds, home loans and policy rates.
 
-<img src="docs/images/personas.png" alt="The first section of the English repo-rate lecture three times: for Asha only repo rate is underlined; for Ravi Monetary Policy Committee and basis points; for Meena all three" width="760">
+<img src="docs/images/personas.png" alt="The first section of the English repo-rate lecture three times: for Asha only repo rate is underlined; for Ravi Monetary Policy Committee and basis points; for Meena all three. Each shows a small inline hint chip in the reader's language" width="620">
 
-<sub>The same section of the English lecture as Asha (1 marked term), Ravi (2) and Meena (3).
+<sub>The same section of the English lecture, top to bottom, as Asha (1 marked term), Ravi (2) and
+Meena (3), each with a small hint chip in their own language.
 Across the whole lecture: Asha 5, Ravi 4, Meena 8.</sub>
 
 Each note has **Knew this** / **This is new**. The choice is saved per persona in your browser, and
 the marks and the map update at once. Asking a question pins a note; only these two buttons move
 the map.
 
-<img src="docs/images/knowledge-map.png" alt="The knowledge map section of the landing page: concept dots grouped into five areas, filled for known and hollow for new, with a View as control and a sample line marked for Asha" width="900">
+<img src="docs/images/knowledge-map.png" alt="The knowledge map section of the landing page: concept dots grouped into six areas, filled for known and hollow for new, with a View as control and a sample line marked for Asha" width="900">
 
 <sub>The knowledge map on the landing page: filled dots are known, hollow dots are new to the
 chosen reader.</sub>
@@ -183,7 +188,7 @@ Solid arrows are the path the demo uses:
 - **Gemini:** `gemini-3.5-flash-lite` by default. The answer comes back with the English term and the
   quoted sentence; the front end shows the card and pins a note at the line.
 - **Cloud Text-to-Speech:** the front end asks `POST /api/tts` for each sentence it reads aloud and
-  for spoken answers; the server picks a Chirp 3 HD voice for the language, caches the audio, and
+  for spoken answers; the server picks a Chirp 3 HD voice for the language where one exists (else Neural2 or WaveNet), caches the audio, and
   answers 503 when it can't, so the browser falls back to `speechSynthesis`.
 - **localStorage:** notes, "where I get stuck" counts, and Knew this / This is new per persona.
 
@@ -275,6 +280,7 @@ set.
 | `GEMINI_MODEL` | Which Gemini model to use | Default `gemini-3.5-flash-lite` |
 | `GEMINI_DAILY_CAP` | Most Gemini calls (questions plus rechecks) the server makes per day. Past it, people see a friendly message starting "Gloss is busy right now" (reading and notes keep working) | Default 2000 |
 | `RATE_LIMIT_PER_MINUTE` | Questions and rechecks allowed per minute from one client IP address. Past it, the same friendly busy message | Default 20 |
+| `TTS_ENABLED` | Turns on Google Cloud Text-to-Speech outside Cloud Run (uses your default Google credentials; on automatically on Cloud Run) | Default false: read-aloud uses the browser's voice |
 | `TTS_DAILY_CHAR_CAP` | Most characters sent to Google Cloud Text-to-Speech per day. Past it, read-aloud falls back to the browser's voice | Default 200000 |
 | `YOUTUBE_API_KEY` | Optional. Videos in What's next, Learn more and Search | No videos |
 | `YOUTUBE_DAILY_SEARCHES` | Most YouTube searches per day (each costs 100 of the key's 10,000 daily units) | Default 40 |
@@ -341,10 +347,10 @@ instead, or just type.
 
 ## How we tested it
 
-Measured on 29 Nov 2026 at commit `23eb479`, with no keys (the model and Wispr are faked in the
+Measured on 30 Nov 2026 at commit `de48b61`, with no keys (the model and Wispr are faked in the
 automated tests).
 
-**API tests (pytest): 167 passed**, in under 2 seconds.
+**API tests (pytest): 280 passed**, in a few seconds.
 
 - `test_api.py`: routes, the `{error, code}` shape, sample loading (broken and misnamed files
   skipped, unsafe ids refused), static files and security headers.
@@ -367,9 +373,17 @@ automated tests).
 - `test_brand.py`: `/brand/` content types and caching, no directory listing, no path traversal, no
   `.env` through it.
 - `test_downloads.py`: the Wispr dictionary downloads, and that nothing else in `data/` is served.
+- `test_tts.py`: `/api/tts` against a faked Google client: voice choice (Chirp 3 HD first), the
+  cache, the daily character cap, the rate limit and the 503 fallback.
+- `test_round3.py`: "understood, thanks", "theek hai, shukriya" and similar resume in every language
+  while real questions containing those words still get answered; no answer card with an empty body;
+  clicked terms get a full note.
+- `test_recs.py`: What's next, Learn more and Search against faked YouTube and Tavily: caps, the
+  24-hour cache, readiness from the graph, and that only term labels and typed words are sent.
+- `test_files_readable.py`: every served file is readable by the app's non-root user.
 
-**Front-end logic (node --test): 62 passed.** `tests/js` (48): auto-send after 1.5 s, the Wispr
-message protocol and audio encoding, the audio worklet. `tests/web` (14): resume, simpler and skip
+**Front-end logic (node --test): 64 passed.** `tests/js` (48): auto-send after 1.5 s, the Wispr
+message protocol and audio encoding, the audio worklet. `tests/web` (16): resume, simpler and skip
 words (Hindi, Tamil, Telugu, English), questions not mistaken for commands, the default voice mode,
 language codes, general-knowledge labels per part, Telugu voice detection, paste parsing and hints.
 
@@ -409,9 +423,9 @@ to 0 and small tap targets from 70 to 0.
 **Reproduce it:**
 
 ```bash
-docker compose run --rm app pytest            # 167 API tests (or: pip install -r requirements-dev.txt && pytest)
+docker compose run --rm app pytest            # 280 API tests (or: pip install -r requirements-dev.txt && pytest)
 node --test tests/js/*.test.mjs               # 48 (Node 22+, on the host)
-node --test tests/web/*.test.mjs              # 14
+node --test tests/web/*.test.mjs              # 16
 python tools/check_graph.py                   # graph and personas against the samples
 # Browser tests need Playwright and Google Chrome on the host, and the app on :8000:
 python tests/web/e2e_landing_map.py
@@ -471,10 +485,10 @@ signed in. No Wispr API key is needed. Open **http://localhost:8000/app**; the h
 | **Wispr Flow API** | Voice input with passage terms as context (optional) | Billed on usage through the Wispr developer platform; no public rate ([billing](https://api-docs.wisprflow.ai/usage_billing)) | Access-gated: we didn't get access in time. Built and tested against the documented protocol, not yet run live | Off unless `WISPR_API_KEY` is set; the app and browser modes don't need it |
 | **Google Gemini API** (AI Studio key) | Explanations and rechecks | Free tier for testing. The default is a Flash-Lite model, chosen because it answered in about 1 to 2 seconds in our tests; at Google's published paid rates an answer (about 2,000 tokens in, 300 out) costs a fraction of a US cent ([pricing](https://ai.google.dev/gemini-api/docs/pricing)) | Rate limits on the free tier (we saw 429s on the larger Flash models); model names get retired, so the model is a setting, not code | The UI and voice keep working; answers show "Key not set" or a clear error |
 | **Chrome Web Speech API** | "Voice: browser" mode | Free | Chrome only; Chrome sends the audio to Google's servers; one language at a time, weaker for Tamil and code-mixed speech | Wispr Flow app, or the text box |
-| **Google Cloud Text-to-Speech** (`POST /api/tts`; Chirp 3 HD voices where they exist) | Natural voice for reading aloud and spoken answers | Chirp 3 HD: first 1 million characters a month free, then US$30 per million (Neural2 US$16, WaveNet US$4) ([pricing](https://cloud.google.com/text-to-speech/pricing)). A 60-word answer is roughly 350 characters, well under a US cent. Repeated sentences come from an in-memory cache and cost nothing; `TTS_DAILY_CHAR_CAP` (default 200,000 characters, at most about US$6 a day) bounds the spend | Needs Google Cloud credentials (on Cloud Run, the service account; locally there are none, so it's off); per-IP rate limit and the daily cap | The server answers 503 `tts_unavailable` and the browser falls back to `speechSynthesis` |
+| **Google Cloud Text-to-Speech** (`POST /api/tts`; Chirp 3 HD voices where they exist) | Natural voice for reading aloud and spoken answers | Chirp 3 HD: first 1 million characters a month free, then US$30 per million (Neural2 US$16, WaveNet US$4) ([pricing](https://cloud.google.com/text-to-speech/pricing)). A 60-word answer is roughly 350 characters: free within the monthly million, about one US cent after it. Repeated sentences come from an in-memory cache and cost nothing; `TTS_DAILY_CHAR_CAP` (default 200,000 characters, at most about US$6 a day) bounds the spend | Needs Google Cloud credentials (on Cloud Run, the service account; elsewhere it's off unless `TTS_ENABLED=true`); per-IP rate limit and the daily cap | The server answers 503 `tts_unavailable` and the browser falls back to `speechSynthesis` |
 | **YouTube Data API v3** (`YOUTUBE_API_KEY`, optional) | Videos in What's next, Learn more and Search | Free quota: 10,000 units a day, and one search costs 100 ([quota costs](https://developers.google.com/youtube/v3/determine_quota_cost)). `YOUTUBE_DAILY_SEARCHES` (default 40) keeps us well inside it; every query is cached for 24 hours | Quota runs out or the key is missing | No videos; the panel shows what's left, or hides when empty. The reader never sees an error |
 | **Tavily search** (`TAVILY_API_KEY`, optional) | Articles and podcasts in What's next, Learn more and Search | Free plan: 1,000 credits a month, and a basic search costs one; then US$0.008 a credit pay-as-you-go ([pricing](https://www.tavily.com/pricing)). `TAVILY_DAILY_SEARCHES` (default 150) and a 24-hour cache bound it | At the full daily cap the free month's credits last about a week; then Tavily refuses until they reset | No articles or podcasts; same as above |
-| **Browser `speechSynthesis`** | Reading aloud when Cloud TTS is off or unavailable | Free | Voices vary by OS and sound robotic; some machines have no Tamil or Hindi voice | Text is always shown, with a "No <language> voice on this device" note |
+| **Browser `speechSynthesis`** | Reading aloud when Cloud TTS is off or unavailable | Free | Voices vary by OS and sound robotic; some machines have no Tamil or Hindi voice | Text is always shown, with a note such as "No Tamil voice on this device" |
 | **Python packages** (FastAPI, Uvicorn, google-genai) | Server | Free, open source | Low | Pinned in the requirements |
 
 ## Privacy
@@ -516,7 +530,8 @@ signed in. No Wispr API key is needed. Open **http://localhost:8000/app**; the h
 - **"Voice: browser" does nothing:** use desktop Chrome and allow the microphone for localhost in
   Chrome's site settings, or type.
 - **Check what the server sees:** `curl localhost:8000/api/health` returns
-  `{"ok": true, "gemini": true|false, "wispr": true|false}` (`wispr` is about the optional API key).
+  `ok`, and true/false for `gemini`, `wispr` (the optional API key), `tts`, `youtube` and
+  `web_search`, plus `tts_error` naming why natural voice last failed.
 
 </details>
 
@@ -528,7 +543,7 @@ signed in. No Wispr API key is needed. Open **http://localhost:8000/app**; the h
 ## Credits and licence
 
 - Built during **India Runs on Voice**, a Scaler × Wispr Flow hackathon ("India has a billion voices.
-  Build for them."), Round 2: The build, in its Education track. Gloss Voice is an independent
+  Build for them."), Round 2: The build, in the Inclusive education theme. Gloss Voice is an independent
   project and isn't made by Scaler or Wispr Flow.
 - Voice input by the [Wispr Flow](https://wisprflow.ai) app; answers by Google Gemini; read-aloud
   voices by Google Cloud Text-to-Speech.

@@ -88,7 +88,11 @@ What's next, Learn more, Search (30 Nov 19:40, v-core; briefs/round3-next.md). S
     A failed upstream query is remembered as empty for 10 minutes (no retry burning the cap).
   Language: YouTube relevanceLanguage = the reader's language (hi/ta/te/mr/bn, else en); Tavily
     adds "in Hindi/Tamil/Telugu/Marathi/Bengali" to the query, with an English query as fallback
-    only when that finds no article. "lang" on each item is the detected language (script of the
+    only when that finds no article. Videos (30 Nov fix): kept ONLY if their detected language is
+    the reader's or English, the reader's first; others and unknown are dropped (relevanceLanguage
+    is just a hint). Detection: YouTube's audio language, else the title's script, else a language
+    named in the title ("in Malayalam"), else Latin = English. Any youtube.com / youtu.be result
+    from Tavily is type "video", source "YouTube", under the same rule. "lang" on each item is the detected language (script of the
     title, or YouTube's audio language), null if unknown.
   Limits: 20 requests/min per client IP shared by the three routes (429 rate_limited);
     YOUTUBE_DAILY_SEARCHES (default 40; one search costs 100 of the key's 10,000 daily units) and

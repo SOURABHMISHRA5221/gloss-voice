@@ -79,4 +79,15 @@ Files: `web/landing.html`, `web/landing.css`, `web/landing.js`, new `web/landing
   phones, footer links 44 px, inactive chips have a visible border. Left as is: Tamil/Telugu label
   "why it matters" as general knowledge while Hindi/English say "from the text" (real data, not edited).
 - For v-web (from the review, their files): the map's "Knew this" buttons share one accessible
-  name; `aria-label="Knew this: <term>"` would fix it.
+  name; `aria-label="Knew this: <term>"` would fix it. (Done by v-web, 6f41345.)
+- Later on 30 Nov: the "What's next" line (f36746b, integrator-approved wording).
+- Looping hero demo (d12b11d): the question lands, then the note fills in part by part
+  (term → meaning → why → example), holds 5 s, and repeats (~13 s). It uses the answer already on
+  the card, so no new data. Captions and a step counter are in the DOM. "Pause demo" shows the
+  full note. The loop suspends off-screen and in hidden tabs. Under prefers-reduced-motion it's a
+  static full frame with no controls; with no JS the full card shows. Margo goes idle → think →
+  happy. A chip click shows that answer in full, and an sr-only live region announces it; the note
+  no longer has aria-live, so the loop is silent for screen readers.
+- `web/landing/app-laptop.jpg` recaptured (e8e2e4e) from the live deploy f995aff: Asha, the
+  repo-rate lecture, and the repo rate note opened by tapping the term (one term note, one Gemini
+  call; a trial capture a minute earlier cost one more).

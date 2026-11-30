@@ -162,3 +162,7 @@ Deployments). Nothing is pushed; Sourabh pushes.
   Learn more 3, no console errors. Known: YouTube picks can be off-language (fix ce53f87 deploys after recording).
 - 30 Nov 20:47 IST, commit f995aff: https://gloss-voice-ken6podolq-el.a.run.app
   Video-language fix. Live: learn-more repo rate en/ta and next (en lecture, ta savings) show 0 off-language videos.
+- 30 Nov 21:19 IST, commit 83d032e: https://gloss-voice-ken6podolq-el.a.run.app
+  FINAL round 3 build; site frozen after it. Live: hero loop plays (1440; 390 once in view), pause holds the full note,
+  reduced motion is a still; /app term note, resume, Chirp 3 HD voice, What's next from cache, 0 off-language videos.
+  Prewarm 21:22: YouTube 20, Tavily 57 searches.

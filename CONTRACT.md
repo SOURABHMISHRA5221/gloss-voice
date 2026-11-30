@@ -12,20 +12,51 @@
                   "key_points": ["...", "..."], "hard_terms": ["repo rate", "inflation"] } ] }
 
 ## API (JSON; every error is {"error": "...", "code": "..."}; a missing key is code "key_not_set")
-GET  /api/health -> {"ok":true,"gemini":bool,"wispr":bool}
+GET  /api/health -> {"ok":true,"gemini":bool,"wispr":bool,"tts":bool}   # tts: natural voice configured (round 3)
 GET  /api/samples -> [{"id","title","language","kind"}]
 GET  /api/samples/{id} -> the sample JSON above
 POST /api/explain
   in:  {"question":"ruko ye kya hai", "question_lang":"hi|en|ta|te|mr|bn|auto",
         "explain_lang":"hi|hi-Latn|en|ta|te|mr|bn|mix", "context":["prev sentence","prev","current"],
         "hard_terms":["..."], "stuck_topics":["..."], "simpler":false}
-  out: {"status":"answer|choose|not_in_content", "term":"repo rate",
+  out: {"status":"answer|choose|not_in_content|resume", "term":"repo rate",
         "choices":["repo rate","reverse repo rate"],              # only when status=choose
         "meaning":"...", "why_here":"...", "example":"...",       # in explain_lang
         "english_term":"repo rate", "quoted_sentence":"...", "general_knowledge":bool,
         "general_knowledge_parts":["example"],   # which of meaning|why_here|example are NOT
                                                  # from the content; general_knowledge = any of them
         "speak":"one string to read aloud, under ~60 words", "topic":"monetary policy"}
+Round 3 changes to /api/explain (30 Nov, v-core):
+  - optional "term": "repo rate" = a TERM NOTE (the reader clicked an underlined term). "question" may
+    then be empty or missing; the server explains exactly that term for the sentence in "context"
+    (send the clicked sentence LAST), never answers "choose" or "resume", and returns the same answer
+    shape as a spoken question: meaning, why_here, example (an analogy from the persona's frame when
+    "persona" is sent), english_term, quoted_sentence, general_knowledge(_parts), frame, concept, speak.
+  - status "resume": the question was only a carry-on phrase ("understood, thanks", "theek hai
+    shukriya", "got it", "புரிஞ்சுது", "అర్థమైంది"...). No model call; every other field is empty.
+    The front end treats it exactly like its own resume intent (back to reading, carry on playing).
+    A real question containing these words ("ok, what is repo rate?") is still a question.
+  - status "not_in_content" now also fills "meaning" with the same fixed message as "speak", so no
+    renderer can show an empty card. Front ends should show it as a message, not as a note.
+  - an "answer" never has an empty body: if the model gives no usable text the server answers 422
+    {"code":"empty_question","error":"Didn't catch that. Try again, or type it."} (the retry path).
+POST /api/tts (30 Nov, v-core): natural voice for answers and read-aloud.
+  in:  {"text":"one sentence or one answer, 1..600 chars", "lang":"hi|hi-Latn|en|ta|te|mr|bn|mix"}
+       (an -IN tag such as "ta-IN" is accepted too)
+  out: 200 audio/mpeg (MP3 bytes). Headers: X-TTS-Voice (the Google voice used),
+       Cache-Control: private, max-age=86400. Play it through an <audio> element; change speed with
+       audio.playbackRate (the server always synthesises at 1x).
+  errors: 422 invalid_request (empty, or over 600 chars: split by sentence first),
+       422 nothing_to_say (only punctuation or emoji: skip it, don't fall back),
+       429 rate_limited (60 TTS requests/min per client IP, separate from the question limit),
+       503 tts_unavailable (no Google credentials, e.g. local docker compose; TTS_DAILY_CHAR_CAP
+       reached; or any Google error). The front end falls back to speechSynthesis on ANY non-200,
+       and after a 503 may stop calling /api/tts for the rest of the page session.
+  Voice: Google Cloud Text-to-Speech, picked per language from the live voices list: Chirp 3 HD
+       where it exists, else Neural2, else WaveNet, else Standard. Text written in Devanagari, Tamil,
+       Telugu or Bengali script gets that script's voice whatever "lang" says; Latin-script text for
+       hi-Latn or mix gets the en-IN voice. Repeated text comes from an in-memory cache and doesn't
+       count against the daily character cap. Nothing is stored on disk.
 POST /api/recheck
   in:  {"said":"...", "lang":"hi", "explain_lang":"hi", "key_points":["..."], "section_text":"..."}
   out: {"caught":["..."], "also_says":[{"point":"...","quote":"..."}], "speak":"...", "differently":["..."]}

@@ -28,9 +28,10 @@ def _now_ist() -> datetime:
 
 
 class DailyCap:
-    def __init__(self, limit: int, clock: Callable[[], datetime] = _now_ist) -> None:
+    def __init__(self, limit: int, clock: Callable[[], datetime] = _now_ist, *, label: str = "Gemini calls") -> None:
         self._limit = limit
         self._clock = clock
+        self._label = label
         self._day: date | None = None
         self._used = 0
 
@@ -38,15 +39,16 @@ class DailyCap:
     def used(self) -> int:
         return self._used
 
-    def acquire(self) -> bool:
+    def acquire(self, amount: int = 1) -> bool:
+        """Take `amount` units of today's cap (calls, or characters for TTS); False if they don't fit."""
         today = self._clock().astimezone(IST).date()
         if today != self._day:
             self._day, self._used = today, 0
-        if self._used >= self._limit:
+        if self._used + amount > self._limit:
             return False
-        self._used += 1
+        self._used += amount
         if self._used == self._limit:
-            log.warning("Daily Gemini cap of %d reached for %s IST", self._limit, today.isoformat())
+            log.warning("Daily cap of %d %s reached for %s IST", self._limit, self._label, today.isoformat())
         return True
 
 

@@ -253,3 +253,35 @@ def test_parsing_helpers():
 @pytest.fixture
 def anyio_backend():
     return "asyncio"
+
+
+# ---- tools/prewarm.py ----
+
+def test_prewarm_counts_searches_and_stops_at_the_budget(monkeypatch, capsys):
+    import importlib.util
+    import sys as _sys
+
+    spec = importlib.util.spec_from_file_location("prewarm", Path(__file__).resolve().parent.parent / "tools" / "prewarm.py")
+    prewarm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(prewarm)
+    monkeypatch.setattr(prewarm, "PACE_S", 0)
+    calls = []
+
+    def fake_get(base, path, params=None):
+        calls.append(path)
+        if path == "/api/health":
+            return {"youtube": True, "web_search": True}, {}
+        if path == "/api/samples":
+            return [{"id": "s1"}, {"id": "s2"}], {}
+        if path == "/api/personas":
+            return [{"id": "asha", "think_lang": "hi"}], {}
+        if path.startswith("/api/samples/"):
+            return {"sections": [{"gaps": ["repo rate", "EMI"]}]}, {}
+        return {"items": [1, 2, 3], "terms": ["repo rate"]}, {"youtube": 1, "web": 2}
+
+    monkeypatch.setattr(prewarm, "get", fake_get)
+    monkeypatch.setattr(_sys, "argv", ["prewarm", "http://x", "--youtube-budget", "3", "--web-budget", "100"])
+    assert prewarm.main() == 0
+    out = capsys.readouterr().out
+    assert "fresh searches spent: YouTube 3" in out
+    assert calls.count("/api/next") == 2 and calls.count("/api/learn-more") == 1

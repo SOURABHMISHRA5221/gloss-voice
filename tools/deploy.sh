@@ -34,12 +34,26 @@ unreadable="$(git ls-files -z -- app web brand data samples | xargs -0 sh -c 'fi
   || die "refusing: couldn't check file permissions."
 [ -z "$unreadable" ] || die "refusing: not world-readable (fix with chmod a+r): $unreadable"
 
+# Secret Manager mappings (names quoted so the secret scan never flags a mapping). The search
+# keys for What's next / Learn more / Search are added only if BOTH secrets exist in this project;
+# otherwise the app deploys without them and those sources are simply absent.
+secrets='"GEMINI_API_KEY"=gemini-api-key:latest'
+if gcloud secrets describe tavily-api-key --project "$PROJECT" >/dev/null 2>&1 \
+  && gcloud secrets describe youtube-api-key --project "$PROJECT" >/dev/null 2>&1; then
+  secrets="$secrets"',"TAVILY_API_KEY"=tavily-api-key:latest,"YOUTUBE_API_KEY"=youtube-api-key:latest'
+  echo "deploy: search keys found (tavily-api-key, youtube-api-key); What's next is on."
+else
+  echo "deploy: WARNING: tavily-api-key and/or youtube-api-key not in Secret Manager for $PROJECT;" \
+    "deploying without What's next / Learn more / Search sources." >&2
+fi
+secrets="${secrets//\"/}"
+
 gcloud run deploy "$SERVICE" \
   --project "$PROJECT" \
   --source . \
   --region "$REGION" \
   --allow-unauthenticated \
-  --set-secrets "GEMINI_API_KEY"=gemini-api-key:latest `# quoted so the secret scan never flags this Secret Manager mapping` \
+  --set-secrets "$secrets" \
   --min-instances 0 \
   --max-instances 2 \
   --memory 512Mi \

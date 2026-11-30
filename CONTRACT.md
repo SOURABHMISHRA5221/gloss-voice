@@ -12,7 +12,7 @@
                   "key_points": ["...", "..."], "hard_terms": ["repo rate", "inflation"] } ] }
 
 ## API (JSON; every error is {"error": "...", "code": "..."}; a missing key is code "key_not_set")
-GET  /api/health -> {"ok":true,"gemini":bool,"wispr":bool}
+GET  /api/health -> {"ok":true,"gemini":bool,"wispr":bool,"tts":bool}   # tts: natural voice configured (round 3)
 GET  /api/samples -> [{"id","title","language","kind"}]
 GET  /api/samples/{id} -> the sample JSON above
 POST /api/explain

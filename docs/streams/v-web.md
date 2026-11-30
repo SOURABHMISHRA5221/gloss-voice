@@ -45,6 +45,22 @@ P1
 - **One-step first run**: picking a reader on the home card also sets the think-language, so it's
   one card and then Start.
 
+Round 3 addition (briefs/round3-next.md): `web/recs.js` renders suggestion cards. Each card has
+a type icon, the source, the length, the language, "Explains <terms>" and the readiness line,
+plus "Suggested from YouTube / the web". Links open in a new tab with noopener, only https URLs
+are rendered, and a panel is hidden when the API returns no items. The reader gets suggestions in
+three places:
+- **What's next** at the end of the passage. It loads once the reader is in the last section, and
+  again when a new note or a "This is new" mark changes the terms. A compact top 3 also appears in
+  the recheck reply.
+- **Learn more** on each note card (up to 3).
+- **"Or find something to learn"** on home. With neither key it shows "Key not set:
+  TAVILY_API_KEY, YOUTUBE_API_KEY" and a disabled box.
+
+Only term labels (what they asked about, then terms marked "This is new") and the typed topic are
+sent, never question text. `?mock=1` has fake example.com suggestions, and `&norecs=1` simulates
+missing keys.
+
 Tests: `node --test tests/web/logic.test.mjs` (16 pass, including new resume-word and TTS-split
 tests). All `tests/web/e2e_*.py` pass against the app (`GLOSS_URL=http://127.0.0.1:8790/app`;
 landing map uses `GLOSS_ORIGIN`). `e2e_personas.py` was updated for the collapsible map and the

@@ -211,6 +211,17 @@ def test_google_429_backs_off():
     assert len(fake.calls) == 1
 
 
+def test_health_names_the_failure_without_any_text():
+    client = client_with(FakeTTS(fail=_http_error(403)))
+    assert client.get("/api/health").json()["tts_error"] == ""
+    client.post("/api/tts", json={"text": "secret words here", "lang": "en"})
+    assert client.get("/api/health").json()["tts_error"] == "synthesize:HTTPStatusError:403"
+
+    no_auth = client_with(FakeTTS(voices=RuntimeError("secret")))
+    no_auth.post("/api/tts", json={"text": "hi", "lang": "en"})
+    assert no_auth.get("/api/health").json()["tts_error"] == "voices:RuntimeError"
+
+
 def test_empty_voices_list_is_not_cached():
     fake = FakeTTS(voices=[])
     client = client_with(fake)

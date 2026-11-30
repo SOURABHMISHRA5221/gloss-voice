@@ -241,4 +241,47 @@ About 30 small Gemini calls (smoke runs and model benchmarking): a few US cents 
   pytest` catches it. Checked both ways with a 600 probe file: without the chmod the test fails
   with "Permission denied"; with it, 171 pass in the image. 171 pass locally.
 
+## Round 3 (30 Nov): handover to the integrator
+
+All of it is in CONTRACT.md ("Round 3 changes" and "POST /api/tts"). 243 tests pass.
+
+- P0-1 natural voice, `POST /api/tts` (app/tts.py). Google Cloud Text-to-Speech over REST with
+  Application Default Credentials, no key. It turns on only on Cloud Run (K_SERVICE) or when
+  GOOGLE_APPLICATION_CREDENTIALS is set, so a plain `docker compose up` answers 503
+  tts_unavailable and the browser voice reads instead. The voice comes from the live voices list:
+  Chirp 3 HD first, then Neural2, WaveNet, Standard; text in an Indian script gets that script's
+  voice, Latin text (English, Hinglish) gets en-IN; a language with no voice falls back to en-IN.
+  In-memory LRU (32 MB) keyed by sha256(voice + text); cache hits don't count against
+  TTS_DAILY_CHAR_CAP (default 200000, resets at midnight IST). 60 requests/min per IP (3x the
+  question limit, since read-aloud goes sentence by sentence). Any Google error is 503 and natural
+  voice stays off for 5 minutes, so a broken setup costs one failed call, not one per sentence.
+  /api/health gains "tts".
+- Price (cloud.google.com/text-to-speech/pricing, checked 30 Nov): Chirp 3 HD about US$30 per
+  million characters after the free tier; Neural2 about US$16, WaveNet about US$4. At the
+  200000-character cap the worst case is about US$6 a day. For v-docs' README dependency table.
+- Not verified live yet: no Google credentials here (gcloud is deploy-only). First thing after the
+  21:30 deploy: `curl -X POST <url>/api/tts -H 'content-type: application/json' -d
+  '{"text":"नमस्ते","lang":"hi"}' -o /tmp/t.mp3` should give 200 and an X-TTS-Voice header naming a
+  hi-IN Chirp3-HD voice. A 503 means the Cloud Run service account can't call the API (it needs
+  the API enabled in the project, which the brief says it is); the app then falls back by design.
+- P0-2 "understood, thanks" resumes. app/intents.py catches carry-on phrases in every supported
+  language, with thanks words, before any model call, and /api/explain answers status "resume".
+  A question mark, a question word, a negation ("I don't understand", "samajh nahi aaya") or a
+  named hard term keeps it a question. Root cause of the empty "General · NOT IN THIS TEXT ·
+  Answer" card: the front end renders not_in_content through the answer card; the server now puts
+  the fixed message in "meaning" too, and an answer with no usable text becomes 422
+  empty_question (the "Didn't catch that" retry). v-web was told to handle resume and
+  not_in_content.
+- P0-3 term notes: `term` on /api/explain explains exactly that term (question optional), never
+  answers choose or resume, retries once if the model doesn't answer, and returns the usual shape
+  with the persona's frame.
+- P1-1 science lesson: samples/en-science-photosynthesis.json (3 sections), a sixth domain
+  plant-science with 8 concepts, persona knowledge so the three readers see 3, 2 and 5 gaps.
+  tools/check_graph.py passes.
+- P1-2 "Wispr Flow sometimes gives no answer": logs not checked (no gcloud here). From the code:
+  the empty not_in_content card above; and Wispr Flow appending to a box that wasn't cleared, so
+  a question passed 600 characters and got 422. Questions and rechecks now keep their last words
+  instead; extra hard terms are dropped, not rejected. Client fixes (clear the box after a send,
+  focus guard, visible retry) were sent to v-web.
+
 ## Known limits

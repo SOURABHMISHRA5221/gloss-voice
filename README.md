@@ -68,13 +68,16 @@ along and give up.
 1. **Pick a passage and who's reading.** One card on the home screen sets the language you think in
    and the reader you're viewing as. Six samples ship (finance in Hindi, English, Tamil and Telugu,
    and a science lesson), or use **Paste your own text**.
-2. **Read or listen.** Gloss reads aloud sentence by sentence in a natural Google voice for your
-   language, with Pause, Resume, Stop and speed on the card, and always knows where you are.
+2. **Read or listen.** Gloss reads aloud sentence by sentence (Read aloud / Pause), in a natural
+   Google voice on the live demo and your browser's voice otherwise, and always knows where you
+   are. Answer cards have Listen, Pause, Resume, Stop, a 0.9× / 1× / 1.15× speed and a "Read
+   answers aloud" switch.
 3. **Only your gaps are underlined.** Click or tap one (or Tab to it and press Enter) and a note
    opens for that term. That's the quiet path; no microphone needed.
 4. **Or ask out loud.** Press Space, hold your Wispr Flow key and ask the way you talk, in Hinglish,
    Hindi, Tamil or English. Wispr Flow types it into the box (the box shows "Typed by Wispr Flow"),
-   and Gloss sends it 1.5 seconds later. Telugu goes through the browser's speech recognition.
+   and Gloss sends it 1.5 seconds later. For Telugu, switch the header to "Voice: browser" (Chrome's
+   speech recognition); Wispr Flow doesn't list Telugu.
 5. **Gloss finds "this".** It reads "this" or "ye" from the sentence you're on and the two before
    it, and offers two or three choices when it isn't sure.
 6. **A short answer in your language**: what it means, why it matters in this sentence, and an
@@ -84,7 +87,7 @@ along and give up.
    again. Say "theek hai" or "understood, thanks" to carry on, or "aur simple" for a simpler answer.
 8. **A recheck after each section**: say what you understood, and Gloss tells you what you got and
    what the text also says. No score, no right or wrong.
-9. **What's next.** At the end of the lesson, after the recheck: a few videos, articles and podcasts for the terms you asked about or marked
+9. **What's next.** In the last section and after the recheck (not for pasted text): a few videos, articles and podcasts for the terms you asked about or marked
    "This is new", each labelled "Suggested from YouTube" or "Suggested from the web", and marked
    "Ready for you" or "A stretch: read up on interest rate first" from the concept map (no model
    involved). A note's **Learn more** and the home screen's "Or find something to learn" search
@@ -185,7 +188,7 @@ Solid arrows are the path the demo uses:
 - **Gemini:** `gemini-3.5-flash-lite` by default. The answer comes back with the English term and the
   quoted sentence; the front end shows the card and pins a note at the line.
 - **Cloud Text-to-Speech:** the front end asks `POST /api/tts` for each sentence it reads aloud and
-  for spoken answers; the server picks a Chirp 3 HD voice for the language, caches the audio, and
+  for spoken answers; the server picks a Chirp 3 HD voice for the language where one exists (else Neural2 or WaveNet), caches the audio, and
   answers 503 when it can't, so the browser falls back to `speechSynthesis`.
 - **localStorage:** notes, "where I get stuck" counts, and Knew this / This is new per persona.
 
@@ -277,6 +280,7 @@ set.
 | `GEMINI_MODEL` | Which Gemini model to use | Default `gemini-3.5-flash-lite` |
 | `GEMINI_DAILY_CAP` | Most Gemini calls (questions plus rechecks) the server makes per day. Past it, people see a friendly message starting "Gloss is busy right now" (reading and notes keep working) | Default 2000 |
 | `RATE_LIMIT_PER_MINUTE` | Questions and rechecks allowed per minute from one client IP address. Past it, the same friendly busy message | Default 20 |
+| `TTS_ENABLED` | Turns on Google Cloud Text-to-Speech outside Cloud Run (uses your default Google credentials; on automatically on Cloud Run) | Default false: read-aloud uses the browser's voice |
 | `TTS_DAILY_CHAR_CAP` | Most characters sent to Google Cloud Text-to-Speech per day. Past it, read-aloud falls back to the browser's voice | Default 200000 |
 | `YOUTUBE_API_KEY` | Optional. Videos in What's next, Learn more and Search | No videos |
 | `YOUTUBE_DAILY_SEARCHES` | Most YouTube searches per day (each costs 100 of the key's 10,000 daily units) | Default 40 |
@@ -481,10 +485,10 @@ signed in. No Wispr API key is needed. Open **http://localhost:8000/app**; the h
 | **Wispr Flow API** | Voice input with passage terms as context (optional) | Billed on usage through the Wispr developer platform; no public rate ([billing](https://api-docs.wisprflow.ai/usage_billing)) | Access-gated: we didn't get access in time. Built and tested against the documented protocol, not yet run live | Off unless `WISPR_API_KEY` is set; the app and browser modes don't need it |
 | **Google Gemini API** (AI Studio key) | Explanations and rechecks | Free tier for testing. The default is a Flash-Lite model, chosen because it answered in about 1 to 2 seconds in our tests; at Google's published paid rates an answer (about 2,000 tokens in, 300 out) costs a fraction of a US cent ([pricing](https://ai.google.dev/gemini-api/docs/pricing)) | Rate limits on the free tier (we saw 429s on the larger Flash models); model names get retired, so the model is a setting, not code | The UI and voice keep working; answers show "Key not set" or a clear error |
 | **Chrome Web Speech API** | "Voice: browser" mode | Free | Chrome only; Chrome sends the audio to Google's servers; one language at a time, weaker for Tamil and code-mixed speech | Wispr Flow app, or the text box |
-| **Google Cloud Text-to-Speech** (`POST /api/tts`; Chirp 3 HD voices where they exist) | Natural voice for reading aloud and spoken answers | Chirp 3 HD: first 1 million characters a month free, then US$30 per million (Neural2 US$16, WaveNet US$4) ([pricing](https://cloud.google.com/text-to-speech/pricing)). A 60-word answer is roughly 350 characters, well under a US cent. Repeated sentences come from an in-memory cache and cost nothing; `TTS_DAILY_CHAR_CAP` (default 200,000 characters, at most about US$6 a day) bounds the spend | Needs Google Cloud credentials (on Cloud Run, the service account; locally there are none, so it's off); per-IP rate limit and the daily cap | The server answers 503 `tts_unavailable` and the browser falls back to `speechSynthesis` |
+| **Google Cloud Text-to-Speech** (`POST /api/tts`; Chirp 3 HD voices where they exist) | Natural voice for reading aloud and spoken answers | Chirp 3 HD: first 1 million characters a month free, then US$30 per million (Neural2 US$16, WaveNet US$4) ([pricing](https://cloud.google.com/text-to-speech/pricing)). A 60-word answer is roughly 350 characters: free within the monthly million, about one US cent after it. Repeated sentences come from an in-memory cache and cost nothing; `TTS_DAILY_CHAR_CAP` (default 200,000 characters, at most about US$6 a day) bounds the spend | Needs Google Cloud credentials (on Cloud Run, the service account; elsewhere it's off unless `TTS_ENABLED=true`); per-IP rate limit and the daily cap | The server answers 503 `tts_unavailable` and the browser falls back to `speechSynthesis` |
 | **YouTube Data API v3** (`YOUTUBE_API_KEY`, optional) | Videos in What's next, Learn more and Search | Free quota: 10,000 units a day, and one search costs 100 ([quota costs](https://developers.google.com/youtube/v3/determine_quota_cost)). `YOUTUBE_DAILY_SEARCHES` (default 40) keeps us well inside it; every query is cached for 24 hours | Quota runs out or the key is missing | No videos; the panel shows what's left, or hides when empty. The reader never sees an error |
 | **Tavily search** (`TAVILY_API_KEY`, optional) | Articles and podcasts in What's next, Learn more and Search | Free plan: 1,000 credits a month, and a basic search costs one; then US$0.008 a credit pay-as-you-go ([pricing](https://www.tavily.com/pricing)). `TAVILY_DAILY_SEARCHES` (default 150) and a 24-hour cache bound it | At the full daily cap the free month's credits last about a week; then Tavily refuses until they reset | No articles or podcasts; same as above |
-| **Browser `speechSynthesis`** | Reading aloud when Cloud TTS is off or unavailable | Free | Voices vary by OS and sound robotic; some machines have no Tamil or Hindi voice | Text is always shown, with a "No <language> voice on this device" note |
+| **Browser `speechSynthesis`** | Reading aloud when Cloud TTS is off or unavailable | Free | Voices vary by OS and sound robotic; some machines have no Tamil or Hindi voice | Text is always shown, with a note such as "No Tamil voice on this device" |
 | **Python packages** (FastAPI, Uvicorn, google-genai) | Server | Free, open source | Low | Pinned in the requirements |
 
 ## Privacy
@@ -526,7 +530,8 @@ signed in. No Wispr API key is needed. Open **http://localhost:8000/app**; the h
 - **"Voice: browser" does nothing:** use desktop Chrome and allow the microphone for localhost in
   Chrome's site settings, or type.
 - **Check what the server sees:** `curl localhost:8000/api/health` returns
-  `{"ok": true, "gemini": true|false, "wispr": true|false}` (`wispr` is about the optional API key).
+  `ok`, and true/false for `gemini`, `wispr` (the optional API key), `tts`, `youtube` and
+  `web_search`, plus `tts_error` naming why natural voice last failed.
 
 </details>
 
@@ -538,7 +543,7 @@ signed in. No Wispr API key is needed. Open **http://localhost:8000/app**; the h
 ## Credits and licence
 
 - Built during **India Runs on Voice**, a Scaler × Wispr Flow hackathon ("India has a billion voices.
-  Build for them."), Round 2: The build, in its Education track. Gloss Voice is an independent
+  Build for them."), Round 2: The build, in the Inclusive education theme. Gloss Voice is an independent
   project and isn't made by Scaler or Wispr Flow.
 - Voice input by the [Wispr Flow](https://wisprflow.ai) app; answers by Google Gemini; read-aloud
   voices by Google Cloud Text-to-Speech.

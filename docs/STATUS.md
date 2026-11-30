@@ -160,3 +160,5 @@ Deployments). Nothing is pushed; Sourabh pushes.
   Round 3 recording build. Live check: landing + map, /app, term note as Asha (Hindi, cricket analogy, 1.9 s),
   "understood, thanks" resumes, natural voice hi-IN/en-IN Chirp 3 HD for notes and read-aloud, What's next 4 picks,
   Learn more 3, no console errors. Known: YouTube picks can be off-language (fix ce53f87 deploys after recording).
+- 30 Nov 20:47 IST, commit f995aff: https://gloss-voice-ken6podolq-el.a.run.app
+  Video-language fix. Live: learn-more repo rate en/ta and next (en lecture, ta savings) show 0 off-language videos.

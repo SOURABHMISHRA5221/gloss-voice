@@ -62,9 +62,106 @@ export function renderAnswer(body, answer, lang) {
   }
 }
 
-function initLanguages() {
+// ---- hero looping demo ---------------------------------------------------------------------
+
+// Step n reveals every [data-show] <= n. Step 0 is the empty card; 5 is the full note, then a hold.
+const LOOP_STEPS = [
+  { ms: 700, caption: "Asha asks out loud; Wispr Flow types it into the question box.", margo: "idle" },
+  { ms: 1800, caption: "Asha asks out loud; Wispr Flow types it into the question box.", margo: "idle" },
+  { ms: 1400, caption: "Gloss finds the term in the sentence she's on.", margo: "think" },
+  { ms: 2200, caption: "What it means, in the language she chose.", margo: "think" },
+  { ms: 2200, caption: "Why it matters in this sentence.", margo: "think" },
+  { ms: 5000, caption: "An example from her world, cricket. Anything not from the text is labelled.", margo: "happy" },
+];
+const FULL_STEP = LOOP_STEPS.length - 1;
+const MARGO = (mood) => `/brand/margo-hero-${mood}.svg`;
+
+/** The hero loop with pause, off-screen and hidden-tab suspension, and a static frame under reduced motion. */
+function initLoop() {
+  const card = document.getElementById("hero-card");
+  const bar = document.getElementById("loop-bar");
+  const btn = document.getElementById("loop-btn");
+  const stepEl = document.getElementById("loop-step");
+  const textEl = document.getElementById("loop-text");
+  const margo = card?.querySelector(".margo-peek");
+  const idle = { showAnswerNow() {} };
+  if (!card || !bar || !btn || !stepEl || !textEl) return idle;
+  const parts = [...card.querySelectorAll("[data-show]")];
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let step = 0;
+  let timer = 0;
+  let paused = false;
+  let onScreen = true;
+  ["idle", "think", "happy"].forEach((m) => { new Image().src = MARGO(m); });
+
+  function setStep(n) {
+    step = n;
+    parts.forEach((el) => el.classList.toggle("is-on", Number(el.dataset.show) <= n));
+    const s = LOOP_STEPS[n];
+    stepEl.textContent = `${Math.max(n, 1)}/${FULL_STEP}`;
+    textEl.textContent = s.caption;
+    if (margo) margo.src = MARGO(s.margo);
+  }
+
+  const running = () => !paused && onScreen && !document.hidden && !reduce.matches;
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!running()) return;
+    timer = setTimeout(() => {
+      setStep((step + 1) % LOOP_STEPS.length);
+      schedule();
+    }, LOOP_STEPS[step].ms);
+  }
+
+  function setPaused(value) {
+    paused = value;
+    btn.classList.toggle("is-paused", paused);
+    btn.querySelector(".loop-btn-label").textContent = paused ? "Play demo" : "Pause demo";
+    if (paused) setStep(FULL_STEP); // a paused demo shows the whole note
+    else setStep(0);
+    schedule();
+  }
+
+  function applyMotionPreference() {
+    clearTimeout(timer);
+    if (reduce.matches) {
+      // Static frame: the full note, no loop, no controls.
+      bar.hidden = true;
+      card.classList.remove("is-looping");
+      setStep(FULL_STEP);
+      return;
+    }
+    bar.hidden = false;
+    card.classList.add("is-looping");
+    setStep(paused ? FULL_STEP : 0);
+    schedule();
+  }
+
+  btn.addEventListener("click", () => setPaused(!paused));
+  reduce.addEventListener?.("change", applyMotionPreference);
+  document.addEventListener("visibilitychange", schedule);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      schedule();
+    }, { threshold: 0.25 }).observe(card);
+  }
+  applyMotionPreference();
+
+  return {
+    /** A chip was chosen: show that answer in full straight away, then carry on looping. */
+    showAnswerNow() {
+      setStep(FULL_STEP);
+      schedule();
+    },
+  };
+}
+
+function initLanguages(loop) {
   const group = document.getElementById("lang-chips");
   const body = document.getElementById("note-body");
+  const status = document.getElementById("lang-status");
   if (!group || !body) return;
   const chips = () => [...group.querySelectorAll("button[data-lang]")];
   let answers = null;
@@ -101,6 +198,9 @@ function initLanguages() {
     if (!answers?.[lang]) return;
     chips().forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
     renderAnswer(body, answers[lang], lang);
+    loop.showAnswerNow();
+    const name = chips().find((b) => b.dataset.lang === lang)?.textContent.trim();
+    if (status && name) status.textContent = `Showing the real ${name} answer.`;
   }
 
   group.addEventListener("click", (e) => {
@@ -120,4 +220,4 @@ function initLanguages() {
 }
 
 initTheme();
-initLanguages();
+initLanguages(initLoop());

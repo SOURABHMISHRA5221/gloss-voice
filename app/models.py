@@ -40,7 +40,7 @@ def coerce_explain_lang(value: Any) -> str:
 
 QuestionLang = Annotated[Literal[_QUESTION_LANGS], BeforeValidator(coerce_question_lang)]  # type: ignore[valid-type]
 ExplainLang = Annotated[Literal[_EXPLAIN_LANGS], BeforeValidator(coerce_explain_lang)]  # type: ignore[valid-type]
-Status = Literal["answer", "choose", "not_in_content"]
+Status = Literal["answer", "choose", "not_in_content", "resume"]
 
 MAX_QUESTION = 600
 MAX_SENTENCE = 800
@@ -49,6 +49,7 @@ MAX_CONTEXT = 6  # the contract sends 3; older sentences beyond 6 are dropped, n
 MAX_SAID = 2_000
 MAX_SECTION = 8_000
 MAX_KEY_POINT = 400
+MAX_TTS_TEXT = 600
 
 Sentence = Annotated[str, Field(max_length=MAX_SENTENCE)]
 Term = Annotated[str, Field(max_length=MAX_TERM)]
@@ -64,7 +65,7 @@ class _In(BaseModel):
 
 
 class ExplainRequest(_In):
-    question: str = Field(max_length=MAX_QUESTION)
+    question: str = Field(default="", max_length=MAX_QUESTION)
     question_lang: QuestionLang = "auto"
     explain_lang: ExplainLang = "en"
     context: Annotated[list[Sentence], BeforeValidator(_keep_latest)] = Field(min_length=1, max_length=MAX_CONTEXT)
@@ -72,6 +73,8 @@ class ExplainRequest(_In):
     stuck_topics: list[Term] = Field(default_factory=list, max_length=30)
     simpler: bool = False
     persona: str | None = Field(default=None, max_length=64)
+    # A term note: the reader clicked this underlined term. "question" may then be empty.
+    term: str = Field(default="", max_length=MAX_TERM)
 
 
 class ExplainResponse(BaseModel):
@@ -109,3 +112,8 @@ class RecheckResponse(BaseModel):
     also_says: list[AlsoSays]
     speak: str
     differently: list[str]
+
+
+class TTSRequest(_In):
+    text: str = Field(min_length=1, max_length=MAX_TTS_TEXT)
+    lang: str = Field(default="en", max_length=16)

@@ -10,6 +10,9 @@ function setState(panel, state, ...children) {
   document.body.classList.toggle("sheet-open", state !== "idle");
   syncSheetInert();
   panel.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
+  // A new card (e.g. a reopened note on the phone sheet) starts at its heading. Only after the sheet
+  // class is on: before that the panel isn't a scroll container and Chrome restores the old offset.
+  panel.scrollTop = 0;
   return panel;
 }
 
@@ -65,9 +68,13 @@ export function updateListening(panel, interim) {
   if (el && interim) el.lastChild.textContent = interim;
 }
 
-export function showThinking(panel, heard) {
-  setState(panel, "thinking", 
-    heard ? h("p", { class: "heard" }, h("span", { class: "heard-label" }, "You asked"), h("span", {}, `“${heard}”`)) : null,
+export function showThinking(panel, heard, { label = "You asked", dictated = false } = {}) {
+  setState(panel, "thinking",
+    heard
+      ? h("p", { class: "heard" },
+          h("span", { class: "heard-label" }, label, dictated ? h("span", { class: "dictated-tag is-inline" }, "Typed by Wispr Flow") : null),
+          h("span", {}, `“${heard}”`))
+      : null,
     h("p", { class: "thinking" }, margo("think", { size: 44 }), h("span", { class: "dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")), "Thinking…"),
   );
 }
@@ -137,11 +144,67 @@ function markButton(label, active, onclick) {
  * The answer as BRAND.md's note card. `note` carries the persona view:
  * {domain, isGap, frame, canMark, mark: "known"|"new"|null, onKnew, onNew}.
  */
-export function showAnswer(panel, answer, { lang, contentLang, simpler, sayHint, onResume, onSimpler, onReplay, note = {} }) {
+const SPEEDS = [0.9, 1, 1.15];
+let audioGroupSeq = 0;
+
+/**
+ * Read-aloud controls for a card: Listen / Pause / Resume / Stop (shown by the speech state),
+ * speed, and the remembered "Read answers aloud" switch. `audio` =
+ * {speech, readAnswers, rate, onListen, onPause, onResume, onStop, onAuto(bool), onRate(n)}.
+ */
+function audioBar(audio) {
+  if (!audio) return null;
+  const name = `speed-${(audioGroupSeq += 1)}`;
+  return h(
+    "div",
+    { class: "audio-bar", dataset: { speech: audio.speech || "idle" }, role: "group", "aria-label": "Read aloud" },
+    h(
+      "div",
+      { class: "ab-transport" },
+      button("Listen", audio.onListen, "ab ab-listen"),
+      button("Pause", audio.onPause, "ab ab-pause"),
+      button("Resume", audio.onResume, "ab ab-resume"),
+      button("Stop", audio.onStop, "ab ab-stop"),
+    ),
+    h(
+      "div",
+      { class: "ab-speed", role: "radiogroup", "aria-label": "Speed" },
+      SPEEDS.map((r) =>
+        h(
+          "label",
+          { class: "ab-rate" },
+          h("input", { type: "radio", name, value: String(r), class: "sr-only-input", checked: r === audio.rate || null, onchange: () => audio.onRate(r) }),
+          h("span", {}, `${r}×`),
+        ),
+      ),
+    ),
+    h(
+      "label",
+      { class: "ab-auto" },
+      h("input", { type: "checkbox", role: "switch", checked: audio.readAnswers || null, onchange: (e) => audio.onAuto(e.target.checked) }),
+      h("span", {}, "Read answers aloud"),
+    ),
+  );
+}
+
+/** Shows the right read-aloud buttons for "idle" | "speaking" | "paused" without re-rendering the card. */
+export function updateAudioBar(panel, speech) {
+  const bar = panel.querySelector(".audio-bar");
+  if (!bar || bar.dataset.speech === speech) return;
+  const hadFocus = bar.contains(document.activeElement) && document.activeElement.classList.contains("ab");
+  bar.dataset.speech = speech;
+  // Keep keyboard focus on the bar when the button under it hides (Pause -> Resume).
+  if (hadFocus) {
+    const next = { idle: ".ab-listen", speaking: ".ab-pause", paused: ".ab-resume" }[speech];
+    bar.querySelector(next)?.focus();
+  }
+}
+
+export function showAnswer(panel, answer, { lang, contentLang, simpler, sayHint, onResume, onSimpler, audio, revisit = false, note = {} }) {
   const english = answer.english_term && answer.english_term.toLowerCase() !== (answer.term || "").toLowerCase() ? answer.english_term : null;
   const general = generalKnowledgeParts(answer);
   const frame = answer.frame || note.frame || null;
-  const kicker = simpler ? "Said more simply" : answer.status === "not_in_content" ? "Not in this text" : null;
+  const kicker = simpler ? "Said more simply" : revisit ? "Your saved note" : null;
   setState(panel, "answer",
     margo("happy", { hero: true, size: 56 }),
     h(
@@ -152,6 +215,7 @@ export function showAnswer(panel, answer, { lang, contentLang, simpler, sayHint,
       h("h2", { class: "answer-term", lang }, answer.term || answer.english_term || "Answer", english ? h("span", { class: "english-term", lang: "en" }, english) : null),
       familiarity(note.isGap !== false),
     ),
+    audioBar(audio),
     h(
       "div",
       { class: "note-background" },
@@ -168,7 +232,8 @@ export function showAnswer(panel, answer, { lang, contentLang, simpler, sayHint,
     answer.quoted_sentence
       ? h("figure", { class: "quote" }, h("figcaption", {}, "From the text"), h("blockquote", { lang: contentLang }, answer.quoted_sentence))
       : null,
-    actions(button("Got it, continue", onResume, "primary"), button("Simpler", onSimpler), button("Hear again", onReplay, "quiet")),
+    h("section", { class: "learn-more rec-slot", hidden: true }), // filled by session (Learn more)
+    actions(button(revisit ? "Back to reading" : "Got it, continue", onResume, "primary"), onSimpler ? button("Simpler", onSimpler) : null),
     h(
       "footer",
       { class: "note-foot" },
@@ -248,7 +313,7 @@ export function updateRecheckLive(panel, text) {
   live.textContent = `“${text}”`;
 }
 
-export function showRecheckReply(panel, reply, { lang, contentLang, onContinue }) {
+export function showRecheckReply(panel, reply, { lang, contentLang, onContinue, audio }) {
   const caught = reply.caught || [];
   const also = reply.also_says || [];
   const differently = reply.differently || [];
@@ -270,6 +335,8 @@ export function showRecheckReply(panel, reply, { lang, contentLang, onContinue }
       ? h("div", { class: "part part-diff" }, h("p", { class: "part-label" }, "You put it a little differently"), h("ul", { lang }, differently.map((d) => h("li", {}, d))))
       : null,
     !caught.length && !also.length && reply.speak ? h("p", { class: "message", lang }, reply.speak) : null,
+    audioBar(audio),
+    h("section", { class: "next-inline rec-slot", hidden: true }), // filled by session (What's next)
     actions(button("Continue reading", onContinue, "primary")),
   );
 }

@@ -82,10 +82,10 @@ with sync_playwright() as p:
     check("View as also in the reader", selected_persona(page, "#view-as-reader") == "asha")
     r = arrow_to_meena(page, "#view-as-reader")
     check(f"reader: ArrowRight twice reaches Meena with focus and ring ({r})", r == {"value": "meena", "inGroup": True, "ring": True})
-    page.wait_for_selector("#map-panel .panel-title:text(\"Meena's map\")")
+    page.wait_for_selector("#map-panel .map-summary-name:has-text(\"Meena's map\")")
     page.locator("#view-as-reader .segment", has_text="Asha").click()
-    page.wait_for_selector("#map-panel .panel-title:text(\"Asha's map\")")
-    check("hint chip offers a gap term", page.locator("#hint-slot:not([hidden]) .hint-yes").count() == 1)
+    page.wait_for_selector("#map-panel .map-summary-name:has-text(\"Asha's map\")")
+    check("hint chip offers a gap term", page.locator("#passage-body .hint-chip .hint-chip-yes").count() == 1)
 
     # Note card
     page.click('.sentence[data-index="2"]')
@@ -105,14 +105,14 @@ with sync_playwright() as p:
     check("Knew this pressed", page.get_attribute(".note-mark >> nth=0", "aria-pressed") == "true")
     check("card's 'New to you' line follows Knew this", "refresher" in page.inner_text(".note-familiarity"))
     check("repo rate no longer marked", "repo rate" not in marked(page))
-    check("Asha's map shows a moved dot", page.inner_text("#map-panel .panel-title") == "Asha's map" and page.locator("#map-panel .map-dots .dot-moved").count() == 1)
+    check("Asha's map shows a moved dot", "Asha's map" in page.inner_text("#map-panel .map-summary-name") and not page.evaluate("document.querySelector('#map-panel').open") and page.locator("#map-panel .map-dots .dot-moved").count() == 1)
     page.click("text=Got it, continue")
     check("active term cleared on resume", page.locator("#passage-body .term-active").count() == 0)
 
     # Switch to Meena in the reader: her own gaps, place kept
     page.click('.sentence[data-index="5"]')
     page.locator("#view-as-reader .segment", has_text="Meena").click()
-    page.wait_for_selector("#map-panel .panel-title:text(\"Meena's map\")")
+    page.wait_for_selector("#map-panel .map-summary-name:has-text(\"Meena's map\")")
     check("place kept when switching persona", page.get_attribute(".sentence.current", "data-index") == "5")
     m = marked(page)
     check(f"Meena: repo rate is a gap, EMI known ({sorted(set(m))})", "repo rate" in m and "emi" not in m)
@@ -125,8 +125,9 @@ with sync_playwright() as p:
 
     # Back to Asha: her Knew this is still saved
     page.locator("#view-as-reader .segment", has_text="Asha").click()
-    page.wait_for_selector("#map-panel .panel-title:text(\"Asha's map\")")
+    page.wait_for_selector("#map-panel .map-summary-name:has-text(\"Asha's map\")")
     check("Asha's 'Knew this' persisted", "repo rate" not in marked(page))
+    page.click("#map-panel summary")  # "Your map" is closed by default; open it for the screenshot
     page.screenshot(path=os.path.join(os.path.dirname(__file__), "../../docs/streams/v-web-shots/22-map-persona.png"))
 
     # Thinking state shows Margo thinking

@@ -4,6 +4,68 @@ Branch `worktree-v-web`. Everything is under `web/` (plain HTML/CSS/ES modules, 
 plus tests in `tests/web/`. `app/main.py` serves `web/` at `/`; asset paths are relative and the
 API is called at absolute `/api/...`.
 
+## Round 3 (30 Nov), branch `worktree-v-web-map`
+P0
+- **Term notes**: every marked (teal) term is a button (click, tap, Enter or Space) that opens a
+  quiet note: `POST /api/explain` with `term`, `question` set to the same term, the clicked
+  sentence last in `context`, and `persona`. It's the same note card as a spoken answer, not read
+  aloud (Listen is on the card). Asking out loud is unchanged.
+- **Notes reopen**: a note stores its full answer (localStorage, 200 notes max). Clicking it in the
+  Notes list, or the teal pin after its sentence (now a real button next to the sentence), opens
+  the full card again ("Your saved note", "Back to reading"). Older notes without a stored answer
+  open with their summary.
+- **Read aloud** (`web/speech/say.js`): tries `POST /api/tts` first (MP3 through one `<audio>`, an
+  in-memory cache of 40 parts, the next passage sentence prefetched, text split into parts of 600
+  characters or fewer). It falls back to `speechSynthesis` on any non-200. A 503 or health
+  `tts:false` stops TTS calls for the session, and 422 `nothing_to_say` skips that part. A bar on
+  the card, just under the term heading, has Listen, Pause, Resume and Stop (shown by speech
+  state), speed 0.9×, 1× or 1.15× (also for the passage), and a "Read answers aloud" switch.
+  Speed and the switch are remembered in `gloss.audio.v1`.
+- **Explain statuses**: `resume` goes back to reading (and carries on playing). `not_in_content`,
+  or any reply with an empty body, shows as a message with "Back to reading", never as an empty
+  card. Errors offer "Try again", which resends the last question or term.
+- **Hint**: a small inline chip right after its sentence in the passage, dismissible with ×, at
+  most once per section. The old bubble in the dock is no longer used.
+- **Your map**: a collapsible panel (`<details>`) below "Where you get stuck", closed by default.
+  "Knew this" / "This is new" stay on notes.
+- **Home**: one "Who's reading?" card (View as, Thinks in, Explanations in) and a two-column sample
+  grid with a distinct "Paste your own text" tile. The copy follows the two-layer positioning.
+
+P1
+- **Indic fonts**: Noto Sans and Serif for Devanagari, Tamil, Telugu and Bengali are self-hosted in
+  `web/fonts/` (OFL, about 870 KB in total). They load through unicode-range only for scripts on
+  the page, so Google Fonts is no longer requested at runtime. Those scripts get 0.15 more line height.
+- **"Typed by Wispr Flow"**: a small pill on the question box (and in "You asked") only when we can
+  tell. That means app mode, the box armed by the mic or Space, and the text arriving as a
+  multi-character insert rather than key presses.
+- **Wispr "no answer" (client side)**: a focus guard catches a paste that lands outside any box in
+  app mode and puts it into the question or recheck box (auto-send then works as usual). Dictated
+  noise says "Didn't catch that" instead of silence, text that arrives during a recheck check shows
+  a status, and errors offer Try again.
+- **One-step first run**: picking a reader on the home card also sets the think-language, so it's
+  one card and then Start.
+
+Round 3 addition (briefs/round3-next.md): `web/recs.js` renders suggestion cards. Each card has
+a type icon, the source, the length, the language, "Explains <terms>" and the readiness line,
+plus "Suggested from YouTube / the web". Links open in a new tab with noopener, only https URLs
+are rendered, and a panel is hidden when the API returns no items. The reader gets suggestions in
+three places:
+- **What's next** at the end of the passage. It loads once the reader is in the last section, and
+  again when a new note or a "This is new" mark changes the terms. A compact top 3 also appears in
+  the recheck reply.
+- **Learn more** on each note card (up to 3).
+- **"Or find something to learn"** on home. With neither key it shows "Key not set:
+  TAVILY_API_KEY, YOUTUBE_API_KEY" and a disabled box.
+
+Only term labels (what they asked about, then terms marked "This is new") and the typed topic are
+sent, never question text. `?mock=1` has fake example.com suggestions, and `&norecs=1` simulates
+missing keys.
+
+Tests: `node --test tests/web/logic.test.mjs` (16 pass, including new resume-word and TTS-split
+tests). All `tests/web/e2e_*.py` pass against the app (`GLOSS_URL=http://127.0.0.1:8790/app`;
+landing map uses `GLOSS_ORIGIN`). `e2e_personas.py` was updated for the collapsible map and the
+inline hint chip.
+
 ## What's built
 - **Home**: samples from `GET /api/samples` (radio cards), "Paste your own text" (lines starting
   with `#` become headings, otherwise a section every 6 sentences; script detection for Hindi,

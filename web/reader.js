@@ -30,9 +30,21 @@ function sentenceNodes(text, terms) {
     .map((part, i) => (i % 2 === 1 ? h("span", { class: "hard term", dataset: { term: canonical.get(part.toLowerCase()) || part } }, part) : part));
 }
 
-/** Marks only the terms `isMarked(term)` says are gaps (teal underline + dot). */
+/** Marks only the terms `isMarked(term)` says are gaps (teal underline + dot). Marked terms are buttons. */
 export function applyMarks(container, isMarked) {
-  for (const el of container.querySelectorAll(".hard")) el.classList.toggle("term", Boolean(isMarked(el.dataset.term)));
+  for (const el of container.querySelectorAll(".hard")) {
+    const marked = Boolean(isMarked(el.dataset.term));
+    el.classList.toggle("term", marked);
+    if (marked) {
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("aria-label", `Note: ${el.dataset.term}`);
+    } else {
+      el.removeAttribute("role");
+      el.removeAttribute("tabindex");
+      el.removeAttribute("aria-label");
+    }
+  }
 }
 
 /** The term the open note is about gets a soft accent-wash; null clears it. */
@@ -43,8 +55,17 @@ export function setActiveTerm(container, term) {
   }
 }
 
-export function renderPassage(container, sample, flat, onSelect) {
+/**
+ * Clicking (or Enter / Space on) a marked term opens its note; the pin after a sentence opens that
+ * sentence's note; anywhere else in a sentence moves "where you are" there.
+ */
+export function renderPassage(container, sample, flat, onSelect, { onTerm = () => {} } = {}) {
   clear(container);
+  const route = (e, index) => {
+    const term = e.target.closest?.(".hard.term");
+    if (term) return onTerm(term.dataset.term, index);
+    return onSelect(index);
+  };
   sample.sections.forEach((section, sectionIndex) => {
     const block = h("section", { class: "passage-section", dataset: { section: sectionIndex } });
     if (section.heading) block.append(h("h2", { class: "section-heading" }, section.heading));
@@ -59,9 +80,14 @@ export function renderPassage(container, sample, flat, onSelect) {
             role: "button",
             dataset: { index: s.index },
             "aria-label": `Sentence ${s.index + 1}: ${s.text}`,
-            onclick: () => onSelect(s.index),
+            onclick: (e) => route(e, s.index),
             onkeydown: (e) => {
-              if (e.key === "Enter") onSelect(s.index);
+              const onControl = e.target.closest?.(".hard.term");
+              if (e.key === "Enter" || (e.key === " " && onControl)) {
+                e.preventDefault();
+                e.stopPropagation(); // Space on a term is a click here, not push-to-talk
+                route(e, s.index);
+              }
             },
           },
           sentenceNodes(s.text, section.hard_terms || []),
@@ -89,15 +115,41 @@ export function markCurrent(container, index, { scroll = true } = {}) {
   }
 }
 
-export function markNotes(container, notes) {
+/** A pin after each sentence that has a note; it is a button that opens the note again. */
+export function markNotes(container, notes, onPin = () => {}) {
   container.querySelectorAll(".sentence.has-note").forEach((el) => el.classList.remove("has-note"));
-  for (const n of notes) container.querySelector(`.sentence[data-index="${n.sentenceIndex}"]`)?.classList.add("has-note");
+  container.querySelectorAll(".note-pin").forEach((el) => el.remove());
+  const bySentence = new Map();
+  for (const n of notes) bySentence.set(n.sentenceIndex, [...(bySentence.get(n.sentenceIndex) || []), n.term]);
+  for (const [index, terms] of bySentence) {
+    const sentence = container.querySelector(`.sentence[data-index="${index}"]`);
+    if (!sentence) continue;
+    sentence.classList.add("has-note");
+    const label = `Open note: ${terms.join(", ")}`;
+    // A sibling of the sentence (itself a button), so controls are never nested.
+    sentence.after(h("button", { type: "button", class: "note-pin", "aria-label": label, title: label, onclick: () => onPin(index) }));
+  }
 }
 
-export function renderNotes(list, notes, onJump) {
+/** One small inline hint chip right after its sentence; `null` removes it. Never covers the text. */
+export function renderInlineHint(container, hint) {
+  container.querySelectorAll(".hint-chip").forEach((el) => el.remove());
+  if (!hint) return;
+  const sentence = container.querySelector(`.sentence[data-index="${hint.index}"]`);
+  if (!sentence) return;
+  const chip = h(
+    "span",
+    { class: "hint-chip" },
+    h("button", { type: "button", class: "hint-chip-yes", lang: hint.lang, onclick: hint.onYes }, hint.text),
+    h("button", { type: "button", class: "hint-chip-x", "aria-label": "Dismiss hint", onclick: hint.onDismiss }, "×"),
+  );
+  sentence.after(" ", chip);
+}
+
+export function renderNotes(list, notes, onOpen) {
   clear(list);
   if (!notes.length) {
-    list.append(h("li", { class: "empty" }, "Answers are pinned here, at the sentence you asked about. Tap one to jump back."));
+    list.append(h("li", { class: "empty" }, "Notes are pinned here, at the sentence you asked about. Tap one to open it again."));
     return;
   }
   for (const n of [...notes].sort((a, b) => a.sentenceIndex - b.sentenceIndex)) {
@@ -107,7 +159,7 @@ export function renderNotes(list, notes, onJump) {
         {},
         h(
           "button",
-          { type: "button", class: "note", onclick: () => onJump(n.sentenceIndex) },
+          { type: "button", class: "note", onclick: () => onOpen(n) },
           h("span", { class: "note-where" }, `Sentence ${n.sentenceIndex + 1}`),
           h("span", { class: "note-term" }, n.term),
           h("span", { class: "note-text" }, n.summary),

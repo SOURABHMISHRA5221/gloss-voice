@@ -16,12 +16,14 @@ export function renderSamples(container, samples, selectedId, onSelect) {
   const options = [...samples, { id: PASTE_ID, title: "Paste your own text", language: null, kind: "yours" }];
   const chosen = options.some((o) => o.id === selectedId) ? selectedId : options[0].id;
   for (const s of options) {
-    const meta = s.id === PASTE_ID ? "Any language · an article, notes, a lecture transcript" : `${LANG_NAMES[s.language] || s.language} · ${KIND_NAMES[s.kind] || s.kind}`;
+    const isPasteCard = s.id === PASTE_ID;
+    const meta = isPasteCard ? "Your article, exam notes or a lecture transcript, in any language" : `${LANG_NAMES[s.language] || s.language} · ${KIND_NAMES[s.kind] || s.kind}`;
     container.append(
       h(
         "label",
-        { class: `sample-card${s.id === PASTE_ID ? " is-paste" : ""}` },
+        { class: `sample-card${isPasteCard ? " is-paste" : ""}` },
         radio("sample", s.id, s.id === chosen, () => onSelect(s.id)),
+        isPasteCard ? h("span", { class: "paste-icon", "aria-hidden": "true" }, "+") : null,
         h("span", { class: "sample-title", lang: s.language || undefined }, s.title),
         h("span", { class: "sample-meta" }, meta),
       ),

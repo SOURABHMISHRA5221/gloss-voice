@@ -230,7 +230,7 @@ function mount(root, data, { live }) {
         const label = conceptsById.get(cid)?.label || cid;
         return el("li", {},
           el("span", { class: "km-knew-term" }, label),
-          el("button", { type: "button", class: "km-knew-btn", onclick: (event) => {
+          el("button", { type: "button", class: "km-knew-btn", "aria-label": `Knew this: ${label}`, onclick: (event) => {
             const index = [...knewList.querySelectorAll(".km-knew-btn")].indexOf(event.currentTarget);
             knewLocally.get(current).add(cid);
             status.textContent = `${label}: marked as known for ${persona().name}. Its dot is filled.`;

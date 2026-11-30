@@ -84,6 +84,10 @@ along and give up.
    again. Say "theek hai" or "understood, thanks" to carry on, or "aur simple" for a simpler answer.
 8. **A recheck after each section**: say what you understood, and Gloss tells you what you got and
    what the text also says. No score, no right or wrong.
+9. **What's next.** A few videos, articles and podcasts for the terms you asked about or marked
+   "This is new", each labelled "Suggested from YouTube" or "Suggested from the web", and marked
+   "Ready for you" or "A stretch: read up on interest rate first" from the concept map (no model
+   involved). A note's **Learn more** and a small search box use the same sources.
 
 <table border="0">
   <tr>
@@ -272,6 +276,10 @@ set.
 | `GEMINI_DAILY_CAP` | Most Gemini calls (questions plus rechecks) the server makes per day. Past it, people see a friendly message starting "Gloss is busy right now" (reading and notes keep working) | Default 2000 |
 | `RATE_LIMIT_PER_MINUTE` | Questions and rechecks allowed per minute from one client IP address. Past it, the same friendly busy message | Default 20 |
 | `TTS_DAILY_CHAR_CAP` | Most characters sent to Google Cloud Text-to-Speech per day. Past it, read-aloud falls back to the browser's voice | Default 200000 |
+| `YOUTUBE_API_KEY` | Optional. Videos in What's next, Learn more and Search | No videos |
+| `YOUTUBE_DAILY_SEARCHES` | Most YouTube searches per day (each costs 100 of the key's 10,000 daily units) | Default 40 |
+| `TAVILY_API_KEY` | Optional. Articles and podcasts in What's next, Learn more and Search | No articles or podcasts |
+| `TAVILY_DAILY_SEARCHES` | Most Tavily searches per day | Default 150 |
 | `WISPR_API_KEY` | Optional. Turns on the Wispr Flow API engine (API access goes through the Wispr developer platform; see the [API docs](https://api-docs.wisprflow.ai)). The key stays on the server; the browser only gets a short-lived client token | The normal case: voice is the Wispr Flow app or the browser |
 | `WISPR_API_BASE`, `WISPR_TOKEN_SECONDS` | Wispr API endpoint and client-token lifetime | Sensible defaults |
 
@@ -464,6 +472,8 @@ signed in. No Wispr API key is needed. Open **http://localhost:8000/app**; the h
 | **Google Gemini API** (AI Studio key) | Explanations and rechecks | Free tier for testing. The default is a Flash-Lite model, chosen because it answered in about 1 to 2 seconds in our tests; at Google's published paid rates an answer (about 2,000 tokens in, 300 out) costs a fraction of a US cent ([pricing](https://ai.google.dev/gemini-api/docs/pricing)) | Rate limits on the free tier (we saw 429s on the larger Flash models); model names get retired, so the model is a setting, not code | The UI and voice keep working; answers show "Key not set" or a clear error |
 | **Chrome Web Speech API** | "Voice: browser" mode | Free | Chrome only; Chrome sends the audio to Google's servers; one language at a time, weaker for Tamil and code-mixed speech | Wispr Flow app, or the text box |
 | **Google Cloud Text-to-Speech** (`POST /api/tts`; Chirp 3 HD voices where they exist) | Natural voice for reading aloud and spoken answers | Chirp 3 HD: first 1 million characters a month free, then US$30 per million (Neural2 US$16, WaveNet US$4) ([pricing](https://cloud.google.com/text-to-speech/pricing)). A 60-word answer is roughly 350 characters, well under a US cent. Repeated sentences come from an in-memory cache and cost nothing; `TTS_DAILY_CHAR_CAP` (default 200,000 characters, at most about US$6 a day) bounds the spend | Needs Google Cloud credentials (on Cloud Run, the service account; locally there are none, so it's off); per-IP rate limit and the daily cap | The server answers 503 `tts_unavailable` and the browser falls back to `speechSynthesis` |
+| **YouTube Data API v3** (`YOUTUBE_API_KEY`, optional) | Videos in What's next, Learn more and Search | Free quota: 10,000 units a day, and one search costs 100 ([quota costs](https://developers.google.com/youtube/v3/determine_quota_cost)). `YOUTUBE_DAILY_SEARCHES` (default 40) keeps us well inside it; every query is cached for 24 hours | Quota runs out or the key is missing | No videos; the panel shows what's left, or hides when empty. The reader never sees an error |
+| **Tavily search** (`TAVILY_API_KEY`, optional) | Articles and podcasts in What's next, Learn more and Search | Free plan: 1,000 credits a month, and a basic search costs one; then US$0.008 a credit pay-as-you-go ([pricing](https://www.tavily.com/pricing)). `TAVILY_DAILY_SEARCHES` (default 150) and a 24-hour cache bound it | At the full daily cap the free month's credits last about a week; then Tavily refuses until they reset | No articles or podcasts; same as above |
 | **Browser `speechSynthesis`** | Reading aloud when Cloud TTS is off or unavailable | Free | Voices vary by OS and sound robotic; some machines have no Tamil or Hindi voice | Text is always shown, with a "No <language> voice on this device" note |
 | **Python packages** (FastAPI, Uvicorn, google-genai) | Server | Free, open source | Low | Pinned in the requirements |
 
@@ -475,6 +485,9 @@ signed in. No Wispr API key is needed. Open **http://localhost:8000/app**; the h
   In "Voice: browser" mode Chrome handles the audio under Google's policy instead. With the API
   engine it would stream from your browser straight to Wispr.
 - The server passes the words of your question to Gemini to answer.
+- What's next, Learn more and Search send only term labels from the lesson (for example "repo
+  rate"), the words you type into the search box, and fixed words like "explained" to YouTube and
+  Tavily. Never your question, your recheck answer, your IP address or any id.
 - Read-aloud sends the text being spoken (passage sentences and answers, never anything you said
   aloud) to Google Cloud Text-to-Speech, and plays the audio it returns.
 - The server doesn't log what people say, and there are no user ids.
